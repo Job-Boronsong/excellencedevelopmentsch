@@ -1,0 +1,94 @@
+{% extends "core/base.html" %}
+{% block content %}
+
+<!-- HERO -->
+<section class="page-hero school-life-hero">
+  <div class="page-hero-overlay">
+    <h1>Life at Our School</h1>
+    <p>Events, activities & memories</p>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section class="container my-5">
+  <h3 class="text-center mb-4">School Events</h3>
+
+  <div class="row g-4">
+    {% for event in events %}
+    <div class="col-md-4">
+      <div class="news-card h-100 animate-fade">
+        <h5>{{ event.title }}</h5>
+        <small class="text-muted">{{ event.date|date:"F d, Y" }}</small>
+        <p>{{ event.description|truncatewords:20 }}</p>
+      </div>
+    </div>
+    {% empty %}
+      <p class="text-center">No events yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="container my-5">
+  <h3 class="text-center mb-4">School Gallery</h3>
+
+  <!-- CATEGORY TABS -->
+  <ul class="nav nav-pills justify-content-center mb-4">
+    {% for category in categories %}
+      <li class="nav-item">
+        <button
+          class="nav-link {% if forloop.first %}active{% endif %}"
+          data-bs-toggle="pill"
+          data-bs-target="#cat{{ category.id }}">
+          {{ category.name }}
+        </button>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <!-- TAB CONTENT -->
+  <div class="tab-content">
+    {% for category in categories %}
+    <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" id="cat{{ category.id }}">
+      <div class="row g-3">
+
+        {% for image in category.images.all|slice:":8" %}
+        <div class="col-md-3">
+          <img
+            src="{{ image.image.url }}"
+            class="img-fluid rounded shadow-sm gallery-thumb"
+            loading="lazy"
+            data-bs-toggle="modal"
+            data-bs-target="#img{{ image.id }}"
+          >
+        </div>
+
+        <!-- LIGHTBOX MODAL -->
+        <div class="modal fade" id="img{{ image.id }}" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+              <img src="{{ image.image.url }}" class="img-fluid rounded">
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+
+      </div>
+
+      <!-- VIEW MORE -->
+      {% if category.images.count > 8 %}
+      <div class="text-center mt-4">
+        <a href="{% url 'core:gallery' %}?category={{ category.id }}"
+           class="btn btn-outline-secondary">
+          View More
+        </a>
+      </div>
+      {% endif %}
+
+    </div>
+    {% endfor %}
+  </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- ========================= -->
+<!-- HERO SECTION (UNCHANGED) -->
+<!-- ========================= -->
+<section class="academics-hero">
+  <div class="academics-overlay">
+    <h1>Academics</h1>
+    <p>Building strong academic foundations for lifelong success</p>
+  </div>
+
+  <!-- FEATURE STRIP -->
+  <div class="academics-features container">
+    <div class="row g-0">
+      <div class="col-md-4">
+        <div class="feature-box">
+          <h5>Curriculum</h5>
+          <p>Approved and structured learning programs</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="feature-box">
+          <h5>Teaching Approach</h5>
+          <p>Child-centered and activity-based learning</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="feature-box">
+          <h5>Class Structure</h5>
+          <p>Well-organized classes for effective learning</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= -->
+<!-- MAIN CONTENT -->
+<!-- ========================= -->
+<section class="academics-content py-5">
+  <div class="container">
+
+    <!-- INTRO -->
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Our Academic Programme</h2>
+      <p class="lead mt-3">
+        Our academic programme is carefully designed in line with the
+        Ghana Education Service curriculum to build strong foundations,
+        encourage discipline, and prepare pupils for lifelong learning.
+      </p>
+    </div>
+
+    <!-- CORE ACADEMICS -->
+    <div class="row g-4">
+
+      <div class="col-md-4">
+        <div class="academics-card h-100">
+          <h3>Curriculum</h3>
+          <p>{{ page.curriculum }}</p>
+          <small class="text-muted">
+            Aligned with Ghana Education Service standards
+          </small>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="academics-card h-100">
+          <h3>Teaching & Learning</h3>
+          <p>{{ page.teaching_approach }}</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="academics-card h-100">
+          <h3>Class Organization</h3>
+          <p>{{ page.class_structure }}</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SUBJECTS OFFERED -->
+<section class="mt-5">
+  <div class="text-center mb-4">
+    <h3 class="fw-bold">Subjects Offered</h3>
+    <p class="text-muted">
+      Our subjects are structured according to each educational level.
+    </p>
+  </div>
+
+  <div class="row g-4">
+    {% for level in levels %}
+      <div class="col-md-4">
+        <div class="academics-card h-100">
+          <h5 class="fw-semibold">{{ level.name }}</h5>
+          <ul class="list-unstyled mt-3">
+            {% for subject in level.subjects.all %}
+              <li>• {{ subject.name }}</li>
+            {% empty %}
+              <li class="text-muted">Subjects will be updated soon.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+    <!-- ASSESSMENT -->
+    <section class="mt-5">
+      <div class="academics-card">
+        <h3>Assessment & Promotion</h3>
+        <p>
+          Pupils are assessed through class exercises, homework, projects,
+          continuous assessment, and end-of-term examinations. Promotion
+          to the next class is based on academic performance, conduct, and
+          readiness.
+        </p>
+      </div>
+    </section>
+
+    <!-- LEARNING SUPPORT -->
+    <section class="mt-4">
+      <div class="academics-card">
+        <h3>Learning Support</h3>
+        <p>
+          We provide additional academic support through remedial lessons,
+          individual attention, and enrichment activities to ensure every
+          child reaches their full potential.
+        </p>
+      </div>
+    </section>
+
+    <!-- FACILITIES -->
+    <section class="mt-4">
+      <div class="academics-card">
+        <h3>Learning Resources & Facilities</h3>
+        <ul>
+          <li>Well-equipped classrooms</li>
+          <li>Library and reading resources</li>
+          <li>ICT and computing facilities</li>
+          <li>Teaching and learning materials</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <div class="text-center mt-5">
+      <h4 class="fw-semibold">Ready to enroll your child?</h4>
+      <p class="mb-3">
+        Join a school committed to excellence, discipline, and holistic development.
+      </p>
+      <a href="{% url 'core:admissions' %}" class="btn btn-admissions-cta">
+        Apply for Admission
+      </a>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

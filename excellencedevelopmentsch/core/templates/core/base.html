@@ -1,0 +1,276 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Excellence & Development School{% endblock %}</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'core:home' %}">
+            Excellence & Development School
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#nav"
+                aria-controls="nav"
+                aria-expanded="false">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                        href="{% url 'core:home' %}">
+                        Home
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}"
+                        href="{% url 'core:about' %}">
+                        About
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'admissions' %}active{% endif %}"
+                        href="{% url 'core:admissions' %}">
+                        Admissions
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'academics' %}active{% endif %}"
+                        href="{% url 'core:academics' %}">
+                        Academics
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'school_life' %}active{% endif %}"
+                        href="{% url 'core:school_life' %}">
+                        School Life
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'news' %}active{% endif %}"
+                        href="{% url 'core:news' %}">
+                        News
+                    </a>
+                </li>
+
+
+                <!-- CONTACT BUTTON -->
+                <li class="nav-item ms-lg-3">
+                    <button
+                        class="btn btn-contact fw-bold"
+                        data-bs-toggle="modal"
+                        data-bs-target="#contactModal">
+                        Contact
+                    </button>
+
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ================= FLASH MESSAGES ================= -->
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ================= PAGE CONTENT ================= -->
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer mt-5">
+{% if site_footer %}
+    <div class="container py-5">
+        <div class="row">
+
+            <!-- SCHOOL INFO -->
+            <div class="col-md-3 mb-4">
+                <h5 class="footer-title">{{ site_footer.school_name }}</h5>
+                <p>{{ site_footer.description }}</p>
+
+                <p class="mb-2">
+                    📞 {{ site_footer.phone }}<br>
+                    ✉️ {{ site_footer.email }}<br>
+                    {% if site_footer.whatsapp %}
+                        💬 WhatsApp: +{{ site_footer.whatsapp }}
+                    {% endif %}
+                </p>
+
+                <!-- SOCIAL ICONS -->
+                <div class="footer-social d-flex gap-3 mt-3">
+                    {% if site_footer.facebook %}
+                        <a href="{{ site_footer.facebook }}" target="_blank" aria-label="Facebook">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+                    {% endif %}
+                    {% if site_footer.instagram %}
+                        <a href="{{ site_footer.instagram }}" target="_blank" aria-label="Instagram">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+                    {% endif %}
+                    {% if site_footer.twitter %}
+                        <a href="{{ site_footer.twitter }}" target="_blank" aria-label="Twitter">
+                            <i class="bi bi-twitter-x"></i>
+                        </a>
+                    {% endif %}
+                    {% if site_footer.youtube %}
+                        <a href="{{ site_footer.youtube }}" target="_blank" aria-label="YouTube">
+                            <i class="bi bi-youtube"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+
+            <!-- LOCATION -->
+            <div class="col-md-3 mb-4">
+                <h5 class="footer-title">Location</h5>
+                <div class="map-container mb-2">
+                    {{ site_footer.map_embed|safe }}
+                </div>
+                <p>{{ site_footer.address }}</p>
+            </div>
+
+            <!-- QUICK LINKS -->
+            <div class="col-md-3 mb-4">
+                <h5 class="footer-title">Quick Links</h5>
+
+                {% if site_footer and site_footer.quick_links.exists %}
+                    <ul class="footer-links">
+                        {% for link in site_footer.quick_links.all %}
+                            <li>
+                                <a href="{{ link.url }}">{{ link.title }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">No links added.</p>
+                {% endif %}
+            </div>
+
+
+            <!-- NEWSLETTER -->
+            <div class="col-md-3 mb-4">
+                <h5 class="footer-title">Newsletter</h5>
+                <p>Subscribe to receive school updates.</p>
+
+                <form method="post" action="{% url 'core:newsletter_subscribe' %}">
+                    {% csrf_token %}
+                    <input
+                        type="email"
+                        name="email"
+                        class="form-control footer-input mb-2"
+                        placeholder="Your email address"
+                        required
+                    >
+
+                    <button type="submit" class="btn btn-footer-cta w-100">
+                        Subscribe
+                    </button>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="footer-bottom text-center py-3">
+        {{ site_footer.copyright_text }}
+    </div>
+{% endif %}
+</footer>
+
+<!-- ================= WHATSAPP FLOAT ================= -->
+{% if site_footer and site_footer.whatsapp %}
+<a href="https://wa.me/{{ site_footer.whatsapp }}"
+   target="_blank"
+   class="whatsapp-float">
+   WhatsApp Us
+</a>
+{% endif %}
+
+<!-- ================= CONTACT MODAL ================= -->
+<div class="modal fade" id="contactModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Contact Excellence & Development School</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="post" action="{% url 'core:contact' %}">
+        {% csrf_token %}
+        <div class="modal-body">
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Full Name</label>
+              <input type="text" name="full_name" class="form-control" required>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Phone</label>
+              <input type="tel" name="phone" class="form-control">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Message</label>
+            <textarea name="message" rows="4" class="form-control" required></textarea>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Send Message</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            Close
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

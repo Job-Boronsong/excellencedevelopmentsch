@@ -1,0 +1,58 @@
+<footer class="footer">
+  <div class="container">
+    <div class="row gy-4">
+
+      <!-- ABOUT -->
+      <div class="col-md-4">
+        <h5 class="footer-title">{{ footer.school_name }}</h5>
+        <p>{{ footer.description }}</p>
+
+        <!-- SOCIAL ICONS -->
+        <div class="footer-social mt-3">
+          {% if footer.facebook %}
+            <a href="{{ footer.facebook }}" target="_blank"><i class="bi bi-facebook"></i></a>
+          {% endif %}
+          {% if footer.instagram %}
+            <a href="{{ footer.instagram }}" target="_blank"><i class="bi bi-instagram"></i></a>
+          {% endif %}
+          {% if footer.twitter %}
+            <a href="{{ footer.twitter }}" target="_blank"><i class="bi bi-twitter-x"></i></a>
+          {% endif %}
+          {% if footer.youtube %}
+            <a href="{{ footer.youtube }}" target="_blank"><i class="bi bi-youtube"></i></a>
+          {% endif %}
+          {% if footer.whatsapp %}
+            <a href="https://wa.me/{{ footer.whatsapp }}" target="_blank">
+              <i class="bi bi-whatsapp"></i>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="col-md-4">
+        <h5 class="footer-title">Contact</h5>
+        <p>
+          {{ footer.address }}<br>
+          <strong>Phone:</strong> {{ footer.phone }}<br>
+          <strong>Email:</strong> {{ footer.email }}
+        </p>
+      </div>
+
+      <!-- MAP -->
+      <div class="col-md-4">
+        <h5 class="footer-title">Find Us</h5>
+        {% if footer.map_embed %}
+          <div class="map-container">
+            {{ footer.map_embed|safe }}
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <div class="footer-bottom text-center mt-4 pt-3">
+      <small>{{ footer.copyright_text }}</small>
+    </div>
+  </div>
+</footer>

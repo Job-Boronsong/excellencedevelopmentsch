@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<section class="container my-5">
+  <h2 class="mb-4">Contact Us</h2>
+
+  <p class="mb-4">
+    Have a question or need assistance? Send us a message and we’ll respond shortly.
+  </p>
+
+  <form method="post" class="row g-3">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <div class="col-md-6">
+      {{ form.full_name.label_tag }}
+      {{ form.full_name }}
+    </div>
+
+    <div class="col-md-6">
+      {{ form.email.label_tag }}
+      {{ form.email }}
+    </div>
+
+    <div class="col-md-6">
+      {{ form.phone.label_tag }}
+      {{ form.phone }}
+    </div>
+
+    <div class="col-md-6">
+      {{ form.subject.label_tag }}
+      {{ form.subject }}
+    </div>
+
+    <div class="col-12">
+      {{ form.message.label_tag }}
+      {{ form.message }}
+    </div>
+
+    <div class="col-12">
+      <button class="btn btn-warning btn-lg">
+        Send Message
+      </button>
+    </div>
+  </form>
+</section>
+
+{% endblock %}

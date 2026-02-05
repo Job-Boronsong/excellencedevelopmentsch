@@ -1,0 +1,78 @@
+{% extends "core/base.html" %}
+{% block content %}
+
+<!-- HERO -->
+<section class="page-hero news-hero">
+  <div class="page-hero-overlay">
+    <h1>News & Announcements</h1>
+    <p>Latest updates and upcoming events</p>
+  </div>
+</section>
+
+<section class="container my-5">
+  <div class="row g-4">
+
+    <!-- MAIN COLUMN -->
+    <div class="col-md-8">
+
+      {% if featured %}
+      <div class="news-card mb-5 border-start border-4 border-primary">
+        <h4>{{ featured.title }}</h4>
+        <small class="text-muted">{{ featured.published|date:"F d, Y" }}</small>
+        <p class="mt-2">{{ featured.content|truncatewords:30 }}</p>
+        <a href="{% url 'core:news_detail' featured.slug %}" class="read-more">
+          Read More →
+        </a>
+      </div>
+      {% endif %}
+
+      {% for post in posts %}
+        {% if not featured or post.pk != featured.pk %}
+        <div class="news-card mb-4">
+          <h4>{{ post.title }}</h4>
+          <small class="text-muted">{{ post.published|date:"F d, Y" }}</small>
+          <p class="mt-2">{{ post.content|truncatewords:35 }}</p>
+          <a href="{% url 'core:news_detail' post.slug %}" class="read-more">
+            Read More →
+          </a>
+        </div>
+        {% endif %}
+      {% empty %}
+        <p>No news published yet.</p>
+      {% endfor %}
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="col-md-4">
+
+      <div class="news-sidebar">
+        <h5>Upcoming Events</h5>
+
+        {% if events %}
+          <ul class="list-unstyled">
+            {% for event in events %}
+              <li class="mb-3">
+                <strong>{{ event.title }}</strong><br>
+                <small class="text-muted">
+                  {{ event.date|date:"F d, Y" }}
+                </small>
+                {% if event.description %}
+                  <div class="small mt-1">
+                    {{ event.description|truncatewords:12 }}
+                  </div>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="small">No upcoming events.</p>
+        {% endif %}
+      </div>
+
+    </aside>
+
+  </div>
+</section>
+
+{% endblock %}

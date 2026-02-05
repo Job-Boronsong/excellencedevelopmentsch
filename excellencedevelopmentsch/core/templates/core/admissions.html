@@ -1,0 +1,128 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- ================= ADMISSIONS HERO ================= -->
+<section class="admissions-hero">
+
+  <div class="admissions-hero-content">
+    <h1>Admissions Open</h1>
+    <p>
+      Enroll your child in a school committed to excellence and holistic
+      development.
+    </p>
+    <a href="#admission-form" class="admission-btn-apply">Apply Now</a>
+  </div>
+
+  <div class="admissions-hero-visual"></div>
+
+</section>
+
+
+
+<!-- ================= CONTENT ================= -->
+<section class="py-5 admissions-content">
+  <div class="container">
+
+    <!-- CLASSES OFFERED -->
+    <div class="row mb-5">
+      <div class="col-md-12">
+        <div class="admissions-card">
+          <h3><i class="bi bi-mortarboard-fill"></i> Classes Offered</h3>
+          <ul class="admissions-list">
+            <li>Creche</li>
+            <li>Nursery</li>
+            <li>Kindergarten (KG 1 – KG 2)</li>
+            <li>Lower Primary (Primary 1 – 3)</li>
+            <li>Upper Primary (Primary 4 – 6)</li>
+            <li>Junior High School (JHS 1 – 3)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- REQUIREMENTS + STEPS -->
+    <div class="row g-4 mb-5">
+
+      <div class="col-md-6">
+        <div class="admissions-card">
+          <h3><i class="bi bi-file-earmark-text-fill"></i> Admission Requirements</h3>
+          <ul class="admissions-list">
+            <li>Completed admission form</li>
+            <li>Copy of child’s birth certificate</li>
+            <li>Previous school report (for transfers)</li>
+            <li>One passport-sized photograph</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="admissions-card">
+          <h3><i class="bi bi-list-check"></i> Simple Admission Steps</h3>
+          <ol class="admissions-steps">
+            <li>Submit the admission form</li>
+            <li>Application review by the school</li>
+            <li>Interview or assessment</li>
+            <li>Confirmation & enrollment</li>
+          </ol>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TERM DATES -->
+    <div class="row mb-5">
+      <div class="col-md-12">
+        <div class="admissions-card highlight-card">
+          <h3><i class="bi bi-calendar-event-fill"></i> Term Dates</h3>
+          <p>
+            <strong>First Term:</strong> September – December<br>
+            <strong>Second Term:</strong> January – April<br>
+            <strong>Third Term:</strong> May – July
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMISSION FORM -->
+    <div id="admission-form" class="row mb-5">
+      <div class="col-md-8">
+        <div class="admissions-card">
+          <h3><i class="bi bi-pencil-square"></i> Admission Form</h3>
+          <p>Please complete the form below to begin your child’s admission process.</p>
+
+          <form method="post"
+              enctype="multipart/form-data"
+              class="mt-4">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="btn btn-apply btn-lg mt-3">
+                Submit Application
+            </button>
+        </form>
+
+        </div>
+      </div>
+
+      <!-- HELP BOX -->
+      <div class="col-md-4">
+        <div class="help-card">
+          <h4>Need Help?</h4>
+          <p>
+            Our admissions team is happy to assist you.
+          </p>
+          <p>
+            📞 <strong>Phone:</strong> +233 20 000 0000<br>
+            💬 <strong>WhatsApp:</strong> +233 20 000 0000
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

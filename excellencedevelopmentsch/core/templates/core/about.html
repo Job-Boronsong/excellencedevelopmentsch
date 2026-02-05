@@ -1,0 +1,135 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block content %}
+
+<!-- MOSAIC HEADER -->
+<section class="about-hero">
+  <div class="container">
+    <h1>About Excellence & Development School</h1>
+    <p>Building strong foundations for lifelong learning</p>
+  </div>
+</section>
+
+<!-- MAIN ABOUT LAYOUT -->
+<section class="about-layout py-5">
+  <div class="container">
+    <div class="row">
+
+      <!-- SIDEBAR -->
+      <aside class="col-md-3 mb-4 about-sidebar">
+        <h5 class="mb-3">About EDS</h5>
+        <ul class="list-unstyled sidebar-links">
+          <li><a href="#story">Our Story</a></li>
+          <li><a href="#vision">Vision & Mission</a></li>
+          <li><a href="#values">Core Values</a></li>
+          <li><a href="#proprietor">Proprietor’s Message</a></li>
+          <li><a href="#why">Why Choose Us</a></li>
+        </ul>
+      </aside>
+
+      <!-- CONTENT -->
+      <div class="col-md-9">
+
+        <!-- OUR STORY -->
+        <section id="story" class="content-block">
+          <h2>Our Story</h2>
+          <p>{{ about.school_background }}</p>
+        </section>
+
+        <!-- VISION / MISSION / VALUES -->
+        <section id="vision" class="content-grid">
+          <div class="grid-card">
+            <h4>Our Vision</h4>
+            <p>{{ about.vision }}</p>
+          </div>
+
+          <div class="grid-card">
+            <h4>Our Mission</h4>
+            <p>{{ about.mission }}</p>
+          </div>
+
+          <div class="grid-card" id="values">
+            <h4>Core Values</h4>
+            <ul>
+              {% for value in core_values %}
+                <li>{{ value }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </section>
+
+        <!-- PROPRIETOR -->
+        <section id="proprietor" class="content-block proprietor-block">
+          <div class="row align-items-center g-4">
+            <div class="col-md-4">
+              <div class="proprietor-profile">
+                {% if about.proprietor_photo %}
+                  <img src="{{ about.proprietor_photo.url }}" alt="">
+                {% endif %}
+
+                <div class="proprietor-meta">
+                  <strong>{{ about.proprietor_name }}</strong><br>
+                  <small>Proprietor</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-8">
+              <h3>Message from the Proprietor</h3>
+              <p>{{ about.proprietor_message }}</p>
+            </div>
+          </div>
+        </section>
+
+     <!-- WHY CHOOSE US + TESTIMONIALS -->
+<section id="why" class="content-grid">
+
+  <!-- WHY CHOOSE US -->
+  <div class="grid-card why-card">
+    <h4>Why Choose Us</h4>
+    <ul class="list-unstyled">
+      {% for reason in reasons %}
+        <li>✔ {{ reason }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- TESTIMONIALS (CAROUSEL) -->
+  <div class="grid-card">
+    <h4>Testimonials</h4>
+
+    <div id="testimonialCarousel"
+         class="carousel slide"
+         data-bs-ride="carousel">
+
+      <div class="carousel-inner">
+        {% for t in testimonials %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+          <p class="testimonial-text">“{{ t.message }}”</p>
+          <strong>{{ t.parent_name }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Controls -->
+      <button class="carousel-control-prev"
+              type="button"
+              data-bs-target="#testimonialCarousel"
+              data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </button>
+
+      <button class="carousel-control-next"
+              type="button"
+              data-bs-target="#testimonialCarousel"
+              data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </button>
+
+    </div>
+  </div>
+
+</section>
+
+
+{% endblock %}

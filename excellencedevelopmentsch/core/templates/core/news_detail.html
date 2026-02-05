@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% block content %}
+
+<section class="container my-5">
+  <h1>{{ post.title }}</h1>
+  <small class="text-muted">{{ post.published|date:"F d, Y" }}</small>
+
+  <hr>
+
+  <div class="mt-4">
+    {{ post.content|linebreaks }}
+  </div>
+
+  <a href="{% url 'core:news' %}" class="btn btn-school mt-4">
+    ← Back to News
+  </a>
+</section>
+
+{% endblock %}

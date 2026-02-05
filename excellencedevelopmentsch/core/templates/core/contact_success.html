@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<section class="container text-center my-5">
+  <h2 class="text-success fw-bold">Message Sent Successfully</h2>
+  <p class="lead mt-3">
+    Thank you for contacting us. We will get back to you shortly.
+  </p>
+
+  <a href="{% url 'core:home' %}" class="btn btn-warning mt-4">
+    Back to Home
+  </a>
+</section>
+
+{% endblock %}
