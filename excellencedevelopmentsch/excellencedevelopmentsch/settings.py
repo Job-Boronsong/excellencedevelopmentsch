@@ -15,7 +15,9 @@ SECRET_KEY = 'django-insecure-%9bct1jsq597sn=5$fkj7)=q&wj58x3038^rl)pc=@d#i16tfc
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
+
+CSRF_TRUSTED_ORIGINS = ['https://*.replit.dev', 'https://*.repl.co', 'https://*.replit.app']
 
 
 # Application definition
