@@ -45,6 +45,23 @@ Deployed via Gunicorn (autoscale):
 cd excellencedevelopmentsch && gunicorn --bind=0.0.0.0:5000 --reuse-port excellencedevelopmentsch.wsgi:application
 ```
 
+## Design
+
+The homepage uses the **Bold & Vibrant** design (approved April 2026):
+- Dark navbar (#1e2a2a) with teal gradient logo icon
+- Hero carousel with dark teal gradient overlay, animated rings, "Admissions Open" badge
+- Teal stats strip (500+ students / 50+ teachers / 15 years / 98% pass rate)
+- 2×2 "Why Choose Us" cards with left border accents
+- Full-width 3-column Mission/Vision/Values with alternating dark backgrounds
+- Masonry gallery with hover overlay
+- Dark admissions CTA with overlay gradient
+- Dark footer (#152020) with social icons and newsletter form
+
+Key files:
+- `core/templates/core/base.html` — navbar + footer
+- `core/templates/core/home.html` — homepage sections
+- `static/css/style.css` — all custom styles
+
 ## Configuration Notes
 
 - `ALLOWED_HOSTS = ['*']` — allows all hosts for Replit proxy compatibility

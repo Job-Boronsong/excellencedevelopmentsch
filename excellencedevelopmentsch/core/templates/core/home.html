@@ -3,7 +3,7 @@
 
 <!-- ================= HERO CAROUSEL ================= -->
 {% if slides %}
-<div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+<div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
     <div class="carousel-indicators">
         {% for slide in slides %}
             <button type="button"
@@ -19,19 +19,32 @@
     <div class="carousel-inner">
         {% for slide in slides %}
         <div class="carousel-item {% if forloop.first %}active{% endif %}">
-            <div class="hero-slide"
-                 style="background-image:url('{{ slide.image.url }}');">
-                <div class="hero-overlay text-center">
-                    <h1>{{ slide.title }}</h1>
+            <div class="hero-slide" style="background-image:url('{{ slide.image.url }}');">
+                <div class="hero-overlay">
+                    <div class="hero-badge">
+                        <span class="dot"></span>
+                        Admissions Open for 2025/2026
+                    </div>
+                    <h1>
+                        {{ slide.title }}
+                    </h1>
                     {% if slide.subtitle %}
                         <p>{{ slide.subtitle }}</p>
                     {% endif %}
-
-                    {% if slide.button_text and slide.button_link %}
-                        <a href="{{ slide.button_link }}" class="btn btn-hero-cta btn-lg">
-                            {{ slide.button_text }}
+                    <div class="hero-btns">
+                        {% if slide.button_text and slide.button_link %}
+                            <a href="{{ slide.button_link }}" class="btn btn-hero-primary">
+                                {{ slide.button_text }}
+                            </a>
+                        {% else %}
+                            <a href="{% url 'core:admissions' %}" class="btn btn-hero-primary">
+                                Apply Now
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'core:about' %}" class="btn btn-hero-outline">
+                            Discover Our School
                         </a>
-                    {% endif %}
+                    </div>
                 </div>
             </div>
         </div>
@@ -47,133 +60,245 @@
         <span class="carousel-control-next-icon"></span>
     </button>
 </div>
-{% endif %}
-
-
-<!-- ================= WHY CHOOSE US ================= -->
-<section class="container my-5">
-    <h3 class="text-center mb-4">Why Choose Us</h3>
-
-    <div class="row text-center g-4">
-        <div class="col-md-3"><div class="feature">Quality Education</div></div>
-        <div class="col-md-3"><div class="feature">Practical Learning</div></div>
-        <div class="col-md-3"><div class="feature">Moral Training</div></div>
-        <div class="col-md-3"><div class="feature">Safe Environment</div></div>
-    </div>
-</section>
-
-
-<!-- ================= WELCOME + MISSION ================= -->
-{% if homepage %}
-<section class="my-5">
-    <div class="container text-center">
-        <h2>{{ homepage.welcome_title }}</h2>
-        {% if homepage.welcome_text %}
-            <p class="mt-3">{{ homepage.welcome_text }}</p>
-        {% endif %}
-    </div>
-</section>
-
-<section class="my-5">
-    <div class="container">
-        <div class="row g-4">
-
-            <div class="col-md-4">
-                <div class="card h-100 p-4 shadow-sm">
-                    <h3>Our Mission</h3>
-                    <p>{{ homepage.mission }}</p>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card h-100 p-4 shadow-sm">
-                    <h3>Our Vision</h3>
-                    <p>{{ homepage.vision }}</p>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card h-100 p-4 shadow-sm">
-                    <h3>Core Values</h3>
-
-                    {% if core_values %}
-                        {% for value in core_values %}
-                            <p class="mb-1">• {{ value }}</p>
-                        {% endfor %}
-                    {% else %}
-                        <p class="text-muted">No core values added yet.</p>
-                    {% endif %}
-                </div>
-            </div>
+{% else %}
+<!-- Fallback hero if no slides -->
+<section class="hero-slide" style="background: linear-gradient(135deg, #1e2a2a 0%, #153b38 60%, #0a524a 100%);">
+    <div class="hero-overlay">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            Admissions Open for 2025/2026
+        </div>
+        <h1>
+            Empowering the<br>
+            <span class="text-gradient">Next Generation</span><br>
+            of Leaders.
+        </h1>
+        <p>A premier educational institution dedicated to academic excellence, character development, and shaping holistic global citizens.</p>
+        <div class="hero-btns">
+            <a href="{% url 'core:admissions' %}" class="btn btn-hero-primary">Apply Now</a>
+            <a href="{% url 'core:about' %}" class="btn btn-hero-outline">Discover Our School</a>
         </div>
     </div>
 </section>
 {% endif %}
 
+
+<!-- ================= STATS STRIP ================= -->
+<section class="stats-strip">
+    <div class="container">
+        <div class="stat-item">
+            <div class="stat-number">500+</div>
+            <div class="stat-label">Students Enrolled</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">50+</div>
+            <div class="stat-label">Expert Teachers</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">15</div>
+            <div class="stat-label">Years of Excellence</div>
+        </div>
+        <div class="stat-item" style="border-right: none;">
+            <div class="stat-number">98%</div>
+            <div class="stat-label">BECE Pass Rate</div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= WHY CHOOSE US ================= -->
+<section class="why-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-eyebrow">Why Excellence &amp; Development</div>
+            <h2 class="section-title">Building the foundation for<br>a brighter tomorrow.</h2>
+            <p class="section-subtitle">We provide a nurturing environment where every child is encouraged to discover their potential and excel.</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-6 col-lg-6">
+                <div class="why-card">
+                    <div class="why-icon-wrap">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                    <h4>Academic Excellence</h4>
+                    <p>Rigorous curriculum designed to challenge students and foster critical thinking, preparing them for top senior high schools across Ghana.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-6">
+                <div class="why-card">
+                    <div class="why-icon-wrap">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <h4>Dedicated Staff</h4>
+                    <p>Our experienced educators are passionate about teaching and committed to the individual growth of every student in their care.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-6">
+                <div class="why-card">
+                    <div class="why-icon-wrap">
+                        <i class="bi bi-book-fill"></i>
+                    </div>
+                    <h4>Holistic Education</h4>
+                    <p>Beyond academics, we focus on moral values, sports, arts, and technology to develop well-rounded individuals ready for life.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-6">
+                <div class="why-card">
+                    <div class="why-icon-wrap">
+                        <i class="bi bi-trophy-fill"></i>
+                    </div>
+                    <h4>Modern Facilities</h4>
+                    <p>Equipped with science and computer labs, a well-stocked library, and safe recreational areas for optimal learning and growth.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= MISSION / VISION / VALUES ================= -->
+{% if homepage %}
+<section>
+    {% if homepage.welcome_title %}
+    <div class="container text-center py-5">
+        <h2 class="section-title">{{ homepage.welcome_title }}</h2>
+        {% if homepage.welcome_text %}
+            <p class="section-subtitle mx-auto">{{ homepage.welcome_text }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+
+<div class="mvv-section">
+    <div class="mvv-col">
+        <div class="mvv-icon">M</div>
+        <h3>Our Mission</h3>
+        <p>{{ homepage.mission }}</p>
+    </div>
+
+    <div class="mvv-col">
+        <div class="mvv-icon">V</div>
+        <h3>Our Vision</h3>
+        <p>{{ homepage.vision }}</p>
+    </div>
+
+    <div class="mvv-col">
+        <div class="mvv-icon">V</div>
+        <h3>Our Values</h3>
+        {% if core_values %}
+            <ul>
+                {% for value in core_values %}
+                    <li>{{ value }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <ul>
+                <li>Excellence</li>
+                <li>Integrity</li>
+                <li>Discipline</li>
+                <li>Compassion</li>
+            </ul>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
 
 
 <!-- ================= FEATURED NEWS ================= -->
 {% if featured_news %}
-<section class="container my-5">
-    <h3 class="text-center mb-4">Latest News</h3>
+<section class="news-section">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 gap-3">
+            <div>
+                <div class="section-eyebrow">Latest Updates</div>
+                <h2 class="section-title mb-0">News &amp; Announcements</h2>
+            </div>
+            <a href="{% url 'core:news' %}" class="btn btn-outline-theme">
+                View All News <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
 
-    <div class="row g-4">
-        {% for post in featured_news %}
-        <div class="col-md-4">
-            <div class="news-card h-100 p-4 shadow-sm">
-                <h5>{{ post.title }}</h5>
-                <p>{{ post.content|truncatewords:20 }}</p>
-                <a href="{% url 'core:news_detail' post.slug %}" class="read-more">
-                    Read More →
+        <div class="row g-4">
+            {% for post in featured_news %}
+            <div class="col-md-4">
+                <div class="news-card p-4">
+                    {% if post.published_at %}
+                    <div class="news-card-date">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        {{ post.published_at|date:"M d, Y" }}
+                    </div>
+                    {% endif %}
+                    <h5>{{ post.title }}</h5>
+                    <p>{{ post.content|truncatewords:22 }}</p>
+                    <a href="{% url 'core:news_detail' post.slug %}" class="read-more">
+                        Read More <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ================= SCHOOL LIFE GALLERY ================= -->
+{% if images %}
+<section class="gallery-section">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 gap-3">
+            <div>
+                <div class="section-eyebrow">School Life</div>
+                <h2 class="section-title mb-0">Experience Excellence</h2>
+            </div>
+            <a href="{% url 'core:school_life' %}" class="btn btn-outline-theme">
+                View Full Gallery <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="gallery-grid">
+            {% for image in images|slice:":6" %}
+            <div class="gallery-item">
+                <img src="{{ image.image.url }}"
+                     loading="lazy"
+                     alt="School life at Excellence & Development School">
+                <div class="gallery-overlay">
+                    <a href="{% url 'core:school_life' %}">View More</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ================= ADMISSIONS CTA ================= -->
+<section class="admissions-cta">
+    <div class="admissions-cta-overlay"></div>
+    <div class="container">
+        <div class="admissions-cta-content">
+            <span style="display:inline-block; background: rgba(111,191,184,0.15); border: 1px solid rgba(111,191,184,0.3); color: var(--secondary); font-size: 0.78rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; padding: 6px 16px; border-radius: 30px; margin-bottom: 20px;">
+                Admissions Open
+            </span>
+            <h2>Ready to shape your<br>child's future?</h2>
+            <p>Join the Excellence &amp; Development family today. We are currently accepting applications for the upcoming academic year. Space is limited — enroll early.</p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{% url 'core:admissions' %}" class="btn btn-cta-white">
+                    Start Application <i class="bi bi-arrow-right ms-1"></i>
                 </a>
+                <button class="btn btn-cta-outline"
+                        data-bs-toggle="modal"
+                        data-bs-target="#contactModal">
+                    Contact Admissions
+                </button>
             </div>
         </div>
-        {% endfor %}
     </div>
-</section>
-{% endif %}
-
-
-<!-- ================= SCHOOL LIFE PREVIEW ================= -->
-{% if images %}
-<section class="container my-5">
-    <h3 class="text-center mb-4">Life at Our School</h3>
-
-    <div class="row g-3">
-        {% for image in images|slice:":6" %}
-        <div class="col-md-4">
-            <img src="{{ image.image.url }}"
-                 class="img-fluid rounded shadow-sm"
-                 loading="lazy"
-                 alt="School life">
-        </div>
-        {% endfor %}
-    </div>
-
-    <div class="text-center mt-4">
-        <a href="{% url 'core:school_life' %}" class="btn btn-outline-theme btn-lg">
-            View School Life
-        </a>
-
-    </div>
-</section>
-{% endif %}
-
-
-<section class="admissions-cta">
-  <div class="container text-center">
-    <span class="cta-badge">Admissions Open</span>
-
-    <h2 class="mt-3">Enroll Your Child With Confidence</h2>
-
-    <p class="lead mt-2">
-      Quality education, strong values, and a nurturing environment.
-    </p>
-
-    <a href="{% url 'core:admissions' %}" class="btn btn-apply-cta mt-4">
-      Apply Now
-    </a>
-  </div>
 </section>
 
 {% endblock %}

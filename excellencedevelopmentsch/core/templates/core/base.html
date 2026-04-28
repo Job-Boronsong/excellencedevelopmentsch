@@ -16,74 +16,63 @@
 <body>
 
 <!-- ================= NAVBAR ================= -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-school sticky-top">
     <div class="container">
-        <a class="navbar-brand" href="{% url 'core:home' %}">
-            Excellence & Development School
+
+        <!-- Logo + Brand -->
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+            <div class="navbar-logo-icon">
+                <i class="bi bi-book-half"></i>
+            </div>
+            <div class="navbar-brand-text">
+                <span>Excellence &amp;</span>
+                <span>Development School</span>
+            </div>
         </a>
 
-        <button class="navbar-toggler" type="button"
+        <button class="navbar-toggler border-0" type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#nav"
                 aria-controls="nav"
-                aria-expanded="false">
-            <span class="navbar-toggler-icon"></span>
+                aria-expanded="false"
+                style="color: rgba(255,255,255,0.75);">
+            <i class="bi bi-list fs-4"></i>
         </button>
 
         <div class="collapse navbar-collapse" id="nav">
-            <ul class="navbar-nav ms-auto align-items-lg-center">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
                 <li class="nav-item">
                     <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
-                        href="{% url 'core:home' %}">
-                        Home
-                    </a>
+                        href="{% url 'core:home' %}">Home</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}"
-                        href="{% url 'core:about' %}">
-                        About
-                    </a>
+                        href="{% url 'core:about' %}">About</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link {% if request.resolver_match.url_name == 'admissions' %}active{% endif %}"
-                        href="{% url 'core:admissions' %}">
-                        Admissions
-                    </a>
+                        href="{% url 'core:admissions' %}">Admissions</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link {% if request.resolver_match.url_name == 'academics' %}active{% endif %}"
-                        href="{% url 'core:academics' %}">
-                        Academics
-                    </a>
+                        href="{% url 'core:academics' %}">Academics</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link {% if request.resolver_match.url_name == 'school_life' %}active{% endif %}"
-                        href="{% url 'core:school_life' %}">
-                        School Life
-                    </a>
+                        href="{% url 'core:school_life' %}">School Life</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link {% if request.resolver_match.url_name == 'news' %}active{% endif %}"
-                        href="{% url 'core:news' %}">
-                        News
-                    </a>
+                        href="{% url 'core:news' %}">News</a>
                 </li>
 
-
                 <!-- CONTACT BUTTON -->
-                <li class="nav-item ms-lg-3">
-                    <button
-                        class="btn btn-contact fw-bold"
-                        data-bs-toggle="modal"
-                        data-bs-target="#contactModal">
-                        Contact
+                <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+                    <button class="btn btn-nav-cta"
+                            data-bs-toggle="modal"
+                            data-bs-target="#contactModal">
+                        Contact Us
                     </button>
-
                 </li>
             </ul>
         </div>
@@ -108,26 +97,26 @@
 </main>
 
 <!-- ================= FOOTER ================= -->
-<footer class="footer mt-5">
+<footer class="footer">
 {% if site_footer %}
-    <div class="container py-5">
-        <div class="row">
+    <div class="container pb-4">
+        <div class="row g-5">
 
             <!-- SCHOOL INFO -->
-            <div class="col-md-3 mb-4">
-                <h5 class="footer-title">{{ site_footer.school_name }}</h5>
+            <div class="col-md-3 mb-2">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="footer-logo-icon">
+                        <i class="bi bi-book-half"></i>
+                    </div>
+                    <div class="footer-brand-text">
+                        <span>{{ site_footer.school_name }}</span>
+                        <span>School</span>
+                    </div>
+                </div>
                 <p>{{ site_footer.description }}</p>
 
-                <p class="mb-2">
-                    📞 {{ site_footer.phone }}<br>
-                    ✉️ {{ site_footer.email }}<br>
-                    {% if site_footer.whatsapp %}
-                        💬 WhatsApp: +{{ site_footer.whatsapp }}
-                    {% endif %}
-                </p>
-
                 <!-- SOCIAL ICONS -->
-                <div class="footer-social d-flex gap-3 mt-3">
+                <div class="footer-social">
                     {% if site_footer.facebook %}
                         <a href="{{ site_footer.facebook }}" target="_blank" aria-label="Facebook">
                             <i class="bi bi-facebook"></i>
@@ -139,7 +128,7 @@
                         </a>
                     {% endif %}
                     {% if site_footer.twitter %}
-                        <a href="{{ site_footer.twitter }}" target="_blank" aria-label="Twitter">
+                        <a href="{{ site_footer.twitter }}" target="_blank" aria-label="Twitter/X">
                             <i class="bi bi-twitter-x"></i>
                         </a>
                     {% endif %}
@@ -151,61 +140,90 @@
                 </div>
             </div>
 
-
-            <!-- LOCATION -->
-            <div class="col-md-3 mb-4">
-                <h5 class="footer-title">Location</h5>
-                <div class="map-container mb-2">
-                    {{ site_footer.map_embed|safe }}
-                </div>
-                <p>{{ site_footer.address }}</p>
-            </div>
-
             <!-- QUICK LINKS -->
-            <div class="col-md-3 mb-4">
+            <div class="col-md-3 mb-2">
                 <h5 class="footer-title">Quick Links</h5>
-
                 {% if site_footer and site_footer.quick_links.exists %}
                     <ul class="footer-links">
                         {% for link in site_footer.quick_links.all %}
-                            <li>
-                                <a href="{{ link.url }}">{{ link.title }}</a>
-                            </li>
+                            <li><a href="{{ link.url }}">{{ link.title }}</a></li>
                         {% endfor %}
                     </ul>
                 {% else %}
-                    <p class="text-muted">No links added.</p>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'core:about' %}">About Us</a></li>
+                        <li><a href="{% url 'core:academics' %}">Academics</a></li>
+                        <li><a href="{% url 'core:admissions' %}">Admissions</a></li>
+                        <li><a href="{% url 'core:school_life' %}">School Life</a></li>
+                        <li><a href="{% url 'core:news' %}">Latest News</a></li>
+                    </ul>
                 {% endif %}
             </div>
 
+            <!-- LOCATION / CONTACT -->
+            <div class="col-md-3 mb-2">
+                <h5 class="footer-title">Contact Us</h5>
+                <ul class="footer-contact list-unstyled">
+                    {% if site_footer.address %}
+                    <li>
+                        <i class="bi bi-geo-alt-fill"></i>
+                        <span>{{ site_footer.address }}</span>
+                    </li>
+                    {% endif %}
+                    {% if site_footer.phone %}
+                    <li>
+                        <i class="bi bi-telephone-fill"></i>
+                        <span>{{ site_footer.phone }}</span>
+                    </li>
+                    {% endif %}
+                    {% if site_footer.email %}
+                    <li>
+                        <i class="bi bi-envelope-fill"></i>
+                        <span>{{ site_footer.email }}</span>
+                    </li>
+                    {% endif %}
+                    {% if site_footer.whatsapp %}
+                    <li>
+                        <i class="bi bi-whatsapp"></i>
+                        <span>+{{ site_footer.whatsapp }}</span>
+                    </li>
+                    {% endif %}
+                </ul>
+                {% if site_footer.map_embed %}
+                <div class="map-container mt-3">
+                    {{ site_footer.map_embed|safe }}
+                </div>
+                {% endif %}
+            </div>
 
             <!-- NEWSLETTER -->
-            <div class="col-md-3 mb-4">
+            <div class="col-md-3 mb-2">
                 <h5 class="footer-title">Newsletter</h5>
-                <p>Subscribe to receive school updates.</p>
+                <p>Subscribe to receive school updates and news directly.</p>
 
                 <form method="post" action="{% url 'core:newsletter_subscribe' %}">
                     {% csrf_token %}
-                    <input
-                        type="email"
-                        name="email"
-                        class="form-control footer-input mb-2"
-                        placeholder="Your email address"
-                        required
-                    >
-
-                    <button type="submit" class="btn btn-footer-cta w-100">
+                    <input type="email" name="email"
+                           class="form-control footer-input mb-2"
+                           placeholder="Your email address"
+                           required>
+                    <button type="submit" class="btn btn-footer-cta">
                         Subscribe
                     </button>
-
                 </form>
             </div>
 
         </div>
     </div>
 
-    <div class="footer-bottom text-center py-3">
-        {{ site_footer.copyright_text }}
+    <div class="footer-bottom text-center">
+        <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-2">
+            <span>{{ site_footer.copyright_text }}</span>
+            <div class="d-flex gap-4">
+                <a href="#" style="color: #64748b; font-size:0.82rem;">Privacy Policy</a>
+                <a href="#" style="color: #64748b; font-size:0.82rem;">Terms of Service</a>
+            </div>
+        </div>
     </div>
 {% endif %}
 </footer>
@@ -215,51 +233,55 @@
 <a href="https://wa.me/{{ site_footer.whatsapp }}"
    target="_blank"
    class="whatsapp-float">
-   WhatsApp Us
+   <i class="bi bi-whatsapp me-1"></i> WhatsApp Us
 </a>
 {% endif %}
 
 <!-- ================= CONTACT MODAL ================= -->
 <div class="modal fade" id="contactModal" tabindex="-1">
   <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
+    <div class="modal-content" style="border-radius: 18px; border: none;">
 
-      <div class="modal-header">
-        <h5 class="modal-title">Contact Excellence & Development School</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      <div class="modal-header" style="background: var(--dark); color: #fff; border-radius: 18px 18px 0 0; border-bottom: 1px solid rgba(111,191,184,0.2);">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-envelope-fill me-2" style="color: var(--primary);"></i>
+          Contact Excellence &amp; Development School
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
 
       <form method="post" action="{% url 'core:contact' %}">
         {% csrf_token %}
-        <div class="modal-body">
+        <div class="modal-body p-4">
 
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label class="form-label">Full Name</label>
-              <input type="text" name="full_name" class="form-control" required>
+              <label class="form-label fw-semibold">Full Name</label>
+              <input type="text" name="full_name" class="form-control" placeholder="Your full name" required>
             </div>
-
             <div class="col-md-6 mb-3">
-              <label class="form-label">Phone</label>
-              <input type="tel" name="phone" class="form-control">
+              <label class="form-label fw-semibold">Phone</label>
+              <input type="tel" name="phone" class="form-control" placeholder="+233 ...">
             </div>
           </div>
 
           <div class="mb-3">
-            <label class="form-label">Email</label>
-            <input type="email" name="email" class="form-control" required>
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email" name="email" class="form-control" placeholder="your@email.com" required>
           </div>
 
           <div class="mb-3">
-            <label class="form-label">Message</label>
-            <textarea name="message" rows="4" class="form-control" required></textarea>
+            <label class="form-label fw-semibold">Message</label>
+            <textarea name="message" rows="4" class="form-control" placeholder="How can we help you?" required></textarea>
           </div>
 
         </div>
 
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-success">Send Message</button>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+        <div class="modal-footer" style="border-top: 1px solid #eee;">
+          <button type="submit" class="btn btn-apply">
+            <i class="bi bi-send-fill me-2"></i>Send Message
+          </button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">
             Close
           </button>
         </div>
