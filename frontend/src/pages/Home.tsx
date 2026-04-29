@@ -168,10 +168,10 @@ export default function Home() {
                     <p className="text-sm font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>Excellence &amp; Development School</p>
                   </div>
                 )}
-                <div className="p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: T }}>Creche — JHS 3</p>
-                  <p className="text-white font-bold text-base">Quality education from early years to junior high</p>
-                  <p className="text-xs mt-2" style={{ color: 'rgba(255,255,255,0.5)' }}>Accra, Greater Accra Region, Ghana</p>
+                <div style={{ padding: '1.25rem 1.5rem 3.5rem' }}>
+                  <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: T, letterSpacing: '0.08em', marginBottom: '0.5rem' }}>Creche — JHS 3</p>
+                  <p className="text-white font-bold" style={{ fontSize: '15px', lineHeight: '1.4', marginBottom: '0.5rem' }}>Quality education from early years to junior high</p>
+                  <p className="text-xs" style={{ color: 'rgba(255,255,255,0.45)' }}>Accra, Greater Accra Region, Ghana</p>
                 </div>
               </div>
 
