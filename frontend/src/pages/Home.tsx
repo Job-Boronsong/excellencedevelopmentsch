@@ -245,9 +245,9 @@ export default function Home() {
       <section className="py-24 bg-white">
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-14">
-            <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: T }}>Why Choose Us</p>
-            <h2 className="text-3xl md:text-4xl font-black text-gray-900">Building foundations for a brighter tomorrow</h2>
-            <p className="mt-3 text-gray-500 max-w-xl mx-auto">
+            <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: T }}>Why Choose Us</p>
+            <h2 className="text-4xl md:text-5xl font-black text-gray-900" style={{ letterSpacing: '-0.02em' }}>Building foundations for a brighter tomorrow</h2>
+            <p className="mt-4 max-w-2xl mx-auto text-base" style={{ color: '#6b7280' }}>
               We provide a nurturing, inclusive environment where every child discovers their potential.
             </p>
           </div>
@@ -256,19 +256,17 @@ export default function Home() {
             {WHY_US.map(({ icon: Icon, title, text }, i) => (
               <div
                 key={i}
-                className="flex gap-5 p-7 rounded-xl"
-                style={{ background: '#f8fafb', borderLeft: `3px solid ${T}` }}
+                className="flex flex-col items-center text-center rounded-2xl"
+                style={{ background: '#f8fafb', padding: '2.25rem 2rem', borderTop: `3px solid ${T}` }}
               >
                 <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5"
                   style={{ backgroundColor: 'rgba(13,148,136,0.1)' }}
                 >
-                  <Icon className="w-6 h-6" style={{ color: T }} />
+                  <Icon className="w-7 h-7" style={{ color: T }} />
                 </div>
-                <div>
-                  <h3 className="font-bold text-gray-900 mb-1.5">{title}</h3>
-                  <p className="text-sm text-gray-600 leading-relaxed">{text}</p>
-                </div>
+                <h3 className="font-extrabold text-gray-900 mb-2.5" style={{ fontSize: '17px' }}>{title}</h3>
+                <p className="text-sm text-gray-600 leading-relaxed">{text}</p>
               </div>
             ))}
           </div>
