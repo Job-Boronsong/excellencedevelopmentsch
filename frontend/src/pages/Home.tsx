@@ -252,12 +252,12 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-5" style={{ maxWidth: '860px', margin: '0 auto' }}>
+          <div className="grid md:grid-cols-2 gap-6" style={{ maxWidth: '960px', margin: '0 auto' }}>
             {WHY_US.map(({ icon: Icon, title, text }, i) => (
               <div
                 key={i}
                 className="flex flex-col items-center text-center rounded-2xl"
-                style={{ background: '#f8fafb', padding: '1.75rem 1.5rem', borderTop: `3px solid ${T}` }}
+                style={{ background: '#f8fafb', padding: '2.5rem 2rem', borderTop: `3px solid ${T}` }}
               >
                 <div
                   className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
