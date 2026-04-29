@@ -27,7 +27,7 @@ export default function Navbar() {
       className="sticky top-0 z-50 w-full"
       style={{ backgroundColor: DARK, borderBottom: '1px solid rgba(13,148,136,0.2)', boxShadow: '0 2px 12px rgba(0,0,0,0.35)' }}
     >
-      <div className="max-w-7xl mx-auto px-6 h-[72px] flex items-center justify-between">
+      <div className="max-w-7xl mx-auto h-[72px] flex items-center justify-between" style={{ padding: '0 2.5rem' }}>
 
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 flex-shrink-0">
