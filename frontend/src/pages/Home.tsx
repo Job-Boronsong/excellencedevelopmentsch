@@ -222,11 +222,6 @@ export default function Home() {
           </>
         )}
 
-        {/* Scroll hint */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 opacity-40">
-          <span className="text-white text-[10px] uppercase tracking-widest">Scroll</span>
-          <ChevronRight className="w-4 h-4 text-white rotate-90" />
-        </div>
       </section>
 
       {/* ═══ STATS BAR ═══ */}
