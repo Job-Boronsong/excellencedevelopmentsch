@@ -87,11 +87,11 @@ export default function Footer() {
 
   return (
     <footer style={{ backgroundColor: DARK, color: '#9ca3af', borderTop: `1px solid rgba(13,148,136,0.2)` }}>
-      <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '3.5rem 3rem 1.5rem' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '2.5rem', marginBottom: '2.5rem' }}>
+      <div className="footer-inner" style={{ maxWidth: '1100px', margin: '0 auto', padding: '3.5rem 3rem 1.5rem' }}>
+        <div className="rg-footer" style={{ gap: '2.5rem', marginBottom: '2.5rem' }}>
 
           {/* Brand */}
-          <div>
+          <div className="footer-brand">
             <Link to="/" className="flex items-center gap-2.5 mb-4">
               <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: T }}>
                 <BookOpen className="w-4.5 h-4.5 text-white" />
@@ -155,7 +155,7 @@ export default function Footer() {
           </div>
 
           {/* Newsletter */}
-          <div>
+          <div className="footer-newsletter">
             <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Newsletter</h4>
             <p className="text-sm text-gray-400 mb-4">Get school updates, news, and announcements delivered to your inbox.</p>
             {subDone ? (
