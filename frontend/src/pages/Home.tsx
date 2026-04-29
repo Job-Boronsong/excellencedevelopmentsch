@@ -276,12 +276,12 @@ export default function Home() {
       {/* ═══ MISSION / VISION / VALUES ═══ */}
       {hp && (hp.mission || hp.vision || hp.core_values_list?.length) && (
         <section style={{ backgroundColor: '#f0f9f8', paddingTop: '5rem', paddingBottom: '5rem' }}>
-          <div className="max-w-6xl mx-auto px-6">
+          <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 3rem' }}>
             <div className="text-center mb-14">
               <p className="font-bold uppercase tracking-widest mb-2" style={{ color: T, fontSize: '14px' }}>Our Guiding Principles</p>
               <h2 className="text-3xl md:text-4xl font-black text-gray-900">Mission, Vision &amp; Values</h2>
             </div>
-            <div className="grid md:grid-cols-3 gap-6" style={{ maxWidth: '1040px', margin: '0 auto' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.75rem', maxWidth: '960px', margin: '0 auto' }}>
               {hp.mission && (
                 <div className="rounded-2xl text-white" style={{ backgroundColor: DARK, padding: '2.25rem 2.25rem 3rem' }}>
                   <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(13,148,136,0.25)', color: T }}>M</div>
