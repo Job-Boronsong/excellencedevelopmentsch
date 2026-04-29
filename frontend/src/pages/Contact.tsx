@@ -150,14 +150,6 @@ export default function Contact() {
                 </a>
               )}
 
-              {/* Map */}
-              {footer?.map_embed && (
-                <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid #f3f4f6' }}>
-                  <div dangerouslySetInnerHTML={{ __html: footer.map_embed }} style={{ display: 'block' }}
-                    className="[&>iframe]:w-full [&>iframe]:h-52 [&>iframe]:block"
-                  />
-                </div>
-              )}
             </div>
 
             {/* ── Right: Form ── */}
