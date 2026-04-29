@@ -24,6 +24,7 @@ export interface News {
   content: string;
   published: string;
   is_featured: boolean;
+  image?: string;
 }
 
 export interface Event {
@@ -47,6 +48,7 @@ export interface GalleryImage {
   image: string;
   order: number;
   created_at: string;
+  category?: number;
 }
 
 export interface Testimonial {

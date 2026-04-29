@@ -3,18 +3,32 @@ import { getAdmissions, submitAdmission } from '../api';
 import { CheckCircle, Upload } from 'lucide-react';
 import type { AdmissionSetting } from '../types';
 
+const T = '#0d9488';
+const DARK = '#0f2020';
+
 const CLASS_CHOICES = [
-  'Creche','Nursery','KG 1','KG 2',
-  'Primary 1','Primary 2','Primary 3','Primary 4','Primary 5','Primary 6',
-  'JHS 1','JHS 2','JHS 3',
+  'Creche', 'Nursery', 'KG 1', 'KG 2',
+  'Primary 1', 'Primary 2', 'Primary 3', 'Primary 4', 'Primary 5', 'Primary 6',
+  'JHS 1', 'JHS 2', 'JHS 3',
 ];
 
 const STEPS = [
-  { num: '01', title: 'Check Requirements', desc: 'Review the admission requirements for the class you are applying to.' },
-  { num: '02', title: 'Complete Application', desc: 'Fill in the form below with accurate parent and child details.' },
-  { num: '03', title: 'Submit Documents', desc: 'Attach the required documents: passport photo and birth certificate.' },
-  { num: '04', title: 'Await Response', desc: 'Our admissions team will contact you within 3 working days.' },
+  { n: '01', title: 'Review Requirements', desc: 'Check the admission requirements for the class you are applying for.' },
+  { n: '02', title: 'Fill the Form', desc: 'Complete the application form with accurate details for parent and child.' },
+  { n: '03', title: 'Attach Documents', desc: 'Upload a passport photo, birth certificate, and previous school report.' },
+  { n: '04', title: 'Await Confirmation', desc: 'Our team will contact you within 3 working days of your submission.' },
 ];
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1.5">{label}</label>
+      {children}
+    </div>
+  );
+}
+
+const inputCls = 'w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-200 transition-colors';
 
 export default function Admissions() {
   const [settings, setSettings] = useState<AdmissionSetting[]>([]);
@@ -28,15 +42,14 @@ export default function Admissions() {
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
-    getAdmissions().then(r => setSettings(r.data.settings)).catch(() => {});
+    getAdmissions().then(r => setSettings(r.data.settings || [])).catch(() => {});
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm(f => ({ ...f, [e.target.name]: e.target.value }));
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, files } = e.target;
-    if (files?.[0]) setForm(f => ({ ...f, [name]: files[0] }));
+    if (e.target.files?.[0]) setForm(f => ({ ...f, [e.target.name]: e.target.files![0] }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,28 +60,27 @@ export default function Admissions() {
     try {
       await submitAdmission(fd);
       setStatus('success');
-      setMsg('Application submitted successfully! Our admissions team will contact you within 3 working days.');
-      setForm({ full_name: '', phone: '', email: '', child_name: '', class_applying: '', passport_photo: null, birth_certificate: null, previous_report: null });
     } catch (err: unknown) {
       setStatus('error');
-      const axiosErr = err as { response?: { data?: Record<string, string[]> } };
-      const errors = axiosErr.response?.data;
-      if (errors) {
-        const messages = Object.entries(errors).map(([k, v]) => `${k}: ${v.join(', ')}`).join('\n');
-        setMsg(messages);
-      } else {
-        setMsg('Submission failed. Please check your details and try again.');
-      }
+      const axErr = err as { response?: { data?: Record<string, string[]> } };
+      const errs = axErr.response?.data;
+      setMsg(errs
+        ? Object.entries(errs).map(([k, v]) => `${k}: ${v.join(', ')}`).join('\n')
+        : 'Submission failed. Please check your details and try again.'
+      );
     }
   };
 
   return (
-    <div className="page-transition">
+    <div className="fade-up">
       {/* Hero */}
-      <div className="py-20 px-4 text-white" style={{ background: 'linear-gradient(135deg, #1e2a2a 0%, #0a524a 100%)' }}>
-        <div className="max-w-4xl mx-auto">
-          <h1 className="font-black text-4xl md:text-5xl mb-4">Admissions</h1>
-          <p className="text-lg" style={{ color: 'rgba(255,255,255,0.8)' }}>Join the Excellence &amp; Development family. We welcome students from Creche through JHS 3.</p>
+      <div className="py-16 px-4 text-white" style={{ background: `linear-gradient(135deg, ${DARK} 0%, #1a3a3a 100%)` }}>
+        <div className="max-w-5xl mx-auto">
+          <p className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: T }}>Join Our Family</p>
+          <h1 className="text-4xl md:text-5xl font-black mb-4">Admissions</h1>
+          <p className="text-lg max-w-xl" style={{ color: 'rgba(255,255,255,0.75)' }}>
+            We welcome students from Creche through JHS 3. Start your application today.
+          </p>
         </div>
       </div>
 
@@ -76,34 +88,36 @@ export default function Admissions() {
 
         {/* Steps */}
         <section>
-          <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: '#6fbfb8' }}>How to Apply</p>
-          <h2 className="font-black text-3xl mb-8" style={{ color: '#1e2a2a' }}>Application Process</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: T }}>How to Apply</p>
+          <h2 className="text-3xl font-black text-gray-900 mb-8">Application Process</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {STEPS.map(s => (
-              <div key={s.num} className="rounded-2xl p-6" style={{ background: '#f8faf9' }}>
-                <div className="text-3xl font-black mb-3" style={{ color: 'rgba(111,191,184,0.4)' }}>{s.num}</div>
-                <h4 className="font-bold mb-2" style={{ color: '#1e2a2a' }}>{s.title}</h4>
-                <p className="text-sm leading-relaxed" style={{ color: '#555' }}>{s.desc}</p>
+              <div key={s.n} className="p-6 rounded-xl" style={{ background: '#f8fafb' }}>
+                <div className="text-3xl font-black mb-3" style={{ color: 'rgba(13,148,136,0.25)' }}>{s.n}</div>
+                <h4 className="font-bold text-gray-900 mb-2">{s.title}</h4>
+                <p className="text-sm text-gray-500 leading-relaxed">{s.desc}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Settings */}
+        {/* Admission Info from DB */}
         {settings.length > 0 && (
           <section>
-            <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: '#6fbfb8' }}>Requirements</p>
-            <h2 className="font-black text-3xl mb-8" style={{ color: '#1e2a2a' }}>Admission Information</h2>
-            <div className="grid md:grid-cols-2 gap-6">
+            <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: T }}>Requirements</p>
+            <h2 className="text-3xl font-black text-gray-900 mb-8">Admission Information</h2>
+            <div className="grid md:grid-cols-2 gap-5">
               {settings.map(s => (
-                <div key={s.id} className="rounded-2xl p-6 border" style={{ background: '#fff', borderColor: '#e2e8f0' }}>
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-bold" style={{ color: '#1e2a2a' }}>{s.class_name}</h4>
-                    <span className="text-xs font-medium px-2.5 py-1 rounded-full" style={{ background: 'rgba(111,191,184,0.12)', color: '#0f766e' }}>
-                      {new Date(s.term_start).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })} – {new Date(s.term_end).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
-                    </span>
+                <div key={s.id} className="rounded-xl p-6 border border-gray-100 bg-white">
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <h4 className="font-bold text-gray-900">{s.class_name}</h4>
+                    {s.term_start && (
+                      <span className="text-xs font-medium px-2.5 py-1 rounded-full flex-shrink-0" style={{ background: 'rgba(13,148,136,0.1)', color: T }}>
+                        {new Date(s.term_start).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
+                      </span>
+                    )}
                   </div>
-                  {s.requirements && <p className="text-sm leading-relaxed" style={{ color: '#555' }}>{s.requirements}</p>}
+                  {s.requirements && <p className="text-sm text-gray-600 leading-relaxed">{s.requirements}</p>}
                 </div>
               ))}
             </div>
@@ -112,110 +126,106 @@ export default function Admissions() {
 
         {/* Application Form */}
         <section>
-          <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: '#6fbfb8' }}>Apply Now</p>
-          <h2 className="font-black text-3xl mb-8" style={{ color: '#1e2a2a' }}>Application Form</h2>
+          <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: T }}>Apply Now</p>
+          <h2 className="text-3xl font-black text-gray-900 mb-8">Application Form</h2>
 
           {status === 'success' ? (
-            <div className="rounded-2xl p-12 text-center" style={{ background: '#f0fdf4' }}>
-              <CheckCircle className="w-16 h-16 mx-auto mb-4" style={{ color: '#16a34a' }} />
-              <h3 className="font-black text-2xl mb-3" style={{ color: '#1e2a2a' }}>Application Submitted!</h3>
-              <p className="text-base mb-6" style={{ color: '#555' }}>{msg}</p>
-              <button onClick={() => setStatus('idle')}
-                      className="px-8 py-3 rounded-full font-bold"
-                      style={{ background: '#6fbfb8', color: '#1e2a2a' }}>
+            <div className="rounded-xl p-12 text-center bg-green-50">
+              <CheckCircle className="w-14 h-14 mx-auto mb-4 text-green-500" />
+              <h3 className="text-2xl font-black text-gray-900 mb-3">Application Submitted!</h3>
+              <p className="text-gray-600 mb-6">Our admissions team will contact you within 3 working days.</p>
+              <button
+                onClick={() => setStatus('idle')}
+                className="px-8 py-3 rounded-lg font-semibold text-white"
+                style={{ backgroundColor: T }}
+              >
                 Submit Another Application
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="rounded-2xl p-8 border" style={{ background: '#fff', borderColor: '#e2e8f0' }}>
-              <div className="mb-8">
-                <h3 className="font-bold text-lg mb-5 pb-3 border-b" style={{ color: '#1e2a2a', borderColor: '#e2e8f0' }}>Parent / Guardian Information</h3>
+            <form onSubmit={handleSubmit} className="rounded-xl border border-gray-100 bg-white p-8 space-y-8">
+
+              {/* Parent */}
+              <div>
+                <h3 className="font-semibold text-gray-900 pb-3 mb-5 border-b border-gray-100">Parent / Guardian Information</h3>
                 <div className="grid md:grid-cols-2 gap-5">
-                  <div>
-                    <label className="block text-sm font-semibold mb-1.5" style={{ color: '#1e2a2a' }}>Full Name *</label>
-                    <input name="full_name" value={form.full_name} onChange={handleChange} required
-                           placeholder="Parent / Guardian full name"
-                           className="w-full px-4 py-3 rounded-xl border text-sm outline-none"
-                           style={{ borderColor: '#e2e8f0' }} />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold mb-1.5" style={{ color: '#1e2a2a' }}>Phone Number *</label>
-                    <input name="phone" value={form.phone} onChange={handleChange} required
-                           placeholder="+233 ..."
-                           className="w-full px-4 py-3 rounded-xl border text-sm outline-none"
-                           style={{ borderColor: '#e2e8f0' }} />
-                  </div>
+                  <Field label="Full Name *">
+                    <input name="full_name" value={form.full_name} onChange={handleChange} required placeholder="Parent / Guardian full name" className={inputCls} />
+                  </Field>
+                  <Field label="Phone Number *">
+                    <input name="phone" value={form.phone} onChange={handleChange} required placeholder="+233 ..." className={inputCls} />
+                  </Field>
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-semibold mb-1.5" style={{ color: '#1e2a2a' }}>Email Address</label>
-                    <input name="email" type="email" value={form.email} onChange={handleChange}
-                           placeholder="your@email.com"
-                           className="w-full px-4 py-3 rounded-xl border text-sm outline-none"
-                           style={{ borderColor: '#e2e8f0' }} />
+                    <Field label="Email Address">
+                      <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="your@email.com" className={inputCls} />
+                    </Field>
                   </div>
                 </div>
               </div>
 
-              <div className="mb-8">
-                <h3 className="font-bold text-lg mb-5 pb-3 border-b" style={{ color: '#1e2a2a', borderColor: '#e2e8f0' }}>Child Information</h3>
+              {/* Child */}
+              <div>
+                <h3 className="font-semibold text-gray-900 pb-3 mb-5 border-b border-gray-100">Child Information</h3>
                 <div className="grid md:grid-cols-2 gap-5">
-                  <div>
-                    <label className="block text-sm font-semibold mb-1.5" style={{ color: '#1e2a2a' }}>Child's Full Name *</label>
-                    <input name="child_name" value={form.child_name} onChange={handleChange} required
-                           placeholder="Child's full name"
-                           className="w-full px-4 py-3 rounded-xl border text-sm outline-none"
-                           style={{ borderColor: '#e2e8f0' }} />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold mb-1.5" style={{ color: '#1e2a2a' }}>Class Applying For *</label>
-                    <select name="class_applying" value={form.class_applying} onChange={handleChange} required
-                            className="w-full px-4 py-3 rounded-xl border text-sm outline-none"
-                            style={{ borderColor: '#e2e8f0' }}>
-                      <option value="">Select a class...</option>
+                  <Field label="Child's Full Name *">
+                    <input name="child_name" value={form.child_name} onChange={handleChange} required placeholder="Child's full name" className={inputCls} />
+                  </Field>
+                  <Field label="Class Applying For *">
+                    <select name="class_applying" value={form.class_applying} onChange={handleChange} required className={inputCls}>
+                      <option value="">Select class...</option>
                       {CLASS_CHOICES.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
-                  </div>
+                  </Field>
                 </div>
               </div>
 
-              <div className="mb-8">
-                <h3 className="font-bold text-lg mb-5 pb-3 border-b" style={{ color: '#1e2a2a', borderColor: '#e2e8f0' }}>Documents</h3>
+              {/* Documents */}
+              <div>
+                <h3 className="font-semibold text-gray-900 pb-3 mb-5 border-b border-gray-100">Required Documents</h3>
                 <div className="grid md:grid-cols-3 gap-5">
                   {[
-                    { name: 'passport_photo', label: "Passport Photo", accept: 'image/*' },
-                    { name: 'birth_certificate', label: "Birth Certificate", accept: 'image/*,.pdf' },
-                    { name: 'previous_report', label: "Previous Report (optional)", accept: 'image/*,.pdf' },
+                    { name: 'passport_photo', label: 'Passport Photo', accept: 'image/*' },
+                    { name: 'birth_certificate', label: 'Birth Certificate', accept: 'image/*,.pdf' },
+                    { name: 'previous_report', label: 'Previous Report (optional)', accept: 'image/*,.pdf' },
                   ].map(field => (
-                    <div key={field.name}>
-                      <label className="block text-sm font-semibold mb-1.5" style={{ color: '#1e2a2a' }}>{field.label}</label>
-                      <label className="flex flex-col items-center justify-center h-28 rounded-xl border-2 border-dashed cursor-pointer transition-colors"
-                             style={{ borderColor: '#e2e8f0' }}
-                             onMouseEnter={e => { (e.currentTarget).style.borderColor = '#6fbfb8'; }}
-                             onMouseLeave={e => { (e.currentTarget).style.borderColor = '#e2e8f0'; }}>
-                        <Upload className="w-6 h-6 mb-2" style={{ color: '#6fbfb8' }} />
-                        <span className="text-xs font-medium" style={{ color: '#555' }}>
-                          {(form as Record<string, unknown>)[field.name] ? ((form as Record<string, File | null>)[field.name]?.name ?? 'File selected') : 'Click to upload'}
+                    <Field key={field.name} label={field.label}>
+                      <label
+                        className="flex flex-col items-center justify-center h-28 rounded-lg border-2 border-dashed cursor-pointer transition-colors hover:border-teal-400"
+                        style={{ borderColor: '#e5e7eb' }}
+                      >
+                        <Upload className="w-5 h-5 mb-2 text-gray-400" />
+                        <span className="text-xs text-gray-400">
+                          {(form as Record<string, unknown>)[field.name]
+                            ? ((form as Record<string, File | null>)[field.name]?.name ?? 'File selected')
+                            : 'Click to upload'}
                         </span>
                         <input type="file" name={field.name} accept={field.accept} className="hidden" onChange={handleFile} />
                       </label>
-                    </div>
+                    </Field>
                   ))}
                 </div>
               </div>
 
               {status === 'error' && (
-                <div className="mb-5 p-4 rounded-xl text-sm" style={{ background: '#fef2f2', color: '#dc2626' }}>
+                <div className="p-4 rounded-lg bg-red-50 text-sm text-red-600">
                   {msg.split('\n').map((m, i) => <p key={i}>{m}</p>)}
                 </div>
               )}
 
-              <button type="submit" disabled={status === 'loading'}
-                      className="w-full py-4 rounded-full font-bold text-base transition-all"
-                      style={{ background: '#6fbfb8', color: '#1e2a2a' }}>
-                {status === 'loading' ? 'Submitting...' : 'Submit Application'}
+              <button
+                type="submit"
+                disabled={status === 'loading'}
+                className="w-full py-3.5 rounded-lg font-semibold text-white transition-colors"
+                style={{ backgroundColor: T }}
+                onMouseEnter={e => { (e.currentTarget).style.backgroundColor = '#0f766e'; }}
+                onMouseLeave={e => { (e.currentTarget).style.backgroundColor = T; }}
+              >
+                {status === 'loading' ? 'Submitting…' : 'Submit Application'}
               </button>
             </form>
           )}
         </section>
+
       </div>
     </div>
   );

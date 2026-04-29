@@ -2,98 +2,93 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, Menu, X } from 'lucide-react';
 
-interface NavbarProps {
-  onContactOpen: () => void;
-}
+const T = '#0d9488';
+const DARK = '#0f2020';
 
-const navLinks = [
+const NAV = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
-  { to: '/admissions', label: 'Admissions' },
   { to: '/academics', label: 'Academics' },
-  { to: '/school-life', label: 'School Life' },
+  { to: '/admissions', label: 'Admissions' },
   { to: '/news', label: 'News' },
+  { to: '/gallery', label: 'Gallery' },
+  { to: '/contact', label: 'Contact' },
 ];
 
-export default function Navbar({ onContactOpen }: NavbarProps) {
+export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
 
+  const active = (to: string) =>
+    pathname === to || (to !== '/' && pathname.startsWith(to));
+
   return (
-    <header className="sticky top-0 z-50 w-full" style={{ backgroundColor: '#1e2a2a', borderBottom: '1px solid rgba(111,191,184,0.15)', boxShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>
-      <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+    <header
+      className="sticky top-0 z-50 w-full"
+      style={{ backgroundColor: DARK, borderBottom: '1px solid rgba(13,148,136,0.2)', boxShadow: '0 2px 12px rgba(0,0,0,0.35)' }}
+    >
+      <div className="max-w-7xl mx-auto px-4 h-[68px] flex items-center justify-between">
+
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0"
-               style={{ background: 'linear-gradient(135deg, #6fbfb8, #34d399)', boxShadow: '0 0 18px rgba(111,191,184,0.35)' }}>
-            <BookOpen className="w-6 h-6 text-white" />
+        <Link to="/" className="flex items-center gap-3 flex-shrink-0">
+          <div
+            className="w-10 h-10 rounded-xl flex items-center justify-center"
+            style={{ background: T }}
+          >
+            <BookOpen className="w-5 h-5 text-white" />
           </div>
-          <div className="leading-tight">
-            <span className="block text-white font-bold text-base tracking-tight">Excellence &amp;</span>
-            <span className="block text-xs font-semibold uppercase tracking-wider" style={{ color: '#6fbfb8' }}>Development School</span>
+          <div className="leading-tight hidden sm:block">
+            <span className="block text-white font-bold text-sm">Excellence &amp;</span>
+            <span className="block text-[11px] font-semibold uppercase tracking-wider" style={{ color: T }}>
+              Development School
+            </span>
           </div>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-1">
-          {navLinks.map(link => (
+        {/* Desktop nav */}
+        <nav className="hidden lg:flex items-center gap-0.5">
+          {NAV.map(({ to, label }) => (
             <Link
-              key={link.to}
-              to={link.to}
-              className="px-4 py-2 text-sm font-medium transition-colors rounded-md"
+              key={to}
+              to={to}
+              className="px-3.5 py-2 rounded-md text-[13.5px] font-medium transition-colors"
               style={{
-                color: pathname === link.to ? '#6fbfb8' : 'rgba(255,255,255,0.75)',
-                borderBottom: pathname === link.to ? '2px solid #6fbfb8' : '2px solid transparent',
+                color: active(to) ? T : 'rgba(255,255,255,0.72)',
+                backgroundColor: active(to) ? 'rgba(13,148,136,0.1)' : 'transparent',
               }}
             >
-              {link.label}
+              {label}
             </Link>
           ))}
         </nav>
 
-        {/* CTA */}
-        <div className="hidden lg:flex">
-          <button
-            onClick={onContactOpen}
-            className="px-6 py-2.5 rounded-full font-bold text-sm transition-all"
-            style={{ background: '#6fbfb8', color: '#1e2a2a', boxShadow: '0 0 18px rgba(111,191,184,0.3)' }}
-            onMouseEnter={e => { (e.target as HTMLElement).style.background = '#34d399'; }}
-            onMouseLeave={e => { (e.target as HTMLElement).style.background = '#6fbfb8'; }}
-          >
-            Contact Us
-          </button>
-        </div>
-
         {/* Mobile toggle */}
         <button
-          className="lg:hidden text-white p-2"
-          onClick={() => setOpen(!open)}
+          className="lg:hidden p-2 text-white"
+          onClick={() => setOpen(o => !o)}
+          aria-label="Toggle menu"
         >
-          {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile drawer */}
       {open && (
-        <div className="lg:hidden px-4 pb-4 space-y-1" style={{ backgroundColor: '#1e2a2a' }}>
-          {navLinks.map(link => (
+        <div className="lg:hidden border-t px-4 py-3 space-y-0.5" style={{ backgroundColor: DARK, borderColor: 'rgba(13,148,136,0.15)' }}>
+          {NAV.map(({ to, label }) => (
             <Link
-              key={link.to}
-              to={link.to}
-              className="block px-4 py-3 rounded-lg text-sm font-medium transition-colors"
-              style={{ color: pathname === link.to ? '#6fbfb8' : 'rgba(255,255,255,0.75)' }}
+              key={to}
+              to={to}
               onClick={() => setOpen(false)}
+              className="block px-4 py-2.5 rounded-lg text-sm font-medium"
+              style={{
+                color: active(to) ? T : 'rgba(255,255,255,0.75)',
+                backgroundColor: active(to) ? 'rgba(13,148,136,0.1)' : 'transparent',
+              }}
             >
-              {link.label}
+              {label}
             </Link>
           ))}
-          <button
-            onClick={() => { setOpen(false); onContactOpen(); }}
-            className="w-full mt-2 px-6 py-3 rounded-full font-bold text-sm"
-            style={{ background: '#6fbfb8', color: '#1e2a2a' }}
-          >
-            Contact Us
-          </button>
         </div>
       )}
     </header>

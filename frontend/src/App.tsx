@@ -6,17 +6,21 @@ import Academics from './pages/Academics';
 import Admissions from './pages/Admissions';
 import News from './pages/News';
 import NewsDetail from './pages/NewsDetail';
-import SchoolLife from './pages/SchoolLife';
 import Gallery from './pages/Gallery';
+import Contact from './pages/Contact';
 
 function NotFound() {
   return (
     <div className="flex flex-col items-center justify-center py-32 px-4 text-center">
-      <h1 className="font-black text-6xl mb-4" style={{ color: '#6fbfb8' }}>404</h1>
-      <h2 className="text-2xl font-bold mb-3" style={{ color: '#1e2a2a' }}>Page Not Found</h2>
-      <p className="text-base mb-8" style={{ color: '#555' }}>The page you are looking for doesn't exist.</p>
-      <a href="/" className="px-8 py-3 rounded-full font-bold text-sm" style={{ background: '#6fbfb8', color: '#1e2a2a' }}>
-        Go Home
+      <div className="text-7xl font-black mb-4" style={{ color: '#0d9488' }}>404</div>
+      <h1 className="text-2xl font-bold text-gray-800 mb-3">Page Not Found</h1>
+      <p className="text-gray-500 mb-8">The page you are looking for does not exist.</p>
+      <a
+        href="/"
+        className="px-7 py-3 rounded-lg font-semibold text-white text-sm"
+        style={{ backgroundColor: '#0d9488' }}
+      >
+        Go to Home
       </a>
     </div>
   );
@@ -33,8 +37,8 @@ export default function App() {
           <Route path="/admissions" element={<Admissions />} />
           <Route path="/news" element={<News />} />
           <Route path="/news/:slug" element={<NewsDetail />} />
-          <Route path="/school-life" element={<SchoolLife />} />
           <Route path="/gallery" element={<Gallery />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
