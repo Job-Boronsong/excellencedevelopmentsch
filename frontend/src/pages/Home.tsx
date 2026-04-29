@@ -318,10 +318,10 @@ export default function Home() {
       {/* ═══ FEATURED NEWS ═══ */}
       {news.length > 0 && (
         <section style={{ backgroundColor: '#fff', paddingTop: '5rem', paddingBottom: '5rem' }}>
-          <div className="max-w-6xl mx-auto px-6">
-            <div className="flex items-end justify-between mb-12">
+          <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 3rem' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '2rem' }}>
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: T }}>Latest</p>
+                <p className="font-bold uppercase tracking-widest mb-2" style={{ color: T, fontSize: '14px' }}>Latest</p>
                 <h2 className="text-3xl font-black text-gray-900">News &amp; Announcements</h2>
               </div>
               <Link to="/news" className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: T }}>
@@ -330,15 +330,15 @@ export default function Home() {
             </div>
             {(() => {
               const items = news.slice(0, 3);
-              const cols = items.length === 1 ? '' : items.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3';
+              const cols = items.length === 1 ? '1fr' : items.length === 2 ? '1fr 1fr' : '1fr 1fr 1fr';
               return (
-                <div className={`grid gap-6 ${cols}`}>
+                <div style={{ display: 'grid', gridTemplateColumns: cols, gap: '1.75rem', maxWidth: '960px', margin: '0 auto', paddingTop: '1.5rem' }}>
                   {items.map(post => (
                     <Link
                       key={post.id}
                       to={`/news/${post.slug}`}
-                      className="block rounded-xl p-7 hover:shadow-md transition-shadow"
-                      style={{ background: '#fff', border: '1px solid #e5e7eb' }}
+                      className="block rounded-xl hover:shadow-md transition-shadow"
+                      style={{ background: '#fff', border: '1px solid #e5e7eb', padding: '1.75rem' }}
                     >
                       <p className="text-xs font-medium text-gray-400 mb-3">
                         {new Date(post.published).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -360,17 +360,17 @@ export default function Home() {
       {/* ═══ GALLERY PREVIEW ═══ */}
       {gallery.length > 0 && (
         <section style={{ backgroundColor: '#f0f9f8', paddingTop: '5rem', paddingBottom: '5rem' }}>
-          <div className="max-w-6xl mx-auto px-6">
-            <div className="flex items-end justify-between mb-12">
+          <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 3rem' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '2rem' }}>
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: T }}>Photo Gallery</p>
+                <p className="font-bold uppercase tracking-widest mb-2" style={{ color: T, fontSize: '14px' }}>Photo Gallery</p>
                 <h2 className="text-3xl font-black text-gray-900">Life at Our School</h2>
               </div>
               <Link to="/gallery" className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: T }}>
                 View All <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3" style={{ gridAutoRows: 180 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.75rem', gridAutoRows: '180px', maxWidth: '960px', margin: '0 auto', paddingTop: '1.5rem' }}>
               {gallery.slice(0, 6).map((img, i) => (
                 <div
                   key={img.id}
