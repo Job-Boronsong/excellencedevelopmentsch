@@ -27,7 +27,7 @@ export default function Navbar() {
       className="sticky top-0 z-50 w-full"
       style={{ backgroundColor: DARK, borderBottom: '1px solid rgba(13,148,136,0.2)', boxShadow: '0 2px 12px rgba(0,0,0,0.35)' }}
     >
-      <div className="max-w-7xl mx-auto px-4 h-[68px] flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-6 h-[72px] flex items-center justify-between">
 
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 flex-shrink-0">
@@ -37,7 +37,7 @@ export default function Navbar() {
           >
             <BookOpen className="w-5 h-5 text-white" />
           </div>
-          <div className="leading-tight hidden sm:block">
+          <div className="leading-tight hidden sm:block lg:hidden xl:block">
             <span className="block text-white font-bold text-sm">Excellence &amp;</span>
             <span className="block text-[11px] font-semibold uppercase tracking-wider" style={{ color: T }}>
               Development School
@@ -46,12 +46,12 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-0.5">
+        <nav className="hidden lg:flex items-center gap-1">
           {NAV.map(({ to, label }) => (
             <Link
               key={to}
               to={to}
-              className="px-3.5 py-2 rounded-md text-[13.5px] font-medium transition-colors"
+              className="px-3.5 py-2 rounded-md text-[13px] font-medium transition-colors whitespace-nowrap"
               style={{
                 color: active(to) ? T : 'rgba(255,255,255,0.72)',
                 backgroundColor: active(to) ? 'rgba(13,148,136,0.1)' : 'transparent',
@@ -74,7 +74,7 @@ export default function Navbar() {
 
       {/* Mobile drawer */}
       {open && (
-        <div className="lg:hidden border-t px-4 py-3 space-y-0.5" style={{ backgroundColor: DARK, borderColor: 'rgba(13,148,136,0.15)' }}>
+        <div className="lg:hidden border-t px-4 py-3 space-y-1" style={{ backgroundColor: DARK, borderColor: 'rgba(13,148,136,0.15)' }}>
           {NAV.map(({ to, label }) => (
             <Link
               key={to}

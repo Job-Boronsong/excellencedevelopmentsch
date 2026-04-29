@@ -62,18 +62,18 @@ export default function Home() {
     <div className="fade-up">
 
       {/* ═══ HERO ═══ */}
-      <section className="relative overflow-hidden" style={{ minHeight: '88vh', backgroundColor: DARK }}>
+      <section className="relative overflow-hidden" style={{ minHeight: '92vh', backgroundColor: DARK }}>
         {slide && (
           <div className="absolute inset-0">
             <img src={slide.image} alt={slide.title} className="w-full h-full object-cover" />
-            <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, rgba(15,32,32,0.9) 0%, rgba(15,32,32,0.6) 100%)' }} />
+            <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, rgba(15,32,32,0.88) 0%, rgba(15,32,32,0.55) 100%)' }} />
           </div>
         )}
         {!slide && (
           <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #0f2020 0%, #1a3a3a 100%)' }} />
         )}
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 flex flex-col justify-center" style={{ minHeight: '88vh' }}>
+        <div className="relative z-10 max-w-7xl mx-auto px-6 flex flex-col justify-center" style={{ minHeight: '92vh', paddingTop: '5rem', paddingBottom: '5rem' }}>
           <div className="max-w-2xl">
             <div
               className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold mb-6"
@@ -162,8 +162,8 @@ export default function Home() {
       </div>
 
       {/* ═══ WHY CHOOSE US ═══ */}
-      <section className="py-20 bg-white">
-        <div className="max-w-6xl mx-auto px-4">
+      <section className="py-24 bg-white">
+        <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-14">
             <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: T }}>Why Choose Us</p>
             <h2 className="text-3xl md:text-4xl font-black text-gray-900">Building foundations for a brighter tomorrow</h2>
@@ -197,8 +197,8 @@ export default function Home() {
 
       {/* ═══ MISSION / VISION / VALUES ═══ */}
       {hp && (hp.mission || hp.vision || hp.core_values_list?.length) && (
-        <section style={{ backgroundColor: '#f0f9f8' }} className="py-20">
-          <div className="max-w-6xl mx-auto px-4">
+        <section style={{ backgroundColor: '#f0f9f8' }} className="py-24">
+          <div className="max-w-6xl mx-auto px-6">
             <div className="text-center mb-14">
               <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: T }}>Our Guiding Principles</p>
               <h2 className="text-3xl md:text-4xl font-black text-gray-900">Mission, Vision &amp; Values</h2>
@@ -239,8 +239,8 @@ export default function Home() {
 
       {/* ═══ FEATURED NEWS ═══ */}
       {news.length > 0 && (
-        <section className="py-20 bg-white">
-          <div className="max-w-6xl mx-auto px-4">
+        <section className="py-24 bg-white">
+          <div className="max-w-6xl mx-auto px-6">
             <div className="flex items-end justify-between mb-12">
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: T }}>Latest</p>
@@ -274,8 +274,8 @@ export default function Home() {
 
       {/* ═══ GALLERY PREVIEW ═══ */}
       {gallery.length > 0 && (
-        <section className="py-20" style={{ backgroundColor: '#f0f9f8' }}>
-          <div className="max-w-6xl mx-auto px-4">
+        <section className="py-24" style={{ backgroundColor: '#f0f9f8' }}>
+          <div className="max-w-6xl mx-auto px-6">
             <div className="flex items-end justify-between mb-12">
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: T }}>Photo Gallery</p>
@@ -306,8 +306,8 @@ export default function Home() {
       )}
 
       {/* ═══ CTA BANNER ═══ */}
-      <section className="py-20 text-white" style={{ background: `linear-gradient(135deg, ${DARK} 0%, #1a3a3a 100%)` }}>
-        <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-8">
+      <section className="py-24 text-white" style={{ background: `linear-gradient(135deg, ${DARK} 0%, #1a3a3a 100%)` }}>
+        <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="max-w-xl">
             <h2 className="text-3xl font-black mb-3">Ready to shape your child's future?</h2>
             <p className="text-gray-300 leading-relaxed">
