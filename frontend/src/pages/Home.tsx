@@ -241,8 +241,29 @@ export default function Home() {
         </div>
       </div>
 
+      {/* ═══ WELCOME ═══ */}
+      {hp && (hp.welcome_title || hp.welcome_text) && (
+        <section style={{ backgroundColor: '#fff', paddingTop: '5rem', paddingBottom: '5rem' }}>
+          <div className="rw" style={{ maxWidth: '900px', margin: '0 auto', textAlign: 'center' }}>
+            {hp.welcome_title && (
+              <h2 className="font-black" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)', color: DARK, marginBottom: '1.5rem', letterSpacing: '-0.01em', lineHeight: 1.2 }}>
+                {hp.welcome_title}
+              </h2>
+            )}
+            <div style={{ width: '48px', height: '4px', backgroundColor: T, borderRadius: '2px', margin: '0 auto 2rem' }} />
+            {hp.welcome_text && (
+              <div>
+                {hp.welcome_text.split('\n').filter((p: string) => p.trim()).map((p: string, i: number) => (
+                  <p key={i} style={{ fontSize: '16px', color: '#4b5563', lineHeight: 1.9, marginBottom: '1rem' }}>{p}</p>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* ═══ WHY CHOOSE US ═══ */}
-      <section style={{ backgroundColor: '#fff', paddingTop: '5rem', paddingBottom: '5rem' }}>
+      <section style={{ backgroundColor: '#f0f9f8', paddingTop: '5rem', paddingBottom: '5rem' }}>
         <div className="max-w-6xl mx-auto px-6">
           <div style={{ textAlign: 'center', marginBottom: '3rem', padding: '0 1.5rem' }}>
             <p className="font-bold uppercase tracking-widest mb-3" style={{ color: T, fontSize: '15px' }}>Why Choose Us</p>
