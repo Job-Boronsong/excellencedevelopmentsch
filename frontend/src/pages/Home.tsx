@@ -281,7 +281,7 @@ export default function Home() {
               <p className="font-bold uppercase tracking-widest mb-2" style={{ color: T, fontSize: '14px' }}>Our Guiding Principles</p>
               <h2 className="text-3xl md:text-4xl font-black text-gray-900">Mission, Vision &amp; Values</h2>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.75rem', maxWidth: '960px', margin: '0 auto' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.75rem', maxWidth: '960px', margin: '0 auto', paddingTop: '1.5rem' }}>
               {hp.mission && (
                 <div className="rounded-2xl text-white" style={{ backgroundColor: DARK, padding: '2.25rem 2.25rem 3rem' }}>
                   <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(13,148,136,0.25)', color: T }}>M</div>
