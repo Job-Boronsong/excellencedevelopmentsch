@@ -379,7 +379,11 @@ export default function Home() {
                 >
                   <img src={img.image} alt={img.title || 'School'} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center" style={{ background: 'rgba(15,32,32,0.55)' }}>
-                    <Link to="/gallery" className="px-4 py-2 rounded-lg text-sm font-semibold text-white" style={{ backgroundColor: T }}>
+                    <Link
+                      to="/gallery"
+                      className="font-semibold text-white rounded-xl transition-opacity"
+                      style={{ backgroundColor: T, padding: '0.75rem 2rem', fontSize: '15px', letterSpacing: '0.01em' }}
+                    >
                       View Gallery
                     </Link>
                   </div>
