@@ -276,12 +276,12 @@ export default function Home() {
       {/* ═══ MISSION / VISION / VALUES ═══ */}
       {hp && (hp.mission || hp.vision || hp.core_values_list?.length) && (
         <section style={{ backgroundColor: '#f0f9f8', paddingTop: '5rem', paddingBottom: '5rem' }}>
-          <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 3rem' }}>
+          <div className="rw" style={{ maxWidth: '1100px', margin: '0 auto' }}>
             <div className="text-center mb-14">
               <p className="font-bold uppercase tracking-widest mb-2" style={{ color: T, fontSize: '14px' }}>Our Guiding Principles</p>
               <h2 className="text-3xl md:text-4xl font-black text-gray-900">Mission, Vision &amp; Values</h2>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.75rem', maxWidth: '960px', margin: '0 auto', paddingTop: '1.5rem' }}>
+            <div className="rg3" style={{ gap: '1.75rem', maxWidth: '960px', margin: '0 auto', paddingTop: '1.5rem' }}>
               {hp.mission && (
                 <div className="rounded-2xl text-white" style={{ backgroundColor: DARK, padding: '2.25rem 2.25rem 3rem' }}>
                   <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(13,148,136,0.25)', color: T }}>M</div>
@@ -318,7 +318,7 @@ export default function Home() {
       {/* ═══ FEATURED NEWS ═══ */}
       {news.length > 0 && (
         <section style={{ backgroundColor: '#fff', paddingTop: '5rem', paddingBottom: '5rem' }}>
-          <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 3rem' }}>
+          <div className="rw" style={{ maxWidth: '1100px', margin: '0 auto' }}>
             <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '2rem' }}>
               <div>
                 <p className="font-bold uppercase tracking-widest mb-2" style={{ color: T, fontSize: '14px' }}>Latest</p>
@@ -330,9 +330,8 @@ export default function Home() {
             </div>
             {(() => {
               const items = news.slice(0, 3);
-              const cols = items.length === 1 ? '1fr' : items.length === 2 ? '1fr 1fr' : '1fr 1fr 1fr';
               return (
-                <div style={{ display: 'grid', gridTemplateColumns: cols, gap: '1.75rem', maxWidth: '960px', margin: '0 auto', paddingTop: '1.5rem' }}>
+                <div className="rg3" style={{ gap: '1.75rem', maxWidth: '960px', margin: '0 auto', paddingTop: '1.5rem' }}>
                   {items.map(post => (
                     <Link
                       key={post.id}
@@ -360,7 +359,7 @@ export default function Home() {
       {/* ═══ GALLERY PREVIEW ═══ */}
       {gallery.length > 0 && (
         <section style={{ backgroundColor: '#f0f9f8', paddingTop: '5rem', paddingBottom: '5rem' }}>
-          <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 3rem' }}>
+          <div className="rw" style={{ maxWidth: '1100px', margin: '0 auto' }}>
             <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '2rem' }}>
               <div>
                 <p className="font-bold uppercase tracking-widest mb-2" style={{ color: T, fontSize: '14px' }}>Photo Gallery</p>
@@ -370,7 +369,7 @@ export default function Home() {
                 View All <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.75rem', gridAutoRows: '180px', maxWidth: '960px', margin: '0 auto', paddingTop: '1.5rem' }}>
+            <div className="rg4" style={{ gap: '0.75rem', gridAutoRows: '180px', maxWidth: '960px', margin: '0 auto', paddingTop: '1.5rem' }}>
               {gallery.slice(0, 6).map((img, i) => (
                 <div
                   key={img.id}
@@ -396,7 +395,7 @@ export default function Home() {
 
       {/* ═══ CTA BANNER ═══ */}
       <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #1a3a3a 100%)`, paddingTop: '5rem', paddingBottom: '5rem' }} className="text-white">
-        <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 3rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '2rem' }}>
+        <div className="rw" style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '2rem' }}>
           <div style={{ maxWidth: '520px' }}>
             <h2 className="text-3xl font-black mb-3">Ready to shape your child's future?</h2>
             <p className="text-gray-300 leading-relaxed">

@@ -6,7 +6,7 @@ import type { AcademicLevel, AcademicsPage as AcademicsData } from '../types';
 
 const T = '#0d9488';
 const DARK = '#0f2020';
-const WRAP = { maxWidth: '1100px', margin: '0 auto', padding: '0 3rem' } as const;
+const WRAP = { maxWidth: '1100px', margin: '0 auto' } as const;
 const SEC_PAD = { paddingTop: '5rem', paddingBottom: '5rem' } as const;
 
 function Spinner() {
@@ -69,13 +69,13 @@ export default function Academics() {
             <span style={{ color: T }}>Academics</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
+          <div className="rg-hero resp-gap" style={{ alignItems: 'center' }}>
             <div>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(13,148,136,0.12)', border: '1px solid rgba(13,148,136,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: T, display: 'inline-block' }} />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Creche to JHS 3</span>
               </div>
-              <h1 style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
+              <h1 className="hero-title" style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
                 Academic<br /><span style={{ color: T }}>Excellence</span>
               </h1>
               <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.8, maxWidth: '400px' }}>
@@ -84,7 +84,7 @@ export default function Academics() {
             </div>
 
             {/* Stats */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="rg4" style={{ gap: '1rem' }}>
               {[
                 { n: levels.length || '6+', label: 'Academic Levels' },
                 { n: totalSubjects || '20+', label: 'Subjects Offered' },
@@ -103,8 +103,8 @@ export default function Academics() {
 
       {/* ══════════ THREE PILLARS ══════════ */}
       <section style={{ backgroundColor: '#fff', paddingTop: '4rem', paddingBottom: '4rem' }}>
-        <div style={WRAP}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' }}>
+        <div className="rw" style={WRAP}>
+          <div className="rg3" style={{ gap: '1.5rem' }}>
             {[
               { icon: <BookOpen style={{ width: 22, height: 22, color: T }} />, title: 'Broad Curriculum', desc: 'A comprehensive programme aligned with Ghana Education Service standards, covering core and elective subjects.' },
               { icon: <Users style={{ width: 22, height: 22, color: T }} />, title: 'Learner-Centred Teaching', desc: 'Our teachers engage pupils through discovery, discussion, and hands-on activities that make learning stick.' },
@@ -127,7 +127,7 @@ export default function Academics() {
       {/* ══════════ LEVELS & SUBJECTS (TABS) ══════════ */}
       {levels.length > 0 && (
         <section style={{ backgroundColor: '#f0f9f8', ...SEC_PAD }}>
-          <div style={WRAP}>
+          <div className="rw" style={WRAP}>
             <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
               <p style={{ fontSize: '13px', fontWeight: 700, color: T, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.6rem' }}>Academic Programmes</p>
               <h2 style={{ fontSize: '2.25rem', fontWeight: 900, color: DARK, letterSpacing: '-0.01em' }}>Levels &amp; Subjects</h2>
@@ -220,8 +220,8 @@ export default function Academics() {
       {/* ══════════ CURRICULUM ══════════ */}
       {page?.curriculum && (
         <section style={{ backgroundColor: '#fff', ...SEC_PAD }}>
-          <div style={WRAP}>
-            <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: '5rem', alignItems: 'start' }}>
+          <div className="rw" style={WRAP}>
+            <div className="rg-editorial" style={{ gap: '3rem', alignItems: 'start' }}>
               <div style={{ textAlign: 'center', paddingTop: '0.5rem' }}>
                 <BookOpen style={{ width: 40, height: 40, color: T, margin: '0 auto', opacity: 0.4, marginBottom: '1rem' }} />
                 <div style={{ width: '3px', height: '80px', backgroundColor: T, margin: '0.5rem auto', borderRadius: '2px', opacity: 0.5 }} />
@@ -265,7 +265,7 @@ export default function Academics() {
       {/* ══════════ CLASS STRUCTURE ══════════ */}
       {page?.class_structure && (
         <section style={{ backgroundColor: '#fff', ...SEC_PAD }}>
-          <div style={WRAP}>
+          <div className="rw" style={WRAP}>
             <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
               <p style={{ fontSize: '13px', fontWeight: 700, color: T, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.6rem' }}>Organisation</p>
               <h2 style={{ fontSize: '2.25rem', fontWeight: 900, color: DARK, letterSpacing: '-0.01em' }}>Class Structure</h2>

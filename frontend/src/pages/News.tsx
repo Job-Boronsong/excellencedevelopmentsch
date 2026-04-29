@@ -6,7 +6,7 @@ import type { News as NewsType, Event } from '../types';
 
 const T = '#0d9488';
 const DARK = '#0f2020';
-const WRAP = { maxWidth: '1100px', margin: '0 auto', padding: '0 3rem' } as const;
+const WRAP = { maxWidth: '1100px', margin: '0 auto' } as const;
 
 function formatDate(d: string, opts: Intl.DateTimeFormatOptions) {
   return new Date(d).toLocaleDateString('en-GB', opts);
@@ -51,13 +51,13 @@ export default function News() {
             <span style={{ color: T }}>News &amp; Events</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
+          <div className="rg-hero resp-gap" style={{ alignItems: 'center' }}>
             <div>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(13,148,136,0.12)', border: '1px solid rgba(13,148,136,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: T, display: 'inline-block' }} />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Stay Informed</span>
               </div>
-              <h1 style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
+              <h1 className="hero-title" style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
                 News &amp;<br /><span style={{ color: T }}>Events</span>
               </h1>
               <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.8, maxWidth: '400px' }}>
@@ -65,7 +65,7 @@ export default function News() {
               </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="rg4" style={{ gap: '1rem' }}>
               {[
                 { n: posts.length || '0', label: 'News Articles' },
                 { n: events.length || '0', label: 'Upcoming Events' },
@@ -84,8 +84,8 @@ export default function News() {
 
       {/* ══════════ CONTENT ══════════ */}
       <section style={{ backgroundColor: '#f8fafb', paddingTop: '4rem', paddingBottom: '5rem' }}>
-        <div style={WRAP}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '3rem', alignItems: 'start' }}>
+        <div className="rw" style={WRAP}>
+          <div className="rg-news" style={{ gap: '3rem', alignItems: 'start' }}>
 
             {/* ── News column ── */}
             <div>
@@ -121,7 +121,7 @@ export default function News() {
                   {rest.length > 0 && featured && (
                     <p style={{ fontSize: '13px', fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '1.25rem' }}>More Stories</p>
                   )}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
+                  <div className="rg2" style={{ gap: '1.25rem' }}>
                     {rest.map(post => (
                       <Link
                         key={post.id}
@@ -153,7 +153,7 @@ export default function News() {
             </div>
 
             {/* ── Events sidebar ── */}
-            <div style={{ position: 'sticky', top: '100px' }}>
+            <div className="resp-sticky" style={{ position: 'sticky', top: '100px' }}>
               <div style={{ background: '#fff', borderRadius: '20px', overflow: 'hidden', boxShadow: '0 2px 16px rgba(15,32,32,0.07)' }}>
                 <div style={{ background: DARK, padding: '1.25rem 1.5rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                   <Calendar style={{ width: 18, height: 18, color: T }} />

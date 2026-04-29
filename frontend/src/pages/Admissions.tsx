@@ -6,7 +6,7 @@ import type { AdmissionSetting } from '../types';
 
 const T = '#0d9488';
 const DARK = '#0f2020';
-const WRAP = { maxWidth: '1100px', margin: '0 auto', padding: '0 3rem' } as const;
+const WRAP = { maxWidth: '1100px', margin: '0 auto' } as const;
 const SEC_PAD = { paddingTop: '5rem', paddingBottom: '5rem' } as const;
 
 const CLASS_CHOICES = [
@@ -104,13 +104,13 @@ export default function Admissions() {
             <span style={{ color: T }}>Admissions</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
+          <div className="rg-hero resp-gap" style={{ alignItems: 'center' }}>
             <div>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(13,148,136,0.12)', border: '1px solid rgba(13,148,136,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: T, display: 'inline-block' }} />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Admissions Open</span>
               </div>
-              <h1 style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
+              <h1 className="hero-title" style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
                 Join Our<br /><span style={{ color: T }}>School Family</span>
               </h1>
               <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.8, maxWidth: '400px', marginBottom: '2rem' }}>
@@ -146,13 +146,13 @@ export default function Admissions() {
 
       {/* ══════════ PROCESS STEPS ══════════ */}
       <section style={{ backgroundColor: '#fff', ...SEC_PAD }}>
-        <div style={WRAP}>
+        <div className="rw" style={WRAP}>
           <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
             <p style={{ fontSize: '13px', fontWeight: 700, color: T, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.6rem' }}>How to Apply</p>
             <h2 style={{ fontSize: '2.25rem', fontWeight: 900, color: DARK, letterSpacing: '-0.01em' }}>Application Process</h2>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0', position: 'relative', maxWidth: '960px', margin: '0 auto' }}>
+          <div className="rg4" style={{ gap: '0', position: 'relative', maxWidth: '960px', margin: '0 auto' }}>
             {/* Connecting line */}
             <div style={{ position: 'absolute', top: '28px', left: 'calc(12.5% + 1rem)', right: 'calc(12.5% + 1rem)', height: '2px', backgroundColor: 'rgba(13,148,136,0.15)', zIndex: 0 }} />
 
@@ -173,12 +173,12 @@ export default function Admissions() {
       {/* ══════════ REQUIREMENTS (from DB) ══════════ */}
       {settings.length > 0 && (
         <section style={{ backgroundColor: '#f0f9f8', ...SEC_PAD }}>
-          <div style={WRAP}>
+          <div className="rw" style={WRAP}>
             <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
               <p style={{ fontSize: '13px', fontWeight: 700, color: T, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.6rem' }}>What You Need</p>
               <h2 style={{ fontSize: '2.25rem', fontWeight: 900, color: DARK, letterSpacing: '-0.01em' }}>Admission Requirements</h2>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.25rem', maxWidth: '860px', margin: '0 auto' }}>
+            <div className="rg2" style={{ gap: '1.25rem', maxWidth: '860px', margin: '0 auto' }}>
               {settings.map(s => (
                 <div key={s.id} style={{ background: '#fff', borderRadius: '18px', overflow: 'hidden', boxShadow: '0 2px 12px rgba(15,32,32,0.06)' }}>
                   <div style={{ background: DARK, padding: '1.1rem 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -201,11 +201,11 @@ export default function Admissions() {
 
       {/* ══════════ APPLICATION FORM ══════════ */}
       <section id="apply" style={{ backgroundColor: '#fff', ...SEC_PAD }}>
-        <div style={WRAP}>
-          <div style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: '4rem', alignItems: 'start' }}>
+        <div className="rw" style={WRAP}>
+          <div className="rg-form" style={{ gap: '3rem', alignItems: 'start' }}>
 
             {/* Sidebar */}
-            <div style={{ position: 'sticky', top: '100px' }}>
+            <div className="resp-sticky" style={{ position: 'sticky', top: '100px' }}>
               <p style={{ fontSize: '13px', fontWeight: 700, color: T, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.6rem' }}>Apply Now</p>
               <h2 style={{ fontSize: '2rem', fontWeight: 900, color: DARK, letterSpacing: '-0.01em', lineHeight: 1.2, marginBottom: '1.25rem' }}>Application Form</h2>
               <p style={{ fontSize: '14px', color: '#6b7280', lineHeight: 1.8, marginBottom: '2rem' }}>
@@ -265,7 +265,7 @@ export default function Admissions() {
                       </div>
                       <h3 style={{ fontWeight: 800, fontSize: '16px', color: DARK }}>Parent / Guardian Information</h3>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
+                    <div className="rg2" style={{ gap: '1.25rem' }}>
                       <Field label="Full Name" required>
                         <input
                           name="full_name" value={form.full_name} onChange={handleChange} required
@@ -303,7 +303,7 @@ export default function Admissions() {
                       </div>
                       <h3 style={{ fontWeight: 800, fontSize: '16px', color: DARK }}>Child Information</h3>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
+                    <div className="rg2" style={{ gap: '1.25rem' }}>
                       <Field label="Child's Full Name" required>
                         <input
                           name="child_name" value={form.child_name} onChange={handleChange} required
@@ -333,7 +333,7 @@ export default function Admissions() {
                       </div>
                       <h3 style={{ fontWeight: 800, fontSize: '16px', color: DARK }}>Required Documents</h3>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
+                    <div className="rg3" style={{ gap: '1rem' }}>
                       {[
                         { name: 'passport_photo', label: 'Passport Photo', accept: 'image/*', required: true },
                         { name: 'birth_certificate', label: 'Birth Certificate', accept: 'image/*,.pdf', required: true },

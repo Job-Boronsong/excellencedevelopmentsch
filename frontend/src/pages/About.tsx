@@ -6,7 +6,7 @@ import type { AboutPage as AboutData, Testimonial } from '../types';
 
 const T = '#0d9488';
 const DARK = '#0f2020';
-const WRAP = { maxWidth: '1100px', margin: '0 auto', padding: '0 3rem' } as const;
+const WRAP = { maxWidth: '1100px', margin: '0 auto' } as const;
 const SEC_PAD = { paddingTop: '5rem', paddingBottom: '5rem' } as const;
 
 function Spinner() {
@@ -50,13 +50,13 @@ export default function About() {
             <span style={{ color: T }}>About</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
+          <div className="rg-hero resp-gap" style={{ alignItems: 'center' }}>
             <div>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(13,148,136,0.12)', border: '1px solid rgba(13,148,136,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: T, display: 'inline-block' }} />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Est. 2000</span>
               </div>
-              <h1 style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
+              <h1 className="hero-title" style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
                 About Our<br /><span style={{ color: T }}>School</span>
               </h1>
               <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.68)', lineHeight: 1.8, maxWidth: '420px' }}>
@@ -65,7 +65,7 @@ export default function About() {
             </div>
 
             {/* Stats cluster */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="rg4" style={{ gap: '1rem' }}>
               {[
                 { n: '2000', label: 'Year Founded' },
                 { n: '500+', label: 'Students Enrolled' },
@@ -85,8 +85,8 @@ export default function About() {
       {/* ══════════ OUR STORY ══════════ */}
       {about?.school_background && (
         <section style={{ backgroundColor: '#fff', ...SEC_PAD }}>
-          <div style={WRAP}>
-            <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: '5rem', alignItems: 'start' }}>
+          <div className="rw" style={WRAP}>
+            <div className="rg-editorial" style={{ gap: '3rem', alignItems: 'start' }}>
               {/* Left accent */}
               <div style={{ textAlign: 'center', paddingTop: '0.5rem' }}>
                 <div style={{ fontSize: '6rem', fontWeight: 900, color: T, lineHeight: 1, opacity: 0.15, letterSpacing: '-0.04em' }}>OUR</div>
@@ -110,13 +110,13 @@ export default function About() {
       {/* ══════════ MISSION / VISION / VALUES ══════════ */}
       {about && (
         <section style={{ backgroundColor: '#f0f9f8', ...SEC_PAD }}>
-          <div style={WRAP}>
+          <div className="rw" style={WRAP}>
             <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
               <p style={{ fontSize: '13px', fontWeight: 700, color: T, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.75rem' }}>What Drives Us</p>
               <h2 style={{ fontSize: '2.25rem', fontWeight: 900, color: DARK, letterSpacing: '-0.01em' }}>Mission, Vision &amp; Values</h2>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem', maxWidth: '960px', margin: '0 auto' }}>
+            <div className="rg3" style={{ gap: '1.5rem', maxWidth: '960px', margin: '0 auto' }}>
               {/* Mission */}
               <div style={{ background: '#fff', borderRadius: '20px', overflow: 'hidden', boxShadow: '0 2px 16px rgba(15,32,32,0.07)' }}>
                 <div style={{ height: '4px', background: T }} />
@@ -205,8 +205,8 @@ export default function About() {
       {/* ══════════ WHY CHOOSE US ══════════ */}
       {about?.reasons_list && about.reasons_list.length > 0 && (
         <section style={{ backgroundColor: '#fff', ...SEC_PAD }}>
-          <div style={WRAP}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '5rem', alignItems: 'center' }}>
+          <div className="rw" style={WRAP}>
+            <div className="rg-why resp-gap" style={{ alignItems: 'center' }}>
               {/* Left heading */}
               <div>
                 <p style={{ fontSize: '13px', fontWeight: 700, color: T, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.75rem' }}>Our Strengths</p>
@@ -240,7 +240,7 @@ export default function About() {
         const visible = testimonials.slice(tPage * PER_PAGE, tPage * PER_PAGE + PER_PAGE);
         return (
           <section style={{ backgroundColor: '#f0f9f8', ...SEC_PAD }}>
-            <div style={WRAP}>
+            <div className="rw" style={WRAP}>
               {/* Header row */}
               <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '2.5rem', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
@@ -271,7 +271,7 @@ export default function About() {
               </div>
 
               {/* Cards */}
-              <div style={{ display: 'grid', gridTemplateColumns: visible.length === 1 ? '1fr' : 'repeat(2, 1fr)', gap: '1.5rem', maxWidth: '860px', margin: '0 auto' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', maxWidth: '860px', margin: '0 auto' }}>
                 {visible.map(t => (
                   <div key={t.id} style={{ background: '#fff', borderRadius: '20px', padding: '2rem 2rem 2.25rem', boxShadow: '0 2px 16px rgba(15,32,32,0.07)', borderTop: `3px solid ${T}` }}>
                     <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '1.25rem' }}>

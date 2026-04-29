@@ -6,7 +6,7 @@ import type { GalleryCategory, GalleryImage } from '../types';
 
 const T = '#0d9488';
 const DARK = '#0f2020';
-const WRAP = { maxWidth: '1100px', margin: '0 auto', padding: '0 3rem' } as const;
+const WRAP = { maxWidth: '1100px', margin: '0 auto' } as const;
 
 function Spinner() {
   return (
@@ -66,13 +66,13 @@ export default function Gallery() {
             <span style={{ color: T }}>Gallery</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
+          <div className="rg-hero resp-gap" style={{ alignItems: 'center' }}>
             <div>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(13,148,136,0.12)', border: '1px solid rgba(13,148,136,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: T, display: 'inline-block' }} />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Our World</span>
               </div>
-              <h1 style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
+              <h1 className="hero-title" style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
                 Photo<br /><span style={{ color: T }}>Gallery</span>
               </h1>
               <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.8, maxWidth: '420px' }}>
@@ -80,7 +80,7 @@ export default function Gallery() {
               </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="rg4" style={{ gap: '1rem' }}>
               {[
                 { n: images.length || '0', label: 'Photos' },
                 { n: categories.length || '0', label: 'Categories' },
@@ -99,7 +99,7 @@ export default function Gallery() {
 
       {/* ══════════ GALLERY ══════════ */}
       <section style={{ backgroundColor: '#f8fafb', paddingTop: '4rem', paddingBottom: '5rem' }}>
-        <div style={WRAP}>
+        <div className="rw" style={WRAP}>
 
           {/* Filter tabs */}
           {categories.length > 0 && (
@@ -126,7 +126,7 @@ export default function Gallery() {
           {filterLoading ? (
             <Spinner />
           ) : images.length > 0 ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
+            <div className="rg3" style={{ gap: '1rem' }}>
               {images.map((img, idx) => (
                 <button
                   key={img.id}

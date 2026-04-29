@@ -6,7 +6,7 @@ import type { FooterData } from '../types';
 
 const T = '#0d9488';
 const DARK = '#0f2020';
-const WRAP = { maxWidth: '1100px', margin: '0 auto', padding: '0 3rem' } as const;
+const WRAP = { maxWidth: '1100px', margin: '0 auto' } as const;
 const SEC_PAD = { paddingTop: '5rem', paddingBottom: '5rem' } as const;
 
 const inputStyle: React.CSSProperties = {
@@ -82,13 +82,13 @@ export default function Contact() {
             <span style={{ color: T }}>Contact</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
+          <div className="rg-hero resp-gap" style={{ alignItems: 'center' }}>
             <div>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(13,148,136,0.12)', border: '1px solid rgba(13,148,136,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: T, display: 'inline-block' }} />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>We Are Here to Help</span>
               </div>
-              <h1 style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
+              <h1 className="hero-title" style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
                 Get in<br /><span style={{ color: T }}>Touch</span>
               </h1>
               <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.8, maxWidth: '400px' }}>
@@ -118,11 +118,11 @@ export default function Contact() {
 
       {/* ══════════ MAIN CONTENT ══════════ */}
       <section style={{ backgroundColor: '#f8fafb', ...SEC_PAD }}>
-        <div style={WRAP}>
-          <div style={{ display: 'grid', gridTemplateColumns: '340px 1fr', gap: '3rem', alignItems: 'start' }}>
+        <div className="rw" style={WRAP}>
+          <div className="rg-contact" style={{ gap: '3rem', alignItems: 'start' }}>
 
             {/* ── Left: Info Panel ── */}
-            <div style={{ position: 'sticky', top: '100px', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div className="resp-sticky" style={{ position: 'sticky', top: '100px', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
 
               {/* Contact cards */}
               {contactItems.map(({ icon: Icon, label, value }) => (
@@ -185,7 +185,7 @@ export default function Contact() {
                       <h2 style={{ fontSize: '1.75rem', fontWeight: 900, color: DARK }}>How can we help you?</h2>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
+                    <div className="rg2" style={{ gap: '1.25rem' }}>
                       <Field label="Full Name" required>
                         <input name="full_name" value={form.full_name} onChange={handleChange} required placeholder="Your name"
                           style={getInput('full_name')} onFocus={() => setFocused('full_name')} onBlur={() => setFocused(null)} />
