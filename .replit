@@ -58,3 +58,4 @@ externalPort = 8000
 [deployment]
 deploymentTarget = "autoscale"
 run = ["bash", "-c", "cd excellencedevelopmentsch && gunicorn --bind=0.0.0.0:5000 --reuse-port excellencedevelopmentsch.wsgi:application"]
+build = ["bash", "-c", "cd frontend && npm install && npm run build && cd ../excellencedevelopmentsch && python manage.py collectstatic --noinput"]

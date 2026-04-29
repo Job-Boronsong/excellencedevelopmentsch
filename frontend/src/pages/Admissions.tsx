@@ -195,9 +195,7 @@ export default function Admissions() {
                       >
                         <Upload className="w-5 h-5 mb-2 text-gray-400" />
                         <span className="text-xs text-gray-400">
-                          {(form as Record<string, unknown>)[field.name]
-                            ? ((form as Record<string, File | null>)[field.name]?.name ?? 'File selected')
-                            : 'Click to upload'}
+                          {(form as unknown as Record<string, File | null>)[field.name]?.name ?? 'Click to upload'}
                         </span>
                         <input type="file" name={field.name} accept={field.accept} className="hidden" onChange={handleFile} />
                       </label>
