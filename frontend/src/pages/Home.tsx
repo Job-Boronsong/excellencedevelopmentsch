@@ -244,10 +244,10 @@ export default function Home() {
       {/* ═══ WHY CHOOSE US ═══ */}
       <section style={{ backgroundColor: '#fff', paddingTop: '5rem', paddingBottom: '5rem' }}>
         <div className="max-w-6xl mx-auto px-6">
-          <div className="text-center mb-12">
+          <div style={{ textAlign: 'center', marginBottom: '3rem', padding: '0 1.5rem' }}>
             <p className="font-bold uppercase tracking-widest mb-3" style={{ color: T, fontSize: '15px' }}>Why Choose Us</p>
-            <h2 className="text-3xl font-black text-gray-900" style={{ letterSpacing: '-0.01em' }}>Building foundations for a brighter tomorrow</h2>
-            <p className="mt-4 max-w-2xl mx-auto text-base" style={{ color: '#6b7280' }}>
+            <h2 className="text-3xl font-black text-gray-900" style={{ letterSpacing: '-0.01em', marginBottom: '1rem' }}>Building foundations for a brighter tomorrow</h2>
+            <p style={{ color: '#6b7280', fontSize: '15px', maxWidth: '560px', margin: '0 auto', lineHeight: '1.7' }}>
               We provide a nurturing, inclusive environment where every child discovers their potential.
             </p>
           </div>
