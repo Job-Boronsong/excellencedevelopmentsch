@@ -406,8 +406,8 @@ export default function Home() {
           <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <Link
               to="/admissions"
-              className="px-8 py-3.5 rounded-lg font-semibold text-white transition-colors"
-              style={{ backgroundColor: T }}
+              className="rounded-xl font-semibold text-white transition-colors"
+              style={{ backgroundColor: T, padding: '0.9rem 2.5rem', fontSize: '15px' }}
               onMouseEnter={e => { (e.currentTarget).style.backgroundColor = '#0f766e'; }}
               onMouseLeave={e => { (e.currentTarget).style.backgroundColor = T; }}
             >
@@ -415,8 +415,8 @@ export default function Home() {
             </Link>
             <Link
               to="/contact"
-              className="px-8 py-3.5 rounded-lg font-semibold transition-colors"
-              style={{ color: '#fff', border: '1.5px solid rgba(255,255,255,0.4)', background: 'transparent' }}
+              className="rounded-xl font-semibold transition-colors"
+              style={{ color: '#fff', border: '1.5px solid rgba(255,255,255,0.4)', background: 'transparent', padding: '0.9rem 2.5rem', fontSize: '15px' }}
               onMouseEnter={e => { (e.currentTarget).style.background = 'rgba(255,255,255,0.1)'; }}
               onMouseLeave={e => { (e.currentTarget).style.background = 'transparent'; }}
             >

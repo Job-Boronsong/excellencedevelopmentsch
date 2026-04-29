@@ -168,13 +168,13 @@ export default function Footer() {
                   onChange={e => setEmail(e.target.value)}
                   placeholder="Your email address"
                   required
-                  className="w-full px-3.5 py-2.5 rounded-lg text-sm outline-none text-white"
-                  style={{ backgroundColor: DARK2, border: '1px solid rgba(13,148,136,0.25)' }}
+                  className="outline-none text-white"
+                  style={{ width: '100%', backgroundColor: DARK2, border: '1px solid rgba(13,148,136,0.25)', borderRadius: '0.5rem', padding: '0.75rem 1rem', fontSize: '14px' }}
                 />
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-lg text-sm font-semibold transition-colors text-white"
-                  style={{ backgroundColor: T }}
+                  className="font-semibold transition-colors text-white"
+                  style={{ width: '100%', backgroundColor: T, borderRadius: '0.5rem', padding: '0.75rem 1rem', fontSize: '14px' }}
                   onMouseEnter={e => { (e.currentTarget).style.backgroundColor = '#0f766e'; }}
                   onMouseLeave={e => { (e.currentTarget).style.backgroundColor = T; }}
                 >
