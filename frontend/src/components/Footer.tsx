@@ -186,6 +186,17 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* Map */}
+        {data?.map_embed && (
+          <div style={{ marginBottom: '2rem', borderRadius: '14px', overflow: 'hidden', border: '1px solid rgba(13,148,136,0.2)' }}>
+            <div
+              dangerouslySetInnerHTML={{ __html: data.map_embed }}
+              className="[&>iframe]:w-full [&>iframe]:block"
+              style={{ display: 'block', height: '220px', overflow: 'hidden' }}
+            />
+          </div>
+        )}
+
         {/* Bottom */}
         <div
           style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', fontSize: '12px', color: '#6b7280', flexWrap: 'wrap' }}
