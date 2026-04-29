@@ -99,10 +99,10 @@ export default function Home() {
           {/* Left: Text */}
           <div>
             <div
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold mb-8"
-              style={{ background: 'rgba(13,148,136,0.15)', border: '1px solid rgba(13,148,136,0.35)', color: '#5eead4' }}
+              className="inline-flex items-center gap-3 rounded-full font-semibold mb-8"
+              style={{ background: 'rgba(13,148,136,0.15)', border: '1px solid rgba(13,148,136,0.35)', color: '#5eead4', fontSize: '13px', padding: '10px 20px' }}
             >
-              <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: '#34d399' }} />
+              <span className="w-2 h-2 rounded-full animate-pulse flex-shrink-0" style={{ backgroundColor: '#34d399' }} />
               Admissions Open — 2025/2026
             </div>
 
