@@ -94,7 +94,7 @@ export default function Home() {
 
         {/* Content */}
         <div className="relative z-10 w-full flex items-center" style={{ minHeight: '100vh', paddingTop: '5.5rem', paddingBottom: '4rem' }}>
-        <div className="max-w-7xl mx-auto px-6 w-full grid lg:grid-cols-2 gap-12 items-center">
+        <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-12 items-center" style={{ padding: '0 2.5rem' }}>
 
           {/* Left: Text */}
           <div>
@@ -106,7 +106,7 @@ export default function Home() {
               Admissions Open — 2025/2026
             </div>
 
-            <h1 className="font-black text-white leading-[1.08] mb-6" style={{ fontSize: 'clamp(2.6rem,5.5vw,4.5rem)' }}>
+            <h1 className="font-black text-white leading-[1.1] mb-6" style={{ fontSize: 'clamp(2.2rem,4.2vw,3.6rem)' }}>
               {slide ? slide.title : (
                 <>
                   Empowering the<br />
@@ -122,7 +122,7 @@ export default function Home() {
                 : 'A premier school in Ghana dedicated to academic excellence, character development, and shaping well-rounded global citizens.'}
             </p>
 
-            <div className="flex flex-wrap gap-4 mb-14">
+            <div className="flex flex-wrap gap-4">
               <Link
                 to="/admissions"
                 style={{
@@ -152,15 +152,7 @@ export default function Home() {
               </Link>
             </div>
 
-            {/* Mini trust row */}
-            <div className="flex flex-wrap gap-6">
-              {[['500+', 'Students'], ['15 yrs', 'Experience'], ['98%', 'BECE Pass Rate']].map(([n, l]) => (
-                <div key={l}>
-                  <div className="text-xl font-black text-white">{n}</div>
-                  <div className="text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.45)' }}>{l}</div>
-                </div>
-              ))}
-            </div>
+
           </div>
 
           {/* Right: Visual card */}
