@@ -285,26 +285,26 @@ export default function Home() {
             </div>
             <div className="grid md:grid-cols-3 gap-6">
               {hp.mission && (
-                <div className="rounded-xl p-8 text-white" style={{ backgroundColor: DARK }}>
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center font-black text-lg mb-5" style={{ backgroundColor: 'rgba(13,148,136,0.2)', color: T }}>M</div>
-                  <h3 className="text-lg font-bold mb-3">Our Mission</h3>
-                  <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.72)' }}>{hp.mission}</p>
+                <div className="rounded-2xl text-white" style={{ backgroundColor: DARK, padding: '2rem 2rem 2.5rem' }}>
+                  <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(13,148,136,0.25)', color: T }}>M</div>
+                  <h3 className="text-lg font-bold mb-4">Our Mission</h3>
+                  <p className="text-sm leading-7" style={{ color: 'rgba(255,255,255,0.68)' }}>{hp.mission}</p>
                 </div>
               )}
               {hp.vision && (
-                <div className="rounded-xl p-8 text-white" style={{ backgroundColor: '#1a3030' }}>
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center font-black text-lg mb-5" style={{ backgroundColor: 'rgba(52,211,153,0.15)', color: '#34d399' }}>V</div>
-                  <h3 className="text-lg font-bold mb-3">Our Vision</h3>
-                  <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.72)' }}>{hp.vision}</p>
+                <div className="rounded-2xl text-white" style={{ backgroundColor: '#1a3030', padding: '2rem 2rem 2.5rem' }}>
+                  <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(52,211,153,0.15)', color: '#34d399' }}>V</div>
+                  <h3 className="text-lg font-bold mb-4">Our Vision</h3>
+                  <p className="text-sm leading-7" style={{ color: 'rgba(255,255,255,0.68)' }}>{hp.vision}</p>
                 </div>
               )}
               {hp.core_values_list?.length > 0 && (
-                <div className="rounded-xl p-8 text-white" style={{ backgroundColor: '#142424' }}>
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center font-black text-lg mb-5" style={{ backgroundColor: 'rgba(255,255,255,0.08)', color: '#e2e8f0' }}>C</div>
-                  <h3 className="text-lg font-bold mb-3">Our Values</h3>
-                  <ul className="space-y-2">
+                <div className="rounded-2xl text-white" style={{ backgroundColor: '#142424', padding: '2rem 2rem 2.5rem' }}>
+                  <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(255,255,255,0.08)', color: '#e2e8f0' }}>C</div>
+                  <h3 className="text-lg font-bold mb-4">Our Values</h3>
+                  <ul className="space-y-3">
                     {hp.core_values_list.map((v, i) => (
-                      <li key={i} className="flex items-center gap-2.5 text-sm" style={{ color: 'rgba(255,255,255,0.72)' }}>
+                      <li key={i} className="flex items-center gap-3 text-sm" style={{ color: 'rgba(255,255,255,0.72)' }}>
                         <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: T }} />
                         {v}
                       </li>
@@ -330,24 +330,31 @@ export default function Home() {
                 All News <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-            <div className="grid md:grid-cols-3 gap-6">
-              {news.slice(0, 3).map(post => (
-                <Link
-                  key={post.id}
-                  to={`/news/${post.slug}`}
-                  className="block rounded-xl border border-gray-100 p-6 hover:shadow-md transition-shadow bg-white"
-                >
-                  <p className="text-xs font-medium text-gray-400 mb-2">
-                    {new Date(post.published).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                  </p>
-                  <h3 className="font-bold text-gray-900 mb-2 line-clamp-2">{post.title}</h3>
-                  <p className="text-sm text-gray-500 line-clamp-3">{post.content}</p>
-                  <span className="inline-flex items-center gap-1 mt-4 text-xs font-semibold" style={{ color: T }}>
-                    Read More <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </Link>
-              ))}
-            </div>
+            {(() => {
+              const items = news.slice(0, 3);
+              const cols = items.length === 1 ? '' : items.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3';
+              return (
+                <div className={`grid gap-6 ${cols}`}>
+                  {items.map(post => (
+                    <Link
+                      key={post.id}
+                      to={`/news/${post.slug}`}
+                      className="block rounded-xl p-7 hover:shadow-md transition-shadow"
+                      style={{ background: '#fff', border: '1px solid #e5e7eb' }}
+                    >
+                      <p className="text-xs font-medium text-gray-400 mb-3">
+                        {new Date(post.published).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </p>
+                      <h3 className="font-bold text-gray-900 mb-2.5 leading-snug" style={{ fontSize: '16px' }}>{post.title}</h3>
+                      <p className="text-sm text-gray-500 leading-relaxed line-clamp-3">{post.content}</p>
+                      <span className="inline-flex items-center gap-1.5 mt-5 text-xs font-semibold" style={{ color: T }}>
+                        Read More <ArrowRight className="w-3.5 h-3.5" />
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
         </section>
       )}
