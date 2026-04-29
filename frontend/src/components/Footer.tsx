@@ -87,8 +87,8 @@ export default function Footer() {
 
   return (
     <footer style={{ backgroundColor: DARK, color: '#9ca3af', borderTop: `1px solid rgba(13,148,136,0.2)` }}>
-      <div className="max-w-7xl mx-auto px-4 pt-14 pb-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
+      <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '3.5rem 3rem 1.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '2.5rem', marginBottom: '2.5rem' }}>
 
           {/* Brand */}
           <div>
@@ -188,8 +188,7 @@ export default function Footer() {
 
         {/* Bottom */}
         <div
-          className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500"
-          style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
+          style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', fontSize: '12px', color: '#6b7280', flexWrap: 'wrap' }}
         >
           <span>
             {data?.copyright_text || `© ${new Date().getFullYear()} Excellence & Development School. All rights reserved.`}

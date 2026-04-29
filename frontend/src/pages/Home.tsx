@@ -396,14 +396,14 @@ export default function Home() {
 
       {/* ═══ CTA BANNER ═══ */}
       <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #1a3a3a 100%)`, paddingTop: '5rem', paddingBottom: '5rem' }} className="text-white">
-        <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="max-w-xl">
+        <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 3rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '2rem' }}>
+          <div style={{ maxWidth: '520px' }}>
             <h2 className="text-3xl font-black mb-3">Ready to shape your child's future?</h2>
             <p className="text-gray-300 leading-relaxed">
               We are currently accepting applications for the upcoming academic year. Enrol early — spaces are limited.
             </p>
           </div>
-          <div className="flex gap-4 flex-wrap">
+          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <Link
               to="/admissions"
               className="px-8 py-3.5 rounded-lg font-semibold text-white transition-colors"
