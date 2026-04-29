@@ -1,49 +1,71 @@
 # Excellence & Development School Website
 
-A Django-based school website for Excellence & Development School, providing information about academics, school life, news, and managing student admissions.
+A full-stack school website: **Django REST API** backend + **React** (Vite + TypeScript + Tailwind) frontend.
 
 ## Architecture
 
-- **Backend:** Python 3.12 + Django 6.0
-- **Database:** SQLite (db.sqlite3)
-- **Frontend:** Django Templates + Bootstrap 5.3.2
-- **Media Handling:** Django ImageField/FileField for staff photos, gallery, student docs
+| Layer | Tech | Port |
+|---|---|---|
+| Backend API | Python 3.12 + Django 6.0 + DRF | 8000 |
+| Frontend SPA | React 19 + Vite 8 + Tailwind v4 | 5000 (webview) |
+| Database | SQLite (db.sqlite3) | — |
 
 ## Project Structure
 
 ```
-excellencedevelopmentsch/
+excellencedevelopmentsch/        # Django project
 ├── manage.py
 ├── db.sqlite3
-├── excellencedevelopmentsch/     # Project config (settings, urls, wsgi)
-├── core/                         # Main app (models, views, forms, templates)
-├── static/                       # Static assets (CSS, images)
-└── media/                        # User-uploaded content
+├── excellencedevelopmentsch/     # Settings, URLs, WSGI
+└── core/                         # Models, views, serializers, API, templates
+    ├── models.py                 # All database models
+    ├── serializers.py            # DRF serializers
+    ├── api.py                    # API views (DRF APIView)
+    ├── views.py                  # Legacy Django template views (kept as fallback)
+    └── templates/                # Django templates (fallback)
+
+frontend/                        # React SPA
+├── src/
+│   ├── App.tsx                  # Router + route definitions
+│   ├── api.ts                   # Axios API client
+│   ├── types.ts                 # TypeScript interfaces
+│   ├── components/
+│   │   ├── Layout.tsx           # App shell with Outlet
+│   │   ├── Navbar.tsx           # Sticky dark navbar
+│   │   ├── Footer.tsx           # Dark footer with newsletter
+│   │   └── ContactModal.tsx     # Contact form modal
+│   └── pages/
+│       ├── Home.tsx             # Hero, stats, why, MVV, news, gallery, CTA
+│       ├── About.tsx            # Background, MVV, proprietor, testimonials
+│       ├── Academics.tsx        # Curriculum, levels, subjects
+│       ├── Admissions.tsx       # Form with file uploads
+│       ├── News.tsx             # News list + events sidebar
+│       ├── NewsDetail.tsx       # Individual news article
+│       ├── SchoolLife.tsx       # Gallery by category + events
+│       └── Gallery.tsx          # Filterable full gallery + lightbox
+└── vite.config.ts               # Proxy: /api & /media → localhost:8000
 ```
 
-## Key Features
+## API Endpoints
 
-- Hero slider with dynamic content management
-- Admissions system (Creche to JHS 3) with document uploads
-- Gallery with categories
-- News & events
-- Contact form
-- Newsletter subscription
-- Django Admin panel for content management
+All endpoints under `/api/`:
+- `GET /api/homepage/` — hero slides + homepage content + gallery preview + featured news
+- `GET /api/about/` — about page + testimonials
+- `GET /api/academics/` — curriculum + levels + subjects
+- `GET /api/school-life/` — gallery categories + events
+- `GET /api/gallery/?category=<id>` — filterable gallery
+- `GET /api/news/` — news list + events
+- `GET /api/news/<slug>/` — news detail
+- `GET /api/admissions/` — admission settings + class choices
+- `POST /api/admissions/` — submit admission (multipart)
+- `POST /api/contact/` — send contact message
+- `GET /api/footer/` — site footer data
+- `POST /api/newsletter/subscribe/` — subscribe email
 
-## Running Locally
+## Workflows
 
-The app runs via the "Start application" workflow:
-```
-cd excellencedevelopmentsch && python manage.py runserver 0.0.0.0:5000
-```
-
-## Deployment
-
-Deployed via Gunicorn (autoscale):
-```
-cd excellencedevelopmentsch && gunicorn --bind=0.0.0.0:5000 --reuse-port excellencedevelopmentsch.wsgi:application
-```
+- **Django Backend** — `cd excellencedevelopmentsch && python manage.py runserver 0.0.0.0:8000` (console)
+- **Start application** — `cd frontend && npm run dev` (webview, port 5000)
 
 ## Design
 
