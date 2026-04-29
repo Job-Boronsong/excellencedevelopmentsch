@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getAbout } from '../api';
-import { ChevronRight, Star } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Star } from 'lucide-react';
 import type { AboutPage as AboutData, Testimonial } from '../types';
 
 const T = '#0d9488';
@@ -21,6 +21,7 @@ export default function About() {
   const [about, setAbout] = useState<AboutData | null>(null);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
+  const [tPage, setTPage] = useState(0);
 
   useEffect(() => {
     getAbout()
@@ -232,38 +233,80 @@ export default function About() {
         </section>
       )}
 
-      {/* ══════════ TESTIMONIALS ══════════ */}
-      {testimonials.length > 0 && (
-        <section style={{ backgroundColor: '#f0f9f8', ...SEC_PAD }}>
-          <div style={WRAP}>
-            <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-              <p style={{ fontSize: '13px', fontWeight: 700, color: T, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.75rem' }}>What Parents Say</p>
-              <h2 style={{ fontSize: '2.25rem', fontWeight: 900, color: DARK, letterSpacing: '-0.01em' }}>Parent Testimonials</h2>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: testimonials.length === 1 ? '1fr' : 'repeat(2, 1fr)', gap: '1.5rem', maxWidth: '860px', margin: '0 auto' }}>
-              {testimonials.map(t => (
-                <div key={t.id} style={{ background: '#fff', borderRadius: '20px', padding: '2rem 2rem 2.25rem', boxShadow: '0 2px 16px rgba(15,32,32,0.07)', borderTop: `3px solid ${T}` }}>
-                  {/* Stars */}
-                  <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '1.25rem' }}>
-                    {[1,2,3,4,5].map(s => <Star key={s} style={{ width: 15, height: 15, fill: '#f59e0b', color: '#f59e0b' }} />)}
-                  </div>
-                  <p style={{ fontSize: '15px', color: '#4b5563', lineHeight: 1.8, fontStyle: 'italic', marginBottom: '1.5rem' }}>"{t.message}"</p>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
-                    <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'rgba(13,148,136,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <span style={{ fontWeight: 800, fontSize: '15px', color: T }}>{t.parent_name.charAt(0)}</span>
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '14px', color: DARK }}>{t.parent_name}</div>
-                      {t.child_class && <div style={{ fontSize: '12px', color: T, marginTop: '0.15rem' }}>Parent — {t.child_class}</div>}
-                    </div>
-                  </div>
+      {/* ══════════ TESTIMONIALS CAROUSEL ══════════ */}
+      {testimonials.length > 0 && (() => {
+        const PER_PAGE = 2;
+        const totalPages = Math.ceil(testimonials.length / PER_PAGE);
+        const visible = testimonials.slice(tPage * PER_PAGE, tPage * PER_PAGE + PER_PAGE);
+        return (
+          <section style={{ backgroundColor: '#f0f9f8', ...SEC_PAD }}>
+            <div style={WRAP}>
+              {/* Header row */}
+              <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '2.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+                <div>
+                  <p style={{ fontSize: '13px', fontWeight: 700, color: T, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.6rem' }}>What Parents Say</p>
+                  <h2 style={{ fontSize: '2.25rem', fontWeight: 900, color: DARK, letterSpacing: '-0.01em' }}>Parent Testimonials</h2>
                 </div>
-              ))}
+                {totalPages > 1 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <button
+                      onClick={() => setTPage(p => Math.max(0, p - 1))}
+                      disabled={tPage === 0}
+                      style={{ width: '40px', height: '40px', borderRadius: '50%', border: `2px solid ${tPage === 0 ? '#d1d5db' : T}`, background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: tPage === 0 ? 'not-allowed' : 'pointer', color: tPage === 0 ? '#d1d5db' : T, transition: 'all 0.2s' }}
+                    >
+                      <ChevronLeft style={{ width: 18, height: 18 }} />
+                    </button>
+                    <span style={{ fontSize: '13px', color: '#6b7280', minWidth: '60px', textAlign: 'center' }}>
+                      {tPage + 1} / {totalPages}
+                    </span>
+                    <button
+                      onClick={() => setTPage(p => Math.min(totalPages - 1, p + 1))}
+                      disabled={tPage === totalPages - 1}
+                      style={{ width: '40px', height: '40px', borderRadius: '50%', border: `2px solid ${tPage === totalPages - 1 ? '#d1d5db' : T}`, background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: tPage === totalPages - 1 ? 'not-allowed' : 'pointer', color: tPage === totalPages - 1 ? '#d1d5db' : T, transition: 'all 0.2s' }}
+                    >
+                      <ChevronRight style={{ width: 18, height: 18 }} />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Cards */}
+              <div style={{ display: 'grid', gridTemplateColumns: visible.length === 1 ? '1fr' : 'repeat(2, 1fr)', gap: '1.5rem', maxWidth: '860px', margin: '0 auto' }}>
+                {visible.map(t => (
+                  <div key={t.id} style={{ background: '#fff', borderRadius: '20px', padding: '2rem 2rem 2.25rem', boxShadow: '0 2px 16px rgba(15,32,32,0.07)', borderTop: `3px solid ${T}` }}>
+                    <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '1.25rem' }}>
+                      {[1,2,3,4,5].map(s => <Star key={s} style={{ width: 15, height: 15, fill: '#f59e0b', color: '#f59e0b' }} />)}
+                    </div>
+                    <p style={{ fontSize: '15px', color: '#4b5563', lineHeight: 1.8, fontStyle: 'italic', marginBottom: '1.5rem' }}>"{t.message}"</p>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
+                      <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'rgba(13,148,136,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <span style={{ fontWeight: 800, fontSize: '15px', color: T }}>{t.parent_name.charAt(0)}</span>
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '14px', color: DARK }}>{t.parent_name}</div>
+                        {t.child_class && <div style={{ fontSize: '12px', color: T, marginTop: '0.15rem' }}>Parent — {t.child_class}</div>}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Dot indicators */}
+              {totalPages > 1 && (
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginTop: '2rem' }}>
+                  {Array.from({ length: totalPages }).map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setTPage(i)}
+                      style={{ width: i === tPage ? '24px' : '8px', height: '8px', borderRadius: '999px', border: 'none', backgroundColor: i === tPage ? T : '#cbd5e1', cursor: 'pointer', transition: 'all 0.25s', padding: 0 }}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        );
+      })()}
 
     </div>
   );
