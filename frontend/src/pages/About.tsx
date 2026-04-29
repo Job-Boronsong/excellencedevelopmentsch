@@ -184,17 +184,17 @@ export default function About() {
                 ))}
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
                 {about.proprietor_photo && (
                   <img
                     src={about.proprietor_photo}
                     alt={about.proprietor_name}
-                    style={{ width: '60px', height: '60px', borderRadius: '50%', objectFit: 'cover', border: `3px solid ${T}` }}
+                    style={{ width: '96px', height: '96px', borderRadius: '50%', objectFit: 'cover', objectPosition: 'top center', flexShrink: 0 }}
                   />
                 )}
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: '16px', color: '#fff' }}>{about.proprietor_name}</div>
-                  <div style={{ fontSize: '13px', color: T, marginTop: '0.2rem' }}>Proprietor, Torrential Academy</div>
+                  <div style={{ fontWeight: 800, fontSize: '18px', color: '#fff' }}>{about.proprietor_name}</div>
+                  <div style={{ fontSize: '13px', color: T, marginTop: '0.3rem' }}>Proprietor, Torrential Academy</div>
                 </div>
               </div>
             </div>
