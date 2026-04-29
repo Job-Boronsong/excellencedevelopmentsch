@@ -62,60 +62,143 @@ export default function Home() {
     <div className="fade-up">
 
       {/* ═══ HERO ═══ */}
-      <section className="relative overflow-hidden" style={{ minHeight: '92vh', backgroundColor: DARK }}>
-        {slide && (
+      <section className="relative overflow-hidden" style={{ minHeight: '100vh', backgroundColor: DARK }}>
+
+        {/* Background image or gradient */}
+        {slide ? (
           <div className="absolute inset-0">
             <img src={slide.image} alt={slide.title} className="w-full h-full object-cover" />
-            <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, rgba(15,32,32,0.88) 0%, rgba(15,32,32,0.55) 100%)' }} />
+            <div className="absolute inset-0" style={{ background: 'linear-gradient(120deg, rgba(15,32,32,0.97) 0%, rgba(15,32,32,0.85) 50%, rgba(15,32,32,0.5) 100%)' }} />
           </div>
-        )}
-        {!slide && (
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #0f2020 0%, #1a3a3a 100%)' }} />
+        ) : (
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #0a1a1a 0%, #0f2828 50%, #112222 100%)' }} />
         )}
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 flex flex-col justify-center" style={{ minHeight: '92vh', paddingTop: '5rem', paddingBottom: '5rem' }}>
-          <div className="max-w-2xl">
+        {/* Decorative radial glow */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute" style={{ width: 600, height: 600, borderRadius: '50%', background: 'radial-gradient(circle, rgba(13,148,136,0.12) 0%, transparent 70%)', top: '-10%', right: '-5%' }} />
+          <div className="absolute" style={{ width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(13,148,136,0.07) 0%, transparent 70%)', bottom: '10%', left: '30%' }} />
+        </div>
+
+        {/* Decorative rings (top-right) */}
+        <div className="absolute top-0 right-0 pointer-events-none" style={{ opacity: 0.12 }}>
+          <svg width="520" height="520" viewBox="0 0 520 520" fill="none">
+            <circle cx="420" cy="100" r="200" stroke="#0d9488" strokeWidth="1.5" />
+            <circle cx="420" cy="100" r="280" stroke="#0d9488" strokeWidth="1" />
+            <circle cx="420" cy="100" r="360" stroke="#0d9488" strokeWidth="0.5" />
+          </svg>
+        </div>
+
+        {/* Dot grid pattern */}
+        <div className="absolute inset-0 pointer-events-none" style={{ opacity: 0.04, backgroundImage: 'radial-gradient(circle, #5eead4 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
+
+        {/* Content */}
+        <div className="relative z-10 w-full flex items-center" style={{ minHeight: '100vh', paddingTop: '5.5rem', paddingBottom: '4rem' }}>
+        <div className="max-w-7xl mx-auto px-6 w-full grid lg:grid-cols-2 gap-12 items-center">
+
+          {/* Left: Text */}
+          <div>
             <div
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold mb-6"
-              style={{ background: 'rgba(13,148,136,0.15)', border: '1px solid rgba(13,148,136,0.4)', color: '#5eead4' }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold mb-8"
+              style={{ background: 'rgba(13,148,136,0.15)', border: '1px solid rgba(13,148,136,0.35)', color: '#5eead4' }}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: '#34d399' }} />
               Admissions Open — 2025/2026
             </div>
 
-            <h1 className="font-black text-white leading-tight mb-5" style={{ fontSize: 'clamp(2.2rem,5vw,4rem)' }}>
+            <h1 className="font-black text-white leading-[1.08] mb-6" style={{ fontSize: 'clamp(2.6rem,5.5vw,4.5rem)' }}>
               {slide ? slide.title : (
-                <>Empowering the <span style={{ color: T }}>Next Generation</span> of Leaders</>
+                <>
+                  Empowering the<br />
+                  <span style={{ color: T }}>Next Generation</span><br />
+                  of Leaders
+                </>
               )}
             </h1>
 
-            <p className="text-lg leading-relaxed mb-8" style={{ color: 'rgba(255,255,255,0.78)', maxWidth: 560 }}>
+            <p className="text-lg leading-relaxed mb-10" style={{ color: 'rgba(255,255,255,0.68)', maxWidth: 500 }}>
               {slide?.subtitle?.trim().length > 5
                 ? slide.subtitle
                 : 'A premier school in Ghana dedicated to academic excellence, character development, and shaping well-rounded global citizens.'}
             </p>
 
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-wrap gap-4 mb-14">
               <Link
                 to="/admissions"
-                className="px-8 py-3.5 rounded-lg font-semibold text-white transition-colors"
-                style={{ backgroundColor: T }}
-                onMouseEnter={e => { (e.currentTarget).style.backgroundColor = '#0f766e'; }}
-                onMouseLeave={e => { (e.currentTarget).style.backgroundColor = T; }}
+                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-white transition-all shadow-lg"
+                style={{ backgroundColor: T, boxShadow: '0 0 24px rgba(13,148,136,0.35)' }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = '#0f766e'; (e.currentTarget as HTMLElement).style.boxShadow = '0 0 32px rgba(13,148,136,0.5)'; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = T; (e.currentTarget as HTMLElement).style.boxShadow = '0 0 24px rgba(13,148,136,0.35)'; }}
               >
-                Apply Now
+                Apply Now →
               </Link>
               <Link
                 to="/about"
-                className="px-8 py-3.5 rounded-lg font-semibold transition-colors"
-                style={{ color: '#5eead4', border: '1.5px solid rgba(94,234,212,0.5)', background: 'transparent' }}
-                onMouseEnter={e => { (e.currentTarget).style.background = 'rgba(13,148,136,0.15)'; }}
-                onMouseLeave={e => { (e.currentTarget).style.background = 'transparent'; }}
+                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold transition-all"
+                style={{ color: 'rgba(255,255,255,0.85)', border: '1.5px solid rgba(255,255,255,0.18)', background: 'rgba(255,255,255,0.05)' }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.1)'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.3)'; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.05)'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.18)'; }}
               >
                 Discover Our School
               </Link>
             </div>
+
+            {/* Mini trust row */}
+            <div className="flex flex-wrap gap-6">
+              {[['500+', 'Students'], ['15 yrs', 'Experience'], ['98%', 'BECE Pass Rate']].map(([n, l]) => (
+                <div key={l}>
+                  <div className="text-xl font-black text-white">{n}</div>
+                  <div className="text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.45)' }}>{l}</div>
+                </div>
+              ))}
+            </div>
           </div>
+
+          {/* Right: Visual card */}
+          <div className="hidden lg:flex justify-center items-center">
+            <div className="relative w-full max-w-sm">
+              {/* Main card */}
+              <div className="rounded-3xl overflow-hidden shadow-2xl" style={{ border: '1px solid rgba(13,148,136,0.25)', background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(8px)' }}>
+                {slide ? (
+                  <img src={slide.image} alt="School" className="w-full h-72 object-cover" />
+                ) : (
+                  <div className="w-full h-72 flex flex-col items-center justify-center gap-4" style={{ background: 'linear-gradient(135deg, rgba(13,148,136,0.15) 0%, rgba(13,148,136,0.05) 100%)' }}>
+                    <GraduationCap className="w-16 h-16" style={{ color: T, opacity: 0.7 }} />
+                    <p className="text-sm font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>Excellence &amp; Development School</p>
+                  </div>
+                )}
+                <div className="p-5">
+                  <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: T }}>Creche — JHS 3</p>
+                  <p className="text-white font-bold text-base">Quality education from early years to junior high</p>
+                  <p className="text-xs mt-2" style={{ color: 'rgba(255,255,255,0.5)' }}>Accra, Greater Accra Region, Ghana</p>
+                </div>
+              </div>
+
+              {/* Floating stat badge */}
+              <div
+                className="absolute -top-4 -right-4 px-4 py-3 rounded-2xl text-center shadow-xl"
+                style={{ background: T, minWidth: 100 }}
+              >
+                <div className="text-white font-black text-xl">50+</div>
+                <div className="text-white text-[10px] font-medium opacity-85">Educators</div>
+              </div>
+
+              {/* Floating bottom badge */}
+              <div
+                className="absolute -bottom-4 -left-4 flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl"
+                style={{ background: 'rgba(15,32,32,0.95)', border: '1px solid rgba(13,148,136,0.3)' }}
+              >
+                <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'rgba(13,148,136,0.2)' }}>
+                  <Trophy className="w-4 h-4" style={{ color: T }} />
+                </div>
+                <div>
+                  <div className="text-white text-xs font-bold">Top Performers</div>
+                  <div className="text-[10px]" style={{ color: 'rgba(255,255,255,0.5)' }}>BECE 2024</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
         </div>
 
         {/* Carousel controls */}
@@ -124,29 +207,25 @@ export default function Home() {
             <button
               onClick={() => setIdx(i => (i - 1 + slides.length) % slides.length)}
               className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full flex items-center justify-center text-white transition-colors"
-              style={{ background: 'rgba(255,255,255,0.12)' }}
+              style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)' }}
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button
               onClick={() => setIdx(i => (i + 1) % slides.length)}
               className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full flex items-center justify-center text-white transition-colors"
-              style={{ background: 'rgba(255,255,255,0.12)' }}
+              style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)' }}
             >
               <ChevronRight className="w-5 h-5" />
             </button>
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex gap-2">
-              {slides.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setIdx(i)}
-                  className="rounded-full transition-all"
-                  style={{ width: i === idx ? 24 : 8, height: 8, backgroundColor: i === idx ? T : 'rgba(255,255,255,0.4)' }}
-                />
-              ))}
-            </div>
           </>
         )}
+
+        {/* Scroll hint */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 opacity-40">
+          <span className="text-white text-[10px] uppercase tracking-widest">Scroll</span>
+          <ChevronRight className="w-4 h-4 text-white rotate-90" />
+        </div>
       </section>
 
       {/* ═══ STATS BAR ═══ */}
