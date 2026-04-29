@@ -125,19 +125,28 @@ export default function Home() {
             <div className="flex flex-wrap gap-4 mb-14">
               <Link
                 to="/admissions"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-white transition-all shadow-lg"
-                style={{ backgroundColor: T, boxShadow: '0 0 24px rgba(13,148,136,0.35)' }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = '#0f766e'; (e.currentTarget as HTMLElement).style.boxShadow = '0 0 32px rgba(13,148,136,0.5)'; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = T; (e.currentTarget as HTMLElement).style.boxShadow = '0 0 24px rgba(13,148,136,0.35)'; }}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: '8px',
+                  padding: '16px 32px', borderRadius: '12px', fontWeight: '700',
+                  color: '#ffffff', backgroundColor: '#14b8a6',
+                  boxShadow: '0 4px 24px rgba(13,148,136,0.55)',
+                  transition: 'all 0.2s'
+                }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = '#0d9488'; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = '#14b8a6'; }}
               >
                 Apply Now →
               </Link>
               <Link
                 to="/about"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold transition-all"
-                style={{ color: 'rgba(255,255,255,0.85)', border: '1.5px solid rgba(255,255,255,0.18)', background: 'rgba(255,255,255,0.05)' }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.1)'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.3)'; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.05)'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.18)'; }}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: '8px',
+                  padding: '16px 32px', borderRadius: '12px', fontWeight: '700',
+                  color: '#ffffff', border: '2px solid rgba(255,255,255,0.35)',
+                  background: 'rgba(255,255,255,0.08)', transition: 'all 0.2s'
+                }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.15)'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.55)'; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.08)'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.35)'; }}
               >
                 Discover Our School
               </Link>
