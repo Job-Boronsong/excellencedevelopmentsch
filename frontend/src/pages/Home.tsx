@@ -278,26 +278,26 @@ export default function Home() {
         <section style={{ backgroundColor: '#f0f9f8', paddingTop: '5rem', paddingBottom: '5rem' }}>
           <div className="max-w-6xl mx-auto px-6">
             <div className="text-center mb-14">
-              <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: T }}>Our Guiding Principles</p>
+              <p className="font-bold uppercase tracking-widest mb-2" style={{ color: T, fontSize: '14px' }}>Our Guiding Principles</p>
               <h2 className="text-3xl md:text-4xl font-black text-gray-900">Mission, Vision &amp; Values</h2>
             </div>
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-3 gap-6" style={{ maxWidth: '1040px', margin: '0 auto' }}>
               {hp.mission && (
-                <div className="rounded-2xl text-white" style={{ backgroundColor: DARK, padding: '2rem 2rem 2.5rem' }}>
+                <div className="rounded-2xl text-white" style={{ backgroundColor: DARK, padding: '2.25rem 2.25rem 3rem' }}>
                   <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(13,148,136,0.25)', color: T }}>M</div>
                   <h3 className="text-lg font-bold mb-4">Our Mission</h3>
                   <p className="text-sm leading-7" style={{ color: 'rgba(255,255,255,0.68)' }}>{hp.mission}</p>
                 </div>
               )}
               {hp.vision && (
-                <div className="rounded-2xl text-white" style={{ backgroundColor: '#1a3030', padding: '2rem 2rem 2.5rem' }}>
+                <div className="rounded-2xl text-white" style={{ backgroundColor: '#1a3030', padding: '2.25rem 2.25rem 3rem' }}>
                   <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(52,211,153,0.15)', color: '#34d399' }}>V</div>
                   <h3 className="text-lg font-bold mb-4">Our Vision</h3>
                   <p className="text-sm leading-7" style={{ color: 'rgba(255,255,255,0.68)' }}>{hp.vision}</p>
                 </div>
               )}
               {hp.core_values_list?.length > 0 && (
-                <div className="rounded-2xl text-white" style={{ backgroundColor: '#142424', padding: '2rem 2rem 2.5rem' }}>
+                <div className="rounded-2xl text-white" style={{ backgroundColor: '#142424', padding: '2.25rem 2.25rem 3rem' }}>
                   <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(255,255,255,0.08)', color: '#e2e8f0' }}>C</div>
                   <h3 className="text-lg font-bold mb-4">Our Values</h3>
                   <ul className="space-y-3">
