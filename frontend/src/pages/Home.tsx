@@ -242,7 +242,7 @@ export default function Home() {
       </div>
 
       {/* ═══ WHY CHOOSE US ═══ */}
-      <section className="py-24 bg-white">
+      <section style={{ backgroundColor: '#fff', paddingTop: '5rem', paddingBottom: '5rem' }}>
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-12">
             <p className="font-bold uppercase tracking-widest mb-3" style={{ color: T, fontSize: '15px' }}>Why Choose Us</p>
@@ -275,7 +275,7 @@ export default function Home() {
 
       {/* ═══ MISSION / VISION / VALUES ═══ */}
       {hp && (hp.mission || hp.vision || hp.core_values_list?.length) && (
-        <section style={{ backgroundColor: '#f0f9f8' }} className="py-24">
+        <section style={{ backgroundColor: '#f0f9f8', paddingTop: '5rem', paddingBottom: '5rem' }}>
           <div className="max-w-6xl mx-auto px-6">
             <div className="text-center mb-14">
               <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: T }}>Our Guiding Principles</p>
@@ -317,7 +317,7 @@ export default function Home() {
 
       {/* ═══ FEATURED NEWS ═══ */}
       {news.length > 0 && (
-        <section className="py-24 bg-white">
+        <section style={{ backgroundColor: '#fff', paddingTop: '5rem', paddingBottom: '5rem' }}>
           <div className="max-w-6xl mx-auto px-6">
             <div className="flex items-end justify-between mb-12">
               <div>
@@ -359,7 +359,7 @@ export default function Home() {
 
       {/* ═══ GALLERY PREVIEW ═══ */}
       {gallery.length > 0 && (
-        <section className="py-24" style={{ backgroundColor: '#f0f9f8' }}>
+        <section style={{ backgroundColor: '#f0f9f8', paddingTop: '5rem', paddingBottom: '5rem' }}>
           <div className="max-w-6xl mx-auto px-6">
             <div className="flex items-end justify-between mb-12">
               <div>
@@ -391,7 +391,7 @@ export default function Home() {
       )}
 
       {/* ═══ CTA BANNER ═══ */}
-      <section className="py-24 text-white" style={{ background: `linear-gradient(135deg, ${DARK} 0%, #1a3a3a 100%)` }}>
+      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #1a3a3a 100%)`, paddingTop: '5rem', paddingBottom: '5rem' }} className="text-white">
         <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="max-w-xl">
             <h2 className="text-3xl font-black mb-3">Ready to shape your child's future?</h2>
