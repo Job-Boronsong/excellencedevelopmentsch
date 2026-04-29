@@ -186,15 +186,15 @@ export default function Home() {
 
               {/* Floating bottom badge */}
               <div
-                className="absolute -bottom-4 -left-4 flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl"
-                style={{ background: 'rgba(15,32,32,0.95)', border: '1px solid rgba(13,148,136,0.3)' }}
+                className="absolute -bottom-4 -left-4 flex items-center gap-4 rounded-2xl shadow-xl"
+                style={{ background: 'rgba(15,32,32,0.95)', border: '1px solid rgba(13,148,136,0.3)', padding: '14px 20px' }}
               >
-                <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'rgba(13,148,136,0.2)' }}>
-                  <Trophy className="w-4 h-4" style={{ color: T }} />
+                <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'rgba(13,148,136,0.2)' }}>
+                  <Trophy className="w-5 h-5" style={{ color: T }} />
                 </div>
                 <div>
-                  <div className="text-white text-xs font-bold">Top Performers</div>
-                  <div className="text-[10px]" style={{ color: 'rgba(255,255,255,0.5)' }}>BECE 2024</div>
+                  <div className="text-white font-bold" style={{ fontSize: '13px' }}>Top Performers</div>
+                  <div className="text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.5)' }}>BECE 2024</div>
                 </div>
               </div>
             </div>
