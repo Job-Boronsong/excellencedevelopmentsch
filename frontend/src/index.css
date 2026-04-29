@@ -48,8 +48,9 @@ img { max-width: 100%; display: block; }
 .rg-footer { display: grid; grid-template-columns: repeat(4, 1fr); }
 
 @media (max-width: 900px) {
-  .rw { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }
-  .footer-inner { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }
+  .rw { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
+  .footer-inner { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
+  .nav-bar { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
   .rg-footer { grid-template-columns: 1fr 1fr !important; }
   .footer-brand { grid-column: 1 / -1 !important; }
   .footer-newsletter { grid-column: 1 / -1 !important; }

@@ -27,7 +27,7 @@ export default function Navbar() {
       className="sticky top-0 z-50 w-full"
       style={{ backgroundColor: DARK, borderBottom: '1px solid rgba(13,148,136,0.2)', boxShadow: '0 2px 12px rgba(0,0,0,0.35)' }}
     >
-      <div className="max-w-7xl mx-auto h-[72px] flex items-center justify-between" style={{ padding: '0 2.5rem' }}>
+      <div className="nav-bar max-w-7xl mx-auto h-[72px] flex items-center justify-between" style={{ padding: '0 2.5rem' }}>
 
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 flex-shrink-0">
@@ -81,16 +81,24 @@ export default function Navbar() {
 
       {/* Mobile drawer */}
       {open && (
-        <div className="lg:hidden border-t px-4 py-3 space-y-1" style={{ backgroundColor: DARK, borderColor: 'rgba(13,148,136,0.15)' }}>
+        <div
+          className="lg:hidden"
+          style={{ backgroundColor: DARK, borderTop: '1px solid rgba(13,148,136,0.15)', padding: '0.75rem 1.5rem 1rem' }}
+        >
           {NAV.map(({ to, label }) => (
             <Link
               key={to}
               to={to}
               onClick={() => setOpen(false)}
-              className="block px-4 py-2.5 rounded-lg text-sm font-medium"
               style={{
-                color: active(to) ? T : 'rgba(255,255,255,0.75)',
-                backgroundColor: active(to) ? 'rgba(13,148,136,0.1)' : 'transparent',
+                display: 'block',
+                padding: '0.65rem 1rem',
+                borderRadius: '10px',
+                fontSize: '15px',
+                fontWeight: active(to) ? 700 : 500,
+                color: active(to) ? T : 'rgba(255,255,255,0.80)',
+                backgroundColor: active(to) ? 'rgba(13,148,136,0.12)' : 'transparent',
+                marginBottom: '2px',
               }}
             >
               {label}

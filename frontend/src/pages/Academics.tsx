@@ -61,7 +61,7 @@ export default function Academics() {
         <div style={{ position: 'absolute', top: '-30px', right: '-30px', width: '260px', height: '260px', borderRadius: '50%', border: '1px solid rgba(13,148,136,0.08)', pointerEvents: 'none' }} />
         <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(13,148,136,0.07) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
 
-        <div style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
+        <div className="rw" style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
           {/* Breadcrumb */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '2rem', fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
             <Link to="/" style={{ color: 'rgba(255,255,255,0.4)' }} className="hover:text-white transition-colors">Home</Link>
@@ -241,7 +241,7 @@ export default function Academics() {
       {page?.teaching_approach && (
         <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #122828 100%)`, ...SEC_PAD, position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(13,148,136,0.06) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
-          <div style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
+          <div className="rw" style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
             <div style={{ maxWidth: '800px', margin: '0 auto' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
                 <div style={{ width: '48px', height: '48px', borderRadius: '14px', backgroundColor: 'rgba(13,148,136,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -303,7 +303,7 @@ export default function Academics() {
 
       {/* ══════════ CTA STRIP ══════════ */}
       <section style={{ backgroundColor: T, paddingTop: '4rem', paddingBottom: '4rem' }}>
-        <div style={{ ...WRAP, textAlign: 'center' }}>
+        <div className="rw" style={{ ...WRAP, textAlign: 'center' }}>
           <Award style={{ width: 40, height: 40, color: 'rgba(255,255,255,0.5)', margin: '0 auto 1.25rem' }} />
           <h2 style={{ fontSize: '2rem', fontWeight: 900, color: '#fff', marginBottom: '0.75rem', letterSpacing: '-0.01em' }}>Ready to Join Our School?</h2>
           <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.8)', marginBottom: '2rem', maxWidth: '480px', margin: '0 auto 2rem' }}>

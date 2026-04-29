@@ -42,7 +42,7 @@ export default function About() {
         {/* Dot grid */}
         <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(13,148,136,0.08) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
 
-        <div style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
+        <div className="rw" style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
           {/* Breadcrumb */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '2rem', fontSize: '13px', color: 'rgba(255,255,255,0.45)' }}>
             <Link to="/" style={{ color: 'rgba(255,255,255,0.45)' }} className="hover:text-white transition-colors">Home</Link>
@@ -168,7 +168,7 @@ export default function About() {
       {about?.proprietor_name && (
         <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #122828 100%)`, ...SEC_PAD, position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(13,148,136,0.06) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
-          <div style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
+          <div className="rw" style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
             <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
               <p style={{ fontSize: '13px', fontWeight: 700, color: T, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.75rem' }}>Leadership</p>
               <h2 style={{ fontSize: '2.25rem', fontWeight: 900, color: '#fff', letterSpacing: '-0.01em' }}>Message from the Proprietor</h2>
