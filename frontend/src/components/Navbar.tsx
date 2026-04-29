@@ -46,19 +46,25 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-2">
+        <nav className="hidden lg:flex items-center" style={{ gap: '2.5rem' }}>
           {NAV.map(({ to, label }) => (
             <Link
               key={to}
               to={to}
-              className="px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
+              className="relative pb-1 whitespace-nowrap transition-colors"
               style={{
+                fontSize: '15px',
+                fontWeight: active(to) ? '600' : '500',
                 color: active(to) ? T : 'rgba(255,255,255,0.78)',
-                backgroundColor: active(to) ? 'rgba(13,148,136,0.12)' : 'transparent',
-                letterSpacing: '0.01em',
               }}
             >
               {label}
+              {active(to) && (
+                <span
+                  className="absolute left-0 bottom-0 w-full"
+                  style={{ height: '2px', backgroundColor: T, borderRadius: '2px' }}
+                />
+              )}
             </Link>
           ))}
         </nav>
