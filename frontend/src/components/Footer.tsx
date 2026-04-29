@@ -97,8 +97,8 @@ export default function Footer() {
                 <BookOpen className="w-4.5 h-4.5 text-white" />
               </div>
               <div className="leading-tight">
-                <span className="block text-white font-bold text-sm">{data?.school_name || 'Excellence &'}</span>
-                <span className="block text-[10px] font-semibold uppercase tracking-wider" style={{ color: T }}>Development School</span>
+                <span className="block text-white font-bold text-sm">{data?.school_name || 'Torrential'}</span>
+                <span className="block text-[10px] font-semibold uppercase tracking-wider" style={{ color: T }}>Academy</span>
               </div>
             </Link>
             <p className="text-sm leading-relaxed mb-5 text-gray-400">
@@ -191,7 +191,7 @@ export default function Footer() {
           style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', fontSize: '12px', color: '#6b7280', flexWrap: 'wrap' }}
         >
           <span>
-            {data?.copyright_text || `© ${new Date().getFullYear()} Excellence & Development School. All rights reserved.`}
+            {data?.copyright_text || `© ${new Date().getFullYear()} Torrential Academy. All rights reserved.`}
           </span>
           <Link to="/contact" className="hover:text-white transition-colors">Contact Us</Link>
         </div>

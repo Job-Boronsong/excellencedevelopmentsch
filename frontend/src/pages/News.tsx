@@ -61,7 +61,7 @@ export default function News() {
                 News &amp;<br /><span style={{ color: T }}>Events</span>
               </h1>
               <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.8, maxWidth: '400px' }}>
-                The latest happenings, announcements, and upcoming events at Excellence &amp; Development School.
+                The latest happenings, announcements, and upcoming events at Torrential Academy.
               </p>
             </div>
 

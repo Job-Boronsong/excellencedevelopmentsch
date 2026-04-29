@@ -43,7 +43,7 @@ export default function ContactModal({ open, onClose }: Props) {
              style={{ backgroundColor: '#1e2a2a', borderBottom: '1px solid rgba(111,191,184,0.2)' }}>
           <div className="flex items-center gap-3">
             <Mail className="w-5 h-5" style={{ color: '#6fbfb8' }} />
-            <h3 className="text-white font-bold text-lg">Contact Excellence &amp; Development School</h3>
+            <h3 className="text-white font-bold text-lg">Contact Torrential Academy</h3>
           </div>
           <button onClick={onClose} className="text-white/60 hover:text-white transition-colors">
             <X className="w-5 h-5" />

@@ -165,7 +165,7 @@ export default function Home() {
                 ) : (
                   <div className="w-full h-72 flex flex-col items-center justify-center gap-4" style={{ background: 'linear-gradient(135deg, rgba(13,148,136,0.15) 0%, rgba(13,148,136,0.05) 100%)' }}>
                     <GraduationCap className="w-16 h-16" style={{ color: T, opacity: 0.7 }} />
-                    <p className="text-sm font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>Excellence &amp; Development School</p>
+                    <p className="text-sm font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>Torrential Academy</p>
                   </div>
                 )}
                 <div style={{ padding: '1.25rem 1.5rem 3.5rem' }}>

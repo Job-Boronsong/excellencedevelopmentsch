@@ -76,7 +76,7 @@ export default function Gallery() {
                 Photo<br /><span style={{ color: T }}>Gallery</span>
               </h1>
               <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.8, maxWidth: '420px' }}>
-                A glimpse into the vibrant life, activities, and community at Excellence &amp; Development School.
+                A glimpse into the vibrant life, activities, and community at Torrential Academy.
               </p>
             </div>
 

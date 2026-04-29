@@ -60,7 +60,7 @@ export default function About() {
                 About Our<br /><span style={{ color: T }}>School</span>
               </h1>
               <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.68)', lineHeight: 1.8, maxWidth: '420px' }}>
-                Learn about our history, mission, and the people who make Excellence &amp; Development School a premier institution in Ghana.
+                Learn about our history, mission, and the people who make Torrential Academy a premier institution in Ghana.
               </p>
             </div>
 
@@ -194,7 +194,7 @@ export default function About() {
                 )}
                 <div>
                   <div style={{ fontWeight: 800, fontSize: '16px', color: '#fff' }}>{about.proprietor_name}</div>
-                  <div style={{ fontSize: '13px', color: T, marginTop: '0.2rem' }}>Proprietor, Excellence &amp; Development School</div>
+                  <div style={{ fontSize: '13px', color: T, marginTop: '0.2rem' }}>Proprietor, Torrential Academy</div>
                 </div>
               </div>
             </div>

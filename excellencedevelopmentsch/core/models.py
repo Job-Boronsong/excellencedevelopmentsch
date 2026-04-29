@@ -294,7 +294,7 @@ class Testimonial(models.Model):
 class Footer(models.Model):
     school_name = models.CharField(
         max_length=200,
-        default="Excellence & Development School"
+        default="Torrential Academy"
     )
     description = models.TextField(blank=True)
 
@@ -312,7 +312,7 @@ class Footer(models.Model):
 
     copyright_text = models.CharField(
         max_length=255,
-        default="© Excellence & Development School. All rights reserved."
+        default="© Torrential Academy. All rights reserved."
     )
 
     updated_at = models.DateTimeField(auto_now=True)

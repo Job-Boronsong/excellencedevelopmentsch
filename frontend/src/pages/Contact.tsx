@@ -63,7 +63,7 @@ export default function Contact() {
   const contactItems = [
     { icon: MapPin, label: 'Address', value: footer?.address || 'Accra, Greater Accra, Ghana' },
     { icon: Phone, label: 'Phone', value: footer?.phone || '+233 24 000 0000' },
-    { icon: Mail, label: 'Email', value: footer?.email || 'info@excellencedevelopmentschool.com' },
+    { icon: Mail, label: 'Email', value: footer?.email || 'info@torrentialacademy.com' },
     { icon: Clock, label: 'Office Hours', value: 'Monday – Friday: 7:30 AM – 4:00 PM' },
   ];
 
@@ -100,7 +100,7 @@ export default function Contact() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
               {[
                 { icon: <Phone style={{ width: 18, height: 18, color: T }} />, label: 'Call Us', value: footer?.phone || '+233 24 000 0000' },
-                { icon: <Mail style={{ width: 18, height: 18, color: T }} />, label: 'Email Us', value: footer?.email || 'info@excellencedevelopmentschool.com' },
+                { icon: <Mail style={{ width: 18, height: 18, color: T }} />, label: 'Email Us', value: footer?.email || 'info@torrentialacademy.com' },
                 { icon: <Clock style={{ width: 18, height: 18, color: T }} />, label: 'Office Hours', value: 'Mon – Fri: 7:30 AM – 4:00 PM' },
               ].map(({ icon, label, value }) => (
                 <div key={label} style={{ display: 'flex', gap: '1rem', alignItems: 'center', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(13,148,136,0.15)', borderRadius: '14px', padding: '1rem 1.25rem' }}>

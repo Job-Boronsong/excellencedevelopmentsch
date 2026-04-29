@@ -22,7 +22,7 @@ export default function SchoolLife() {
       <div className="py-20 px-4 text-white" style={{ background: 'linear-gradient(135deg, #1e2a2a 0%, #0a524a 100%)' }}>
         <div className="max-w-4xl mx-auto">
           <h1 className="font-black text-4xl md:text-5xl mb-4">School Life</h1>
-          <p className="text-lg" style={{ color: 'rgba(255,255,255,0.8)' }}>Explore the vibrant life at Excellence &amp; Development School — events, sports, arts, and more.</p>
+          <p className="text-lg" style={{ color: 'rgba(255,255,255,0.8)' }}>Explore the vibrant life at Torrential Academy — events, sports, arts, and more.</p>
         </div>
       </div>
 

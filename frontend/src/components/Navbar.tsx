@@ -38,9 +38,9 @@ export default function Navbar() {
             <BookOpen className="w-5 h-5 text-white" />
           </div>
           <div className="leading-tight hidden sm:block lg:hidden xl:block">
-            <span className="block text-white font-bold text-sm">Excellence &amp;</span>
+            <span className="block text-white font-bold text-sm">Torrential</span>
             <span className="block text-[11px] font-semibold uppercase tracking-wider" style={{ color: T }}>
-              Development School
+              Academy
             </span>
           </div>
         </Link>
