@@ -39,7 +39,7 @@ DATABASE_ROUTERS = ['django_tenants.routers.TenantSyncRouter']
 
 # ── Middleware ───────────────────────────────────────────────────────────────
 MIDDLEWARE = [
-    'django_tenants.middleware.main.TenantMainMiddleware',
+    'tenants.middleware.FallbackPublicTenantMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',

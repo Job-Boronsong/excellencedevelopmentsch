@@ -70,7 +70,7 @@ export default function SchoolDetail() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
         {/* Info Card */}
         <div style={{ background: '#fff', borderRadius: 14, padding: '1.5rem', boxShadow: '0 1px 3px rgba(0,0,0,0.07)' }}>
-          <h2 style={{ fontWeight: 700, color: DARK, fontSize: '0.95rem', marginBottom: '1rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#6b7280' }}>School Info</h2>
+          <h2 style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '1rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#6b7280' }}>School Info</h2>
           {[
             ['Email', school.email],
             ['Phone', school.phone || '—'],

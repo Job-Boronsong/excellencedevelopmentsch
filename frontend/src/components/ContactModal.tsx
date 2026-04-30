@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, Send, Mail } from 'lucide-react';
 import { submitContact } from '../api';
+import { useTenant } from '../contexts/TenantContext';
 
 interface Props {
   open: boolean;
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export default function ContactModal({ open, onClose }: Props) {
+  const { schoolApiBase } = useTenant();
   const [form, setForm] = useState({ full_name: '', email: '', phone: '', subject: '', message: '' });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [msg, setMsg] = useState('');
@@ -21,7 +23,7 @@ export default function ContactModal({ open, onClose }: Props) {
     e.preventDefault();
     setStatus('loading');
     try {
-      await submitContact(form);
+      await submitContact(schoolApiBase, form);
       setStatus('success');
       setMsg('Your message has been sent successfully. We will get back to you shortly.');
       setForm({ full_name: '', email: '', phone: '', subject: '', message: '' });
