@@ -83,29 +83,37 @@ class Command(BaseCommand):
             }
         )
 
+        FALLBACK_IMAGES = [
+            'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1400&q=80',
+            'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=1400&q=80',
+            'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1400&q=80',
+        ]
+
         slides_data = [
             {
                 'title': 'Empowering the Next Generation of Leaders',
                 'subtitle': 'A premier school in Ghana dedicated to academic excellence, character development, and shaping well-rounded global citizens.',
                 'button_text': 'Apply Now',
                 'button_link': '/admissions',
-                'image_url': 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1400&q=80',
+                'image_url': FALLBACK_IMAGES[0],
             },
             {
                 'title': 'Where Every Child Discovers Their Potential',
                 'subtitle': 'From Creche to JHS 3 — nurturing young minds with a curriculum built for the 21st century.',
                 'button_text': 'Discover Our School',
                 'button_link': '/about',
-                'image_url': 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=1400&q=80',
+                'image_url': FALLBACK_IMAGES[1],
             },
             {
-                'title': 'Admissions Open — 2025/2026 Academic Year',
+                'title': 'Admissions Open \u2014 2025/2026 Academic Year',
                 'subtitle': 'Limited spaces available across all levels. Join our growing family of high-achieving students today.',
                 'button_text': 'View Requirements',
                 'button_link': '/admissions',
-                'image_url': 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1400&q=80',
+                'image_url': FALLBACK_IMAGES[2],
             },
         ]
+
+        # Primary pass: update or create by exact title
         for slide in slides_data:
             HeroSlide.objects.update_or_create(
                 title=slide['title'],
@@ -116,7 +124,14 @@ class Command(BaseCommand):
                     'image_url': slide['image_url'],
                 }
             )
-        self.stdout.write('  Homepage + Hero Slides ✓')
+
+        # Safety pass: any slide still missing an image_url gets a fallback
+        # (handles title-mismatch edge cases where update_or_create didn't match)
+        for i, slide in enumerate(HeroSlide.objects.filter(image_url='').order_by('id')):
+            slide.image_url = FALLBACK_IMAGES[i % len(FALLBACK_IMAGES)]
+            slide.save(update_fields=['image_url'])
+
+        self.stdout.write('  Homepage + Hero Slides \u2713')
 
     # ─────────────────────────────────────────────────────────────
     def _seed_about(self):
