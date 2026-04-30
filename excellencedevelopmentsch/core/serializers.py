@@ -20,8 +20,12 @@ class HeroSlideSerializer(serializers.ModelSerializer):
 
     def get_image(self, obj):
         request = self.context.get('request')
-        if obj.image and request:
-            return request.build_absolute_uri(obj.image.url)
+        if obj.image and obj.image.name:
+            try:
+                if obj.image.storage.exists(obj.image.name) and request:
+                    return request.build_absolute_uri(obj.image.url)
+            except Exception:
+                pass
         if obj.image_url:
             return obj.image_url
         return None

@@ -122,14 +122,31 @@ class Command(BaseCommand):
                     'button_text': slide['button_text'],
                     'button_link': slide['button_link'],
                     'image_url': slide['image_url'],
+                    'image': None,  # always clear stale uploaded file references
                 }
             )
 
-        # Safety pass: any slide still missing an image_url gets a fallback
-        # (handles title-mismatch edge cases where update_or_create didn't match)
-        for i, slide in enumerate(HeroSlide.objects.filter(image_url='').order_by('id')):
-            slide.image_url = FALLBACK_IMAGES[i % len(FALLBACK_IMAGES)]
-            slide.save(update_fields=['image_url'])
+        # Safety pass: any slide still missing an image_url gets a fallback.
+        # Also clears the image field so the serializer never tries a non-existent file.
+        # This handles: title-mismatch slides, CMS-added slides with uploaded files lost on redeploy.
+        import os
+        for i, slide in enumerate(HeroSlide.objects.order_by('id')):
+            needs_save = False
+            # Check if the uploaded file is missing from disk
+            if slide.image and slide.image.name:
+                try:
+                    file_missing = not slide.image.storage.exists(slide.image.name)
+                except Exception:
+                    file_missing = True
+                if file_missing:
+                    slide.image = None
+                    needs_save = True
+            # Assign image_url fallback if none set
+            if not slide.image_url:
+                slide.image_url = FALLBACK_IMAGES[i % len(FALLBACK_IMAGES)]
+                needs_save = True
+            if needs_save:
+                slide.save(update_fields=['image', 'image_url'])
 
         self.stdout.write('  Homepage + Hero Slides \u2713')
 
