@@ -13,21 +13,20 @@ import os
 def set_admin_schema(request, schema):
     """
     Store the requested tenant schema in the session so TenantAdminMiddleware
-    can switch to it on every subsequent /admin/ request.
+    can switch to it on every subsequent /admin/ or /school-cms/ request.
 
-    Optional ?to=<path> query param redirects to a specific admin URL.
-    Only staff users may trigger the switch.
+    • Super-admins  → directed to /admin/  (full Django admin)
+    • School admins → directed to /school-cms/ (Core-only admin)
+
+    Optional ?to=<path> overrides the destination.  The path must begin with
+    /admin/ (super-admin) or /school-cms/ (school admin).
     """
-    # Where to land after schema is set (defaults to admin home)
-    redirect_to = request.GET.get('to', '/admin/')
-    # Safety: only allow /admin/ paths
-    if not redirect_to.startswith('/admin/'):
-        redirect_to = '/admin/'
+    import urllib.parse
 
     if not request.user.is_authenticated:
-        import urllib.parse
-        current = f'/set-admin-schema/{schema}/?to={urllib.parse.quote(redirect_to)}'
+        current = f'/set-admin-schema/{schema}/?to={urllib.parse.quote(request.GET.get("to", ""))}'
         return redirect(f'/admin/login/?next={urllib.parse.quote(current)}')
+
     if not request.user.is_staff:
         return JsonResponse({'error': 'Forbidden'}, status=403)
 
@@ -37,9 +36,10 @@ def set_admin_schema(request, schema):
     except Client.DoesNotExist:
         return JsonResponse({'error': 'School not found'}, status=404)
 
-    # Super-admins (is_superuser) can access any school.
+    is_superuser = request.user.is_superuser
+
     # Regular staff must be the designated admin of this specific school.
-    if not request.user.is_superuser:
+    if not is_superuser:
         if request.user.email != tenant.school_email:
             return JsonResponse(
                 {'error': 'You are not the admin for this school'},
@@ -48,6 +48,18 @@ def set_admin_schema(request, schema):
 
     request.session['admin_schema'] = schema
     request.session.modified = True
+
+    # Determine where to land
+    redirect_to = request.GET.get('to', '')
+    if is_superuser:
+        # Super-admin: accept /admin/ paths, default to /admin/
+        if not redirect_to.startswith('/admin/'):
+            redirect_to = '/admin/'
+    else:
+        # School admin: accept /school-cms/ paths, default to /school-cms/
+        if not redirect_to.startswith('/school-cms/'):
+            redirect_to = '/school-cms/'
+
     return redirect(redirect_to)
 
 
@@ -129,9 +141,16 @@ from tenants.api import SchoolRegisterView, SchoolOnboardView
 from billing.api import PaystackInitView, PaystackWebhookView, PlansListView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from tenants.api import SchoolAuthView, SchoolMeView
+from core.school_admin_site import school_admin_site
 
 urlpatterns = [
+    # Platform super-admin (full access: Tenants, Billing, Auth …)
     path('admin/', admin.site.urls),
+
+    # School content manager — Core models only, no Billing / Tenants
+    path('school-cms/', school_admin_site.urls),
+
+    # Schema-switching gateways
     path('set-admin-schema/<str:schema>/', set_admin_schema),
 
     path('api/auth/login/', SchoolAuthView.as_view()),
@@ -156,7 +175,7 @@ urlpatterns = [
     # School API gateway for single-domain deployments
     path('api/school/<str:schema>/<path:api_path>', SchoolAPIGateway.as_view()),
 
-    re_path(r'^(?!api/|admin/|static/|media/).*$', spa_view),
+    re_path(r'^(?!api/|admin/|school-cms/|static/|media/).*$', spa_view),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
