@@ -47,6 +47,10 @@ task = "shell.exec"
 args = "cd excellencedevelopmentsch && python manage.py runserver 127.0.0.1:8001"
 
 [[ports]]
+localPort = 3000
+externalPort = 3001
+
+[[ports]]
 localPort = 5000
 externalPort = 80
 

@@ -240,6 +240,17 @@ class Admission(models.Model):
         help_text="Previous school report (optional)"
     )
 
+    STATUS_CHOICES = (
+        ('pending', 'Pending'),
+        ('accepted', 'Accepted'),
+        ('rejected', 'Rejected'),
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending',
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

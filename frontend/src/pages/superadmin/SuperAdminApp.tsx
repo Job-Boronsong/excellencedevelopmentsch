@@ -8,6 +8,7 @@ import Revenue from './Revenue';
 
 const T = '#0096c7';
 const DARK = '#012a4a';
+const SIDEBAR_W = 240;
 
 const NAV = [
   { to: '/superadmin', label: 'Overview', icon: LayoutDashboard, exact: true },
@@ -18,12 +19,19 @@ const NAV = [
 export default function SuperAdminApp() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
     if (!token) navigate('/superadmin/login');
   }, [navigate]);
+
+  useEffect(() => {
+    const handler = () => setIsMobile(window.innerWidth < 1024);
+    window.addEventListener('resize', handler);
+    return () => window.removeEventListener('resize', handler);
+  }, []);
 
   const logout = () => {
     localStorage.removeItem('access_token');
@@ -34,10 +42,33 @@ export default function SuperAdminApp() {
   const isActive = (to: string, exact?: boolean) =>
     exact ? pathname === to : pathname.startsWith(to);
 
+  const sidebarVisible = !isMobile || mobileOpen;
+
   return (
     <div style={{ display: 'flex', minHeight: '100vh', fontFamily: 'Inter, system-ui, sans-serif', backgroundColor: '#f3f4f6' }}>
+
+      {/* Overlay for mobile */}
+      {isMobile && mobileOpen && (
+        <div
+          onClick={() => setMobileOpen(false)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 35 }}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside style={{ width: 240, backgroundColor: DARK, display: 'flex', flexDirection: 'column', position: 'fixed', top: 0, left: open ? 0 : -240, height: '100vh', zIndex: 40, transition: 'left 0.25s', boxShadow: '2px 0 12px rgba(0,0,0,0.3)' }} className="lg:left-0">
+      <aside style={{
+        width: SIDEBAR_W,
+        backgroundColor: DARK,
+        display: 'flex',
+        flexDirection: 'column',
+        position: 'fixed',
+        top: 0,
+        left: sidebarVisible ? 0 : -SIDEBAR_W,
+        height: '100vh',
+        zIndex: 40,
+        transition: 'left 0.25s ease',
+        boxShadow: '2px 0 12px rgba(0,0,0,0.3)',
+      }}>
         <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
           <img src="/edubase-logo.png" alt="EduBase" style={{ width: 130, height: 'auto', objectFit: 'contain', display: 'block', background: '#fff', borderRadius: 8, padding: '6px 8px' }} />
           <div style={{ color: T, fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 8, paddingLeft: 2 }}>Super Admin Panel</div>
@@ -47,8 +78,16 @@ export default function SuperAdminApp() {
             <Link
               key={to}
               to={to}
-              onClick={() => setOpen(false)}
-              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 9, textDecoration: 'none', color: isActive(to, exact) ? '#fff' : 'rgba(255,255,255,0.55)', backgroundColor: isActive(to, exact) ? 'rgba(0,150,199,0.25)' : 'transparent', fontWeight: isActive(to, exact) ? 700 : 500, fontSize: 14, borderLeft: isActive(to, exact) ? `3px solid ${T}` : '3px solid transparent' }}
+              onClick={() => setMobileOpen(false)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 10,
+                padding: '10px 14px', borderRadius: 9, textDecoration: 'none',
+                color: isActive(to, exact) ? '#fff' : 'rgba(255,255,255,0.55)',
+                backgroundColor: isActive(to, exact) ? 'rgba(0,150,199,0.25)' : 'transparent',
+                fontWeight: isActive(to, exact) ? 700 : 500,
+                fontSize: 14,
+                borderLeft: isActive(to, exact) ? `3px solid ${T}` : '3px solid transparent',
+              }}
             >
               <Icon style={{ width: 17, height: 17, flexShrink: 0 }} />{label}
             </Link>
@@ -62,13 +101,18 @@ export default function SuperAdminApp() {
         </div>
       </aside>
 
-      {/* Mobile toggle */}
-      <button onClick={() => setOpen(o => !o)} style={{ position: 'fixed', top: 16, left: 16, zIndex: 50, background: DARK, border: 'none', color: '#fff', borderRadius: 8, padding: 8, cursor: 'pointer', display: 'none' }} className="lg:hidden">
-        {open ? <X style={{ width: 20, height: 20 }} /> : <Menu style={{ width: 20, height: 20 }} />}
-      </button>
+      {/* Mobile toggle button */}
+      {isMobile && (
+        <button
+          onClick={() => setMobileOpen(o => !o)}
+          style={{ position: 'fixed', top: 16, left: 16, zIndex: 50, background: DARK, border: 'none', color: '#fff', borderRadius: 8, padding: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        >
+          {mobileOpen ? <X style={{ width: 20, height: 20 }} /> : <Menu style={{ width: 20, height: 20 }} />}
+        </button>
+      )}
 
       {/* Main content */}
-      <main style={{ flex: 1, marginLeft: 240, padding: '2rem', minHeight: '100vh' }}>
+      <main style={{ flex: 1, marginLeft: isMobile ? 0 : SIDEBAR_W, padding: '2rem', minHeight: '100vh' }}>
         <Routes>
           <Route path="/" element={<Overview />} />
           <Route path="/schools" element={<Schools />} />
