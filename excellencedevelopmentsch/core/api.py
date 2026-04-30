@@ -112,6 +112,15 @@ class NewsDetailView(APIView):
         return Response(NewsSerializer(post, context={'request': request}).data)
 
 
+class EventDetailView(APIView):
+    def get(self, request, slug):
+        try:
+            event = Event.objects.get(slug=slug)
+        except Event.DoesNotExist:
+            return Response({'error': 'Not found'}, status=status.HTTP_404_NOT_FOUND)
+        return Response(EventSerializer(event).data)
+
+
 class AdmissionsView(APIView):
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 

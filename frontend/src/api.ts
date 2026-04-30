@@ -26,6 +26,7 @@ export const getGallery = (base: string, categoryId?: number) =>
   schoolApi(base).get('/gallery/', { params: categoryId ? { category: categoryId } : {} });
 export const getNews = (base: string) => schoolApi(base).get('/news/');
 export const getNewsDetail = (base: string, slug: string) => schoolApi(base).get(`/news/${slug}/`);
+export const getEventDetail = (base: string, slug: string) => schoolApi(base).get(`/events/${slug}/`);
 export const getFooter = (base: string) => schoolApi(base).get('/footer/');
 export const getAdmissions = (base: string) => schoolApi(base).get('/admissions/');
 export const getHeroSlides = (base: string) => schoolApi(base).get('/hero-slides/');

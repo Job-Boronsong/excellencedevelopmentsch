@@ -63,7 +63,7 @@ class NewsSerializer(serializers.ModelSerializer):
 class EventSerializer(serializers.ModelSerializer):
     class Meta:
         model = Event
-        fields = ['id', 'title', 'date', 'description']
+        fields = ['id', 'title', 'slug', 'date', 'time', 'location', 'description', 'image_url']
 
 
 class GalleryImageSerializer(serializers.ModelSerializer):

@@ -12,6 +12,7 @@ import NewsDetail from './pages/NewsDetail';
 import Gallery from './pages/Gallery';
 import Contact from './pages/Contact';
 import SchoolLife from './pages/SchoolLife';
+import EventDetail from './pages/EventDetail';
 
 import PlatformHome from './pages/platform/PlatformHome';
 import Pricing from './pages/platform/Pricing';
@@ -73,6 +74,7 @@ function AppRoutes() {
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/school-life" element={<SchoolLife />} />
+          <Route path="/school-life/events/:slug" element={<EventDetail />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       )}

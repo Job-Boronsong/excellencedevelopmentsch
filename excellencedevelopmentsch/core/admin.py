@@ -138,9 +138,14 @@ class NewsAdmin(admin.ModelAdmin):
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
-    list_display = ("title", "date")
+    list_display = ("title", "date", "time", "location")
     ordering = ("date",)
-    search_fields = ("title", "description")
+    search_fields = ("title", "description", "location")
+    prepopulated_fields = {"slug": ("title",)}
+    fieldsets = (
+        (None, {"fields": ("title", "slug", "date", "time", "location", "description")}),
+        ("Banner Image", {"fields": ("image_url",), "description": "Optional banner image URL for the event detail page."}),
+    )
 
 
 # =========================

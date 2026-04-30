@@ -15,7 +15,7 @@ def spa_view(request, path=''):
 
 from core.api import (
     HomepageView, AboutView, AcademicsView, SchoolLifeView,
-    GalleryView, NewsListView, NewsDetailView,
+    GalleryView, NewsListView, NewsDetailView, EventDetailView,
     AdmissionsView, ContactView, FooterView,
     NewsletterSubscribeView, HeroSlideListView, SchoolStatsView,
     SchoolProfileView,
@@ -31,6 +31,7 @@ tenant_api = [
     path('gallery/', GalleryView.as_view()),
     path('news/', NewsListView.as_view()),
     path('news/<slug:slug>/', NewsDetailView.as_view()),
+    path('events/<slug:slug>/', EventDetailView.as_view()),
     path('admissions/', AdmissionsView.as_view()),
     path('contact/', ContactView.as_view()),
     path('footer/', FooterView.as_view()),

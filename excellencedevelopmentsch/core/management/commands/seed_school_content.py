@@ -356,14 +356,107 @@ class Command(BaseCommand):
         from core.models import Event
         import datetime
         events = [
-            ('Annual Speech & Prize-Giving Day', datetime.date(2026, 6, 14), 'Our flagship annual ceremony celebrating academic and extra-curricular excellence. All parents and guardians are warmly invited. Dress code: smart casual.'),
-            ('Inter-House Sports Day', datetime.date(2026, 5, 23), 'A full day of athletic competitions between our four houses — Volta, Densu, Ankobra, and Tano. Come support your child\'s team!'),
-            ('Parent-Teacher Conference — Term 3', datetime.date(2026, 5, 9), 'One-on-one consultations between parents and class teachers to discuss academic progress and set goals for the final term. Please book your slot at the school office.'),
-            ('JHS 3 Mock Examination Begins', datetime.date(2026, 4, 14), 'Our JHS 3 students will begin their pre-BECE mock examinations. Parents are advised to ensure students are well-rested and adequately prepared.'),
-            ('Cultural Arts & Craft Exhibition', datetime.date(2026, 7, 5), 'Students across all levels will display creative works in visual arts, music, and drama. A celebration of talent and Ghanaian cultural heritage.'),
+            {
+                'title': 'Annual Speech & Prize-Giving Day',
+                'date': datetime.date(2026, 6, 14),
+                'time': '10:00 AM – 1:00 PM',
+                'location': 'Main Assembly Ground, Torrential Academy',
+                'description': (
+                    'Our flagship annual ceremony celebrating academic and extra-curricular excellence. '
+                    'Awards will be presented in categories including Best Academic Performance, '
+                    'Most Improved Student, Sports Champion, and the prestigious Proprietor\'s Award '
+                    'for overall excellence.\n\n'
+                    'Gates open at 9:00 AM. The ceremony begins at 10:00 AM sharp. '
+                    'Dress code: School uniform for students; smart casual for guests.\n\n'
+                    'All parents and guardians are warmly invited. '
+                    'Kindly collect your invitation cards from the school office by 6th June 2026.'
+                ),
+                'image_url': 'https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=1200&q=80',
+            },
+            {
+                'title': 'Inter-House Sports Day',
+                'date': datetime.date(2026, 5, 23),
+                'time': '8:00 AM – 4:00 PM',
+                'location': 'School Sports Field, Torrential Academy',
+                'description': (
+                    'A full day of athletic competitions between our four houses — Volta, Densu, Ankobra, and Tano. '
+                    'Events include sprints, relay races, long jump, shot put, tug-of-war, and team games.\n\n'
+                    'Parents and guardians are encouraged to attend and cheer on their child\'s house. '
+                    'Light refreshments will be available for purchase on the field.\n\n'
+                    'Students should come dressed in their house colours. '
+                    'All students must bring a water bottle and apply sunscreen.'
+                ),
+                'image_url': 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=1200&q=80',
+            },
+            {
+                'title': 'Parent-Teacher Conference — Term 3',
+                'date': datetime.date(2026, 5, 9),
+                'time': '9:00 AM – 3:00 PM',
+                'location': 'Classrooms, Torrential Academy',
+                'description': (
+                    'One-on-one consultations between parents and class teachers to discuss academic progress '
+                    'and set goals for the final term.\n\n'
+                    'Each consultation slot is 15 minutes. Please book your slot at the school office or '
+                    'via the school WhatsApp line by 5th May 2026. Walk-in slots may be available but '
+                    'are not guaranteed.\n\n'
+                    'Parents are encouraged to bring any questions about their child\'s performance, '
+                    'behaviour, and social development.'
+                ),
+                'image_url': 'https://images.unsplash.com/photo-1588072432836-e10032774350?w=1200&q=80',
+            },
+            {
+                'title': 'JHS 3 Mock Examination Begins',
+                'date': datetime.date(2026, 4, 14),
+                'time': '8:00 AM – 12:00 PM',
+                'location': 'Examination Hall, Torrential Academy',
+                'description': (
+                    'Our JHS 3 students will begin their pre-BECE mock examinations — a critical milestone '
+                    'in preparing for the Basic Education Certificate Examination in June.\n\n'
+                    'The mock series runs from 14th April to 25th April 2026, covering all core subjects: '
+                    'English Language, Mathematics, Integrated Science, Social Studies, RME, and BDT.\n\n'
+                    'Parents are advised to ensure students are well-rested, arrive punctually, '
+                    'and have all required stationery. No electronic devices are permitted in the examination hall.'
+                ),
+                'image_url': 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=1200&q=80',
+            },
+            {
+                'title': 'Cultural Arts & Craft Exhibition',
+                'date': datetime.date(2026, 7, 5),
+                'time': '10:00 AM – 4:00 PM',
+                'location': 'School Hall & Corridors, Torrential Academy',
+                'description': (
+                    'Students across all levels will display creative works in visual arts, music, drama, '
+                    'and traditional crafts. A celebration of talent and Ghanaian cultural heritage.\n\n'
+                    'Highlights include a live drumming performance by Primary 5 & 6, a drama sketch '
+                    'on Ghanaian folklore by JHS students, and an art installation showcasing student '
+                    'paintings inspired by the Adinkra symbol tradition.\n\n'
+                    'The exhibition is free and open to all parents, guardians, and members of the community.'
+                ),
+                'image_url': 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=1200&q=80',
+            },
         ]
-        for title, date, desc in events:
-            Event.objects.get_or_create(title=title, defaults={'date': date, 'description': desc})
+        for ev in events:
+            obj, created = Event.objects.get_or_create(
+                title=ev['title'],
+                defaults={
+                    'date': ev['date'],
+                    'time': ev['time'],
+                    'location': ev['location'],
+                    'description': ev['description'],
+                    'image_url': ev['image_url'],
+                }
+            )
+            if not created:
+                updated = False
+                for field in ('time', 'location', 'image_url'):
+                    if not getattr(obj, field) and ev.get(field):
+                        setattr(obj, field, ev[field])
+                        updated = True
+                if not obj.description or len(obj.description) < 50:
+                    obj.description = ev['description']
+                    updated = True
+                if updated:
+                    obj.save()
         self.stdout.write('  Events ✓')
 
     # ─────────────────────────────────────────────────────────────

@@ -116,9 +116,11 @@ The Vite proxy rewrites `/api/school/torrentialacademy/...` → Django backend w
 
 - `News` model: has `image` (ImageField, optional) + `image_url` (URLField fallback) + `created_at` (DateTimeField). `published` is an auto-set DateField — do NOT filter as boolean.
 - `GalleryImage` model: has `image` (ImageField, optional) + `image_url` (URLField fallback). Gallery images can be seeded via URL without file uploads.
+- `Event` model: has `slug` (SlugField, unique), `time` (CharField, e.g. "9:00 AM – 3:00 PM"), `location` (CharField), `image_url` (URLField). Migration 0007 adds these fields with a `RunPython` slug-populator step. Important: `AddField` for slug must use `CharField` (no db_index) then `AlterField` to `SlugField(unique=True)` to avoid duplicate `_like` index creation.
 - `SchoolStatsView`: counts `published_news` via `is_active=True` filter (NOT `published=True` which is a DateField).
 - `SchoolAPIGateway`: uses `connection.set_tenant(tenant)` AND `request.tenant = tenant` for consistency with middleware.
 - All `NewsSerializer` calls must pass `context={'request': request}` to build absolute image URLs.
+- `EventDetailView`: at `/api/events/<slug>/` — handles event detail lookup by slug. Registered in both `urls.py` (tenant routes) and `SchoolAPIGateway._route()` in `urls_public.py`.
 
 ## UI Conventions
 

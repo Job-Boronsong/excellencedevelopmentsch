@@ -95,7 +95,7 @@ class SchoolAPIGateway(View):
     def _route(self, request, api_path):
         from core.api import (
             HomepageView, AboutView, AcademicsView, SchoolLifeView,
-            GalleryView, NewsListView, NewsDetailView,
+            GalleryView, NewsListView, NewsDetailView, EventDetailView,
             AdmissionsView, ContactView, FooterView,
             NewsletterSubscribeView, HeroSlideListView, SchoolStatsView,
             SchoolProfileView,
@@ -125,6 +125,12 @@ class SchoolAPIGateway(View):
             parts = api_path.rstrip('/').split('/')
             if len(parts) == 2 and parts[1]:
                 return NewsDetailView.as_view()(request, slug=parts[1])
+
+        # Handle events/<slug>/
+        if api_path.startswith('events/') and api_path != 'events/':
+            parts = api_path.rstrip('/').split('/')
+            if len(parts) == 2 and parts[1]:
+                return EventDetailView.as_view()(request, slug=parts[1])
 
         view_class = route_map.get(api_path)
         if view_class:

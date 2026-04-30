@@ -30,8 +30,12 @@ export interface News {
 export interface Event {
   id: number;
   title: string;
+  slug: string;
   date: string;
+  time: string;
+  location: string;
   description: string;
+  image_url: string;
 }
 
 export interface GalleryCategory {

@@ -85,11 +85,26 @@ class News(models.Model):
 # =========================
 class Event(models.Model):
     title = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=220, unique=True, blank=True, db_index=True)
     date = models.DateField()
+    time = models.CharField(max_length=50, blank=True, help_text="e.g. 9:00 AM – 3:00 PM")
+    location = models.CharField(max_length=200, blank=True, help_text="Venue or location of the event")
     description = models.TextField(blank=True)
+    image_url = models.URLField(blank=True, help_text="Banner image URL for the event detail page")
 
     class Meta:
         ordering = ["date"]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base_slug = slugify(self.title)
+            slug = base_slug
+            counter = 1
+            while Event.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.title} ({self.date})"
