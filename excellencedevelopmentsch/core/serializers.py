@@ -41,9 +41,19 @@ class HomepageSectionSerializer(serializers.ModelSerializer):
 
 
 class NewsSerializer(serializers.ModelSerializer):
+    image = serializers.SerializerMethodField()
+
     class Meta:
         model = News
-        fields = ['id', 'title', 'slug', 'content', 'published', 'is_featured']
+        fields = ['id', 'title', 'slug', 'content', 'image', 'published', 'created_at', 'is_featured']
+
+    def get_image(self, obj):
+        request = self.context.get('request')
+        if obj.image and request:
+            return request.build_absolute_uri(obj.image.url)
+        if obj.image_url:
+            return obj.image_url
+        return None
 
 
 class EventSerializer(serializers.ModelSerializer):
@@ -63,6 +73,8 @@ class GalleryImageSerializer(serializers.ModelSerializer):
         request = self.context.get('request')
         if obj.image and request:
             return request.build_absolute_uri(obj.image.url)
+        if obj.image_url:
+            return obj.image_url
         return None
 
 

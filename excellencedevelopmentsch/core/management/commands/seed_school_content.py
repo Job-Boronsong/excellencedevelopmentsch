@@ -233,6 +233,7 @@ class Command(BaseCommand):
         articles = [
             {
                 'title': 'Torrential Academy Achieves Outstanding BECE 2024 Results',
+                'image_url': 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&q=80',
                 'content': (
                     'We are thrilled to announce that our JHS 3 graduating class of 2024 has achieved '
                     'remarkable results in the Basic Education Certificate Examination (BECE). '
@@ -251,6 +252,7 @@ class Command(BaseCommand):
             },
             {
                 'title': 'Inter-School Science & Maths Quiz Championship — 2nd Place!',
+                'image_url': 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=800&q=80',
                 'content': (
                     'Our talented pupils represented Torrential Academy with distinction at this year\'s '
                     'Greater Accra Inter-School Science and Mathematics Quiz Championship held at Achimota School.\n\n'
@@ -266,6 +268,7 @@ class Command(BaseCommand):
             },
             {
                 'title': 'Annual Speech & Prize-Giving Day — Save the Date!',
+                'image_url': 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&q=80',
                 'content': (
                     'Parents, guardians and students are cordially invited to our Annual Speech and '
                     'Prize-Giving Day Ceremony, scheduled for Saturday, 14th June 2026, at the school\'s '
@@ -283,6 +286,7 @@ class Command(BaseCommand):
             },
             {
                 'title': 'New Computer Lab Officially Commissioned',
+                'image_url': 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&q=80',
                 'content': (
                     'Torrential Academy is proud to announce the commissioning of our brand-new, '
                     'fully-equipped Computer Laboratory — a major milestone in our commitment to '
@@ -302,6 +306,7 @@ class Command(BaseCommand):
             },
             {
                 'title': 'Admissions Open — 2025/2026 Academic Year',
+                'image_url': 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&q=80',
                 'content': (
                     'Torrential Academy is now accepting applications for the 2025/2026 academic year '
                     'across all levels from Creche through JHS 3.\n\n'
@@ -318,11 +323,15 @@ class Command(BaseCommand):
             },
         ]
         for article in articles:
-            News.objects.get_or_create(title=article['title'], defaults={
+            obj, created = News.objects.get_or_create(title=article['title'], defaults={
                 'content': article['content'],
+                'image_url': article.get('image_url', ''),
                 'is_active': article['is_active'],
                 'is_featured': article['is_featured'],
             })
+            if not created and not obj.image_url and article.get('image_url'):
+                obj.image_url = article['image_url']
+                obj.save(update_fields=['image_url'])
         self.stdout.write('  News ✓')
 
     # ─────────────────────────────────────────────────────────────
@@ -342,7 +351,7 @@ class Command(BaseCommand):
 
     # ─────────────────────────────────────────────────────────────
     def _seed_gallery(self):
-        from core.models import GalleryCategory
+        from core.models import GalleryCategory, GalleryImage
         categories = [
             ('Campus Life', 'A glimpse into day-to-day life at Torrential Academy.', 0),
             ('Sports & Athletics', 'Our students in action on the field and court.', 1),
@@ -354,6 +363,32 @@ class Command(BaseCommand):
         for name, desc, order in categories:
             GalleryCategory.objects.get_or_create(name=name, defaults={'description': desc, 'order': order})
         self.stdout.write('  Gallery Categories ✓')
+
+        gallery_images = [
+            ('Campus Life', 'Morning Assembly', 'https://images.unsplash.com/photo-1588072432836-e10032774350?w=800&q=80', 0),
+            ('Campus Life', 'Classroom Learning', 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&q=80', 1),
+            ('Campus Life', 'Library Reading Time', 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=800&q=80', 2),
+            ('Sports & Athletics', 'Football Match Day', 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&q=80', 0),
+            ('Sports & Athletics', 'Athletics Track', 'https://images.unsplash.com/photo-1551958219-acbc595d726d?w=800&q=80', 1),
+            ('Sports & Athletics', 'Basketball Practice', 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800&q=80', 2),
+            ('Science & Technology', 'Science Lab Experiment', 'https://images.unsplash.com/photo-1532094349884-543559be63b4?w=800&q=80', 0),
+            ('Science & Technology', 'Computer Class', 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&q=80', 1),
+            ('Arts & Culture', 'Cultural Day Celebration', 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&q=80', 0),
+            ('Arts & Culture', 'Drama Performance', 'https://images.unsplash.com/photo-1510236842246-f4c87592ec1e?w=800&q=80', 1),
+            ('Graduation & Awards', 'Prize Giving Ceremony', 'https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=800&q=80', 0),
+            ('Community Service', 'School Clean-Up Day', 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=800&q=80', 0),
+        ]
+        for cat_name, title, image_url, order in gallery_images:
+            try:
+                category = GalleryCategory.objects.get(name=cat_name)
+                GalleryImage.objects.get_or_create(
+                    title=title,
+                    category=category,
+                    defaults={'image_url': image_url, 'order': order},
+                )
+            except GalleryCategory.DoesNotExist:
+                pass
+        self.stdout.write('  Gallery Images ✓')
 
     # ─────────────────────────────────────────────────────────────
     def _seed_admission_settings(self):

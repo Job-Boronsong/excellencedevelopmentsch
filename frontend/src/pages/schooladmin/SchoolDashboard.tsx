@@ -21,7 +21,7 @@ interface Stats {
   contacts: { total: number };
   subscribers: number;
   recent_admissions: Array<{ id: number; full_name: string; class_applying: string; status: string; created_at: string }>;
-  recent_news: Array<{ id: number; title: string; slug: string; published: boolean; created_at: string }>;
+  recent_news: Array<{ id: number; title: string; slug: string; published: string; created_at: string }>;
 }
 
 const TIER_META: Record<string, { label: string; color: string; bg: string }> = {

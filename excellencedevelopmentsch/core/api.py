@@ -45,7 +45,7 @@ class HomepageView(APIView):
             'homepage': HomepageSectionSerializer(homepage, context={'request': request}).data if homepage else None,
             'slides': HeroSlideSerializer(slides, many=True, context={'request': request}).data,
             'gallery_preview': GalleryImageSerializer(images, many=True, context={'request': request}).data,
-            'featured_news': NewsSerializer(featured_news, many=True).data,
+            'featured_news': NewsSerializer(featured_news, many=True, context={'request': request}).data,
             'events': EventSerializer(events, many=True).data,
         })
 
@@ -98,7 +98,7 @@ class NewsListView(APIView):
         posts = News.objects.filter(is_active=True)
         events = Event.objects.all()
         return Response({
-            'posts': NewsSerializer(posts, many=True).data,
+            'posts': NewsSerializer(posts, many=True, context={'request': request}).data,
             'events': EventSerializer(events, many=True).data,
         })
 
@@ -109,7 +109,7 @@ class NewsDetailView(APIView):
             post = News.objects.get(slug=slug, is_active=True)
         except News.DoesNotExist:
             return Response({'error': 'Not found'}, status=status.HTTP_404_NOT_FOUND)
-        return Response(NewsSerializer(post).data)
+        return Response(NewsSerializer(post, context={'request': request}).data)
 
 
 class AdmissionsView(APIView):
@@ -180,7 +180,7 @@ class SchoolStatsView(APIView):
         total_admissions = Admission.objects.count()
         pending_admissions = Admission.objects.filter(status='pending').count()
         total_news = News.objects.count()
-        published_news = News.objects.filter(published=True).count()
+        published_news = News.objects.filter(is_active=True).count()
         total_gallery = GalleryImage.objects.count()
         total_contacts = ContactMessage.objects.count()
         total_subscribers = NewsletterSubscriber.objects.count()
@@ -202,6 +202,8 @@ class SchoolStatsView(APIView):
         for n in recent_news:
             if n.get('created_at'):
                 n['created_at'] = n['created_at'].strftime('%b %d, %Y')
+            if n.get('published'):
+                n['published'] = str(n['published'])
 
         return Response({
             'admissions': {

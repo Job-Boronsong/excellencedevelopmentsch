@@ -112,6 +112,14 @@ The Vite proxy rewrites `/api/school/torrentialacademy/...` → Django backend w
 | Torrential Academy Admin | `/school-admin/login` (with ?school=torrentialacademy) | info@torrentialacademy.com | Admin@1234 |
 | Django Admin (platform) | `/admin/` | admin@torrentialedubase.com | EduBase@2026! |
 
+## Content Model Notes
+
+- `News` model: has `image` (ImageField, optional) + `image_url` (URLField fallback) + `created_at` (DateTimeField). `published` is an auto-set DateField — do NOT filter as boolean.
+- `GalleryImage` model: has `image` (ImageField, optional) + `image_url` (URLField fallback). Gallery images can be seeded via URL without file uploads.
+- `SchoolStatsView`: counts `published_news` via `is_active=True` filter (NOT `published=True` which is a DateField).
+- `SchoolAPIGateway`: uses `connection.set_tenant(tenant)` AND `request.tenant = tenant` for consistency with middleware.
+- All `NewsSerializer` calls must pass `context={'request': request}` to build absolute image URLs.
+
 ## UI Conventions
 
 - Colour tokens:

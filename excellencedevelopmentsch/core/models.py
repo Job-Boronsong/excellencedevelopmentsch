@@ -47,7 +47,10 @@ class News(models.Model):
         db_index=True
     )
     content = models.TextField()
+    image = models.ImageField(upload_to="news/", blank=True, null=True)
+    image_url = models.URLField(blank=True, help_text="External cover image URL (used when no file is uploaded)")
     published = models.DateField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
     is_active = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False)
 
@@ -113,7 +116,8 @@ class GalleryCategory(models.Model):
 # =========================
 class GalleryImage(models.Model):
     title = models.CharField(max_length=100, blank=True)
-    image = models.ImageField(upload_to="gallery/")
+    image = models.ImageField(upload_to="gallery/", blank=True, null=True)
+    image_url = models.URLField(blank=True, help_text="External image URL (used when no file is uploaded)")
     category = models.ForeignKey(
         GalleryCategory,
         on_delete=models.CASCADE,

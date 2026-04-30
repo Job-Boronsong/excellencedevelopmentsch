@@ -88,7 +88,7 @@ class SchoolAPIGateway(View):
             return JsonResponse({'error': 'School not found'}, status=404)
 
         request.tenant = tenant
-        connection.set_schema(schema)
+        connection.set_tenant(tenant)
 
         return self._route(request, api_path)
 

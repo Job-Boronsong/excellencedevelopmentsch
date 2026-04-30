@@ -130,6 +130,10 @@ class NewsAdmin(admin.ModelAdmin):
     search_fields = ("title", "content")
     ordering = ("-published",)
     prepopulated_fields = {"slug": ("title",)}
+    fieldsets = (
+        (None, {"fields": ("title", "slug", "content", "is_active", "is_featured")}),
+        ("Cover Image", {"fields": ("image", "image_url"), "description": "Upload a photo or paste an external image URL (URL is used as fallback if no file uploaded)."}),
+    )
 
 
 @admin.register(Event)
@@ -155,6 +159,10 @@ class GalleryImageAdmin(admin.ModelAdmin):
     list_filter = ("category",)
     list_editable = ("order",)
     ordering = ("category", "order")
+    fieldsets = (
+        (None, {"fields": ("title", "category", "order")}),
+        ("Image", {"fields": ("image", "image_url"), "description": "Upload a photo or paste an external image URL (URL is used as fallback if no file uploaded)."}),
+    )
 
 
 # =========================
