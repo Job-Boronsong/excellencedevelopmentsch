@@ -6,7 +6,40 @@ from django.http import FileResponse, Http404, JsonResponse
 from django.views import View
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
+from django.shortcuts import redirect
 import os
+
+
+def set_admin_schema(request, schema):
+    """
+    Store the requested tenant schema in the session so TenantAdminMiddleware
+    can switch to it on every subsequent /admin/ request.
+
+    Optional ?to=<path> query param redirects to a specific admin URL.
+    Only staff users may trigger the switch.
+    """
+    # Where to land after schema is set (defaults to admin home)
+    redirect_to = request.GET.get('to', '/admin/')
+    # Safety: only allow /admin/ paths
+    if not redirect_to.startswith('/admin/'):
+        redirect_to = '/admin/'
+
+    if not request.user.is_authenticated:
+        import urllib.parse
+        current = f'/set-admin-schema/{schema}/?to={urllib.parse.quote(redirect_to)}'
+        return redirect(f'/admin/login/?next={urllib.parse.quote(current)}')
+    if not request.user.is_staff:
+        return JsonResponse({'error': 'Forbidden'}, status=403)
+
+    try:
+        from tenants.models import Client
+        Client.objects.get(schema_name=schema)
+    except Client.DoesNotExist:
+        return JsonResponse({'error': 'School not found'}, status=404)
+
+    request.session['admin_schema'] = schema
+    request.session.modified = True
+    return redirect(redirect_to)
 
 
 def spa_view(request, path=''):
@@ -90,6 +123,7 @@ from tenants.api import SchoolAuthView, SchoolMeView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('set-admin-schema/<str:schema>/', set_admin_schema),
 
     path('api/auth/login/', SchoolAuthView.as_view()),
     path('api/auth/me/', SchoolMeView.as_view()),

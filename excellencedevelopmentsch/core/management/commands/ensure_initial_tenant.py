@@ -45,6 +45,7 @@ class Command(BaseCommand):
                 defaults={
                     'username': email,
                     'is_staff': True,
+                    'is_superuser': True,
                     'is_active': True,
                 }
             )
@@ -53,7 +54,19 @@ class Command(BaseCommand):
                 user.save()
                 self.stdout.write(self.style.SUCCESS(f'Created school admin: {email}'))
             else:
-                self.stdout.write(f'School admin already exists: {email}')
+                # Ensure existing user has required permissions
+                updated = False
+                if not user.is_superuser:
+                    user.is_superuser = True
+                    updated = True
+                if not user.is_staff:
+                    user.is_staff = True
+                    updated = True
+                if updated:
+                    user.save()
+                    self.stdout.write(self.style.SUCCESS(f'Updated school admin permissions: {email}'))
+                else:
+                    self.stdout.write(f'School admin already exists: {email}')
 
             from core.models import Footer
             Footer.objects.get_or_create(
