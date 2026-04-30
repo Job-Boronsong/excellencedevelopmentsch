@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getAcademics } from '../api';
+import { useTenant } from '../contexts/TenantContext';
 import { ChevronRight, BookOpen, Users, Award, Layers } from 'lucide-react';
 import type { AcademicLevel, AcademicsPage as AcademicsData } from '../types';
 
@@ -36,16 +37,17 @@ function parseTextBlocks(text: string) {
 }
 
 export default function Academics() {
+  const { schoolApiBase } = useTenant();
   const [page, setPage] = useState<AcademicsData | null>(null);
   const [levels, setLevels] = useState<AcademicLevel[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeLevel, setActiveLevel] = useState(0);
 
   useEffect(() => {
-    getAcademics()
+    getAcademics(schoolApiBase)
       .then(r => { setPage(r.data.page); setLevels(r.data.levels || []); setLoading(false); })
       .catch(() => setLoading(false));
-  }, []);
+  }, [schoolApiBase]);
 
   if (loading) return <Spinner />;
 

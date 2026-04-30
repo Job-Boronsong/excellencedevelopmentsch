@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getGallery } from '../api';
+import { useTenant } from '../contexts/TenantContext';
 import { X, ChevronRight, ChevronLeft, Images } from 'lucide-react';
 import type { GalleryCategory, GalleryImage } from '../types';
 
@@ -17,6 +18,7 @@ function Spinner() {
 }
 
 export default function Gallery() {
+  const { schoolApiBase } = useTenant();
   const [categories, setCategories] = useState<GalleryCategory[]>([]);
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -25,15 +27,15 @@ export default function Gallery() {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   useEffect(() => {
-    getGallery()
+    getGallery(schoolApiBase)
       .then(r => { setCategories(r.data.categories || []); setImages(r.data.images || []); setLoading(false); })
       .catch(() => setLoading(false));
-  }, []);
+  }, [schoolApiBase]);
 
   const filter = (id: number | null) => {
     setActiveId(id);
     setFilterLoading(true);
-    getGallery(id ?? undefined)
+    getGallery(schoolApiBase, id ?? undefined)
       .then(r => { setImages(r.data.images || []); setFilterLoading(false); })
       .catch(() => setFilterLoading(false));
   };

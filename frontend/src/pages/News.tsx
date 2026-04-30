@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getNews } from '../api';
+import { useTenant } from '../contexts/TenantContext';
 import { ArrowRight, Calendar, ChevronRight } from 'lucide-react';
 import type { News as NewsType, Event } from '../types';
 
@@ -21,15 +22,16 @@ function Spinner() {
 }
 
 export default function News() {
+  const { schoolApiBase } = useTenant();
   const [posts, setPosts] = useState<NewsType[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getNews()
+    getNews(schoolApiBase)
       .then(r => { setPosts(r.data.posts || []); setEvents(r.data.events || []); setLoading(false); })
       .catch(() => setLoading(false));
-  }, []);
+  }, [schoolApiBase]);
 
   if (loading) return <Spinner />;
 

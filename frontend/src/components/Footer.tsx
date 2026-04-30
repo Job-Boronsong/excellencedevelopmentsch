@@ -2,6 +2,7 @@ import { useState, useEffect, type ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Phone, Mail } from 'lucide-react';
 import { getFooter, subscribeNewsletter } from '../api';
+import { useTenant } from '../contexts/TenantContext';
 import type { FooterData } from '../types';
 
 const T = '#0d9488';
@@ -62,19 +63,20 @@ const DEFAULT_LINKS = [
 ];
 
 export default function Footer() {
+  const { schoolApiBase } = useTenant();
   const [data, setData] = useState<FooterData | null>(null);
   const [email, setEmail] = useState('');
   const [subMsg, setSubMsg] = useState('');
   const [subDone, setSubDone] = useState(false);
 
   useEffect(() => {
-    getFooter().then(r => setData(r.data)).catch(() => {});
-  }, []);
+    getFooter(schoolApiBase).then(r => setData(r.data)).catch(() => {});
+  }, [schoolApiBase]);
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await subscribeNewsletter(email);
+      await subscribeNewsletter(schoolApiBase, email);
       setSubMsg('Thank you! You are subscribed.');
       setSubDone(true);
       setEmail('');

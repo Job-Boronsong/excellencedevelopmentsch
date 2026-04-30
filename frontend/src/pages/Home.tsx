@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getHomepage } from '../api';
+import { useTenant } from '../contexts/TenantContext';
 import { GraduationCap, Users, BookOpen, Trophy, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { HeroSlide, HomepageSection, News, GalleryImage } from '../types';
 
@@ -30,15 +31,16 @@ function Spinner() {
 }
 
 export default function Home() {
+  const { schoolApiBase } = useTenant();
   const [data, setData] = useState<HomeData | null>(null);
   const [idx, setIdx] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getHomepage()
+    getHomepage(schoolApiBase)
       .then(r => { setData(r.data); setLoading(false); })
       .catch(() => setLoading(false));
-  }, []);
+  }, [schoolApiBase]);
 
   const slides = (data?.slides || []).filter(s => {
     const t = s.title?.trim() || '';

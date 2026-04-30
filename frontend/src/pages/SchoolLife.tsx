@@ -1,18 +1,20 @@
 import { useState, useEffect } from 'react';
 import { getSchoolLife } from '../api';
+import { useTenant } from '../contexts/TenantContext';
 import { Calendar } from 'lucide-react';
 import type { GalleryCategory, Event } from '../types';
 
 export default function SchoolLife() {
+  const { schoolApiBase } = useTenant();
   const [categories, setCategories] = useState<GalleryCategory[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [lightbox, setLightbox] = useState<string | null>(null);
 
   useEffect(() => {
-    getSchoolLife().then(r => { setCategories(r.data.categories); setEvents(r.data.events); setLoading(false); })
+    getSchoolLife(schoolApiBase).then(r => { setCategories(r.data.categories); setEvents(r.data.events); setLoading(false); })
       .catch(() => setLoading(false));
-  }, []);
+  }, [schoolApiBase]);
 
   if (loading) return <div className="flex items-center justify-center h-64" style={{ color: '#6fbfb8' }}><div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: '#6fbfb8', borderTopColor: 'transparent' }} /></div>;
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getNewsDetail } from '../api';
+import { useTenant } from '../contexts/TenantContext';
 import { ArrowLeft, Calendar } from 'lucide-react';
 import type { News } from '../types';
 
@@ -12,6 +13,7 @@ function Spinner() {
 }
 
 export default function NewsDetail() {
+  const { schoolApiBase } = useTenant();
   const { slug } = useParams<{ slug: string }>();
   const [post, setPost] = useState<News | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -19,7 +21,7 @@ export default function NewsDetail() {
 
   useEffect(() => {
     if (!slug) return;
-    getNewsDetail(slug)
+    getNewsDetail(schoolApiBase, slug)
       .then(r => { setPost(r.data); setLoading(false); })
       .catch(() => { setNotFound(true); setLoading(false); });
   }, [slug]);

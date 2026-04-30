@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
+import { TenantProvider, useTenant } from './contexts/TenantContext';
+
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import About from './pages/About';
@@ -9,6 +11,17 @@ import News from './pages/News';
 import NewsDetail from './pages/NewsDetail';
 import Gallery from './pages/Gallery';
 import Contact from './pages/Contact';
+import SchoolLife from './pages/SchoolLife';
+
+import PlatformHome from './pages/platform/PlatformHome';
+import Pricing from './pages/platform/Pricing';
+import Register from './pages/platform/Register';
+
+import SuperAdminLogin from './pages/superadmin/SuperAdminLogin';
+import SuperAdminApp from './pages/superadmin/SuperAdminApp';
+
+import SchoolAdminLogin from './pages/schooladmin/SchoolAdminLogin';
+import SchoolDashboard from './pages/schooladmin/SchoolDashboard';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -18,26 +31,38 @@ function ScrollToTop() {
 
 function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center py-32 px-4 text-center">
-      <div className="text-7xl font-black mb-4" style={{ color: '#0d9488' }}>404</div>
-      <h1 className="text-2xl font-bold text-gray-800 mb-3">Page Not Found</h1>
-      <p className="text-gray-500 mb-8">The page you are looking for does not exist.</p>
-      <a
-        href="/"
-        className="px-7 py-3 rounded-lg font-semibold text-white text-sm"
-        style={{ backgroundColor: '#0d9488' }}
-      >
-        Go to Home
-      </a>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', textAlign: 'center', padding: '2rem' }}>
+      <div style={{ fontSize: 72, fontWeight: 900, color: '#0d9488' }}>404</div>
+      <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#1f2937', margin: '0.75rem 0' }}>Page Not Found</h1>
+      <p style={{ color: '#6b7280', marginBottom: '2rem' }}>The page you are looking for does not exist.</p>
+      <a href="/" style={{ backgroundColor: '#0d9488', color: '#fff', padding: '12px 28px', borderRadius: 9, fontWeight: 700, textDecoration: 'none', fontSize: 14 }}>Go to Home</a>
     </div>
   );
 }
 
-export default function App() {
+function AppRoutes() {
+  const { mode } = useTenant();
+
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <Routes>
+    <Routes>
+      {/* Super admin (always available) */}
+      <Route path="/superadmin/login" element={<SuperAdminLogin />} />
+      <Route path="/superadmin/*" element={<SuperAdminApp />} />
+
+      {/* School admin (always available) */}
+      <Route path="/school-admin/login" element={<SchoolAdminLogin />} />
+      <Route path="/school-admin" element={<SchoolDashboard />} />
+
+      {/* Platform routes */}
+      <Route path="/pricing" element={<Pricing />} />
+      <Route path="/register" element={<Register />} />
+
+      {mode === 'platform' ? (
+        <>
+          <Route path="/" element={<PlatformHome />} />
+          <Route path="*" element={<PlatformHome />} />
+        </>
+      ) : (
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
@@ -47,9 +72,21 @@ export default function App() {
           <Route path="/news/:slug" element={<NewsDetail />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/school-life" element={<SchoolLife />} />
           <Route path="*" element={<NotFound />} />
         </Route>
-      </Routes>
-    </BrowserRouter>
+      )}
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <TenantProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <AppRoutes />
+      </BrowserRouter>
+    </TenantProvider>
   );
 }

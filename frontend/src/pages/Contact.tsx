@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle, ChevronRight } from 'lucide-react';
 import { submitContact, getFooter } from '../api';
+import { useTenant } from '../contexts/TenantContext';
 import type { FooterData } from '../types';
 
 const T = '#0d9488';
@@ -28,6 +29,7 @@ function Field({ label, required, children }: { label: string; required?: boolea
 }
 
 export default function Contact() {
+  const { schoolApiBase } = useTenant();
   const [footer, setFooter] = useState<FooterData | null>(null);
   const [form, setForm] = useState({ full_name: '', email: '', phone: '', subject: '', message: '' });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -35,8 +37,8 @@ export default function Contact() {
   const [focused, setFocused] = useState<string | null>(null);
 
   useEffect(() => {
-    getFooter().then(r => setFooter(r.data)).catch(() => {});
-  }, []);
+    getFooter(schoolApiBase).then(r => setFooter(r.data)).catch(() => {});
+  }, [schoolApiBase]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm(f => ({ ...f, [e.target.name]: e.target.value }));
@@ -45,7 +47,7 @@ export default function Contact() {
     e.preventDefault();
     setStatus('loading');
     try {
-      await submitContact(form);
+      await submitContact(schoolApiBase, form);
       setStatus('success');
       setMsg('Thank you! Your message has been sent. We will get back to you within 24 hours.');
     } catch {

@@ -12,6 +12,12 @@ export default defineConfig({
     port: 5000,
     allowedHosts: true,
     proxy: {
+      '/api/school/torrentialacademy': {
+        target: 'http://localhost:8000',
+        changeOrigin: false,
+        headers: { host: 'torrentialacademy.edubase.replit.app' },
+        rewrite: (path: string) => path.replace(/^\/api\/school\/torrentialacademy/, '/api'),
+      },
       '/api': {
         target: 'http://localhost:8000',
         changeOrigin: true,

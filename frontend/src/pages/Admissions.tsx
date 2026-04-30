@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getAdmissions, submitAdmission } from '../api';
+import { useTenant } from '../contexts/TenantContext';
 import { ChevronRight, Upload, CheckCircle, Phone, Mail, FileText, User } from 'lucide-react';
 import type { AdmissionSetting } from '../types';
 
@@ -41,6 +42,7 @@ function Field({ label, required, children }: { label: string; required?: boolea
 }
 
 export default function Admissions() {
+  const { schoolApiBase } = useTenant();
   const [settings, setSettings] = useState<AdmissionSetting[]>([]);
   const [form, setForm] = useState({
     full_name: '', phone: '', email: '', child_name: '', class_applying: '',
@@ -53,8 +55,8 @@ export default function Admissions() {
   const [focused, setFocused] = useState<string | null>(null);
 
   useEffect(() => {
-    getAdmissions().then(r => setSettings(r.data.settings || [])).catch(() => {});
-  }, []);
+    getAdmissions(schoolApiBase).then(r => setSettings(r.data.settings || [])).catch(() => {});
+  }, [schoolApiBase]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm(f => ({ ...f, [e.target.name]: e.target.value }));
@@ -69,7 +71,7 @@ export default function Admissions() {
     const fd = new FormData();
     Object.entries(form).forEach(([k, v]) => { if (v) fd.append(k, v as string | Blob); });
     try {
-      await submitAdmission(fd);
+      await submitAdmission(schoolApiBase, fd);
       setStatus('success');
     } catch (err: unknown) {
       setStatus('error');

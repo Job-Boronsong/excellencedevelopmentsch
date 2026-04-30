@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getAbout } from '../api';
+import { useTenant } from '../contexts/TenantContext';
 import { ChevronRight, ChevronLeft, Star } from 'lucide-react';
 import type { AboutPage as AboutData, Testimonial } from '../types';
 
@@ -18,16 +19,17 @@ function Spinner() {
 }
 
 export default function About() {
+  const { schoolApiBase } = useTenant();
   const [about, setAbout] = useState<AboutData | null>(null);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
   const [tPage, setTPage] = useState(0);
 
   useEffect(() => {
-    getAbout()
+    getAbout(schoolApiBase)
       .then(r => { setAbout(r.data.about); setTestimonials(r.data.testimonials || []); setLoading(false); })
       .catch(() => setLoading(false));
-  }, []);
+  }, [schoolApiBase]);
 
   if (loading) return <Spinner />;
 
