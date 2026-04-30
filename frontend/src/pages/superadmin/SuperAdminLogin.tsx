@@ -33,7 +33,7 @@ export default function SuperAdminLogin() {
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: `linear-gradient(135deg, ${DARK}, #0a2020)`, padding: '2rem', fontFamily: 'Inter, system-ui, sans-serif' }}>
       <div style={{ background: '#fff', borderRadius: 16, padding: '2.5rem', maxWidth: 420, width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <img src="/logo.png" alt="" style={{ width: 48, height: 48, borderRadius: 10, objectFit: 'contain', marginBottom: 12 }} />
+          <img src="/edubase-logo.png" alt="EduBase" style={{ width: 110, height: 'auto', objectFit: 'contain', marginBottom: 14 }} />
           <h1 style={{ fontSize: '1.4rem', fontWeight: 800, color: DARK }}>Super Admin</h1>
           <p style={{ color: '#6b7280', fontSize: 14 }}>Torrential EduBase Platform</p>
         </div>

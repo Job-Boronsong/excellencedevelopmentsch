@@ -38,14 +38,9 @@ export default function SuperAdminApp() {
     <div style={{ display: 'flex', minHeight: '100vh', fontFamily: 'Inter, system-ui, sans-serif', backgroundColor: '#f3f4f6' }}>
       {/* Sidebar */}
       <aside style={{ width: 240, backgroundColor: DARK, display: 'flex', flexDirection: 'column', position: 'fixed', top: 0, left: open ? 0 : -240, height: '100vh', zIndex: 40, transition: 'left 0.25s', boxShadow: '2px 0 12px rgba(0,0,0,0.3)' }} className="lg:left-0">
-        <div style={{ padding: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <img src="/logo.png" alt="" style={{ width: 34, height: 34, borderRadius: 7, objectFit: 'contain' }} />
-            <div>
-              <div style={{ color: '#fff', fontWeight: 800, fontSize: 13, lineHeight: 1.2 }}>EduBase</div>
-              <div style={{ color: T, fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Super Admin</div>
-            </div>
-          </div>
+        <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+          <img src="/edubase-logo.png" alt="EduBase" style={{ width: 130, height: 'auto', objectFit: 'contain', display: 'block', background: '#fff', borderRadius: 8, padding: '6px 8px' }} />
+          <div style={{ color: T, fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 8, paddingLeft: 2 }}>Super Admin Panel</div>
         </div>
         <nav style={{ flex: 1, padding: '1rem 0.75rem', display: 'flex', flexDirection: 'column', gap: 4 }}>
           {NAV.map(({ to, label, icon: Icon, exact }) => (
