@@ -83,11 +83,13 @@ from superadmin.api import (
 from tenants.api import SchoolRegisterView, SchoolOnboardView
 from billing.api import PaystackInitView, PaystackWebhookView, PlansListView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from tenants.api import SchoolAuthView, SchoolMeView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
 
-    path('api/auth/login/', TokenObtainPairView.as_view()),
+    path('api/auth/login/', SchoolAuthView.as_view()),
+    path('api/auth/me/', SchoolMeView.as_view()),
     path('api/auth/refresh/', TokenRefreshView.as_view()),
 
     path('api/platform/overview/', PlatformOverviewView.as_view()),

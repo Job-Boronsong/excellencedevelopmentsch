@@ -21,6 +21,9 @@ export default function SchoolAdminLogin() {
       const r = await schoolLogin(schoolApiBase, form.username, form.password);
       localStorage.setItem('school_access_token', r.data.access);
       localStorage.setItem('school_refresh_token', r.data.refresh);
+      if (r.data.schema) {
+        localStorage.setItem('school_schema', r.data.schema);
+      }
       navigate('/school-admin');
     } catch {
       setError('Invalid credentials. Use your school admin account.');

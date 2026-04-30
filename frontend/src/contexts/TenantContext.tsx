@@ -26,6 +26,16 @@ function detect(): TenantInfo {
         schoolApiBase: `/api/school/${schema}`,
       };
     }
+    // On school-admin pages, restore schema persisted after login
+    const storedSchema = localStorage.getItem('school_schema');
+    if (storedSchema && window.location.pathname.startsWith('/school-admin')) {
+      return {
+        mode: 'school',
+        schema: storedSchema,
+        apiBase: '/api',
+        schoolApiBase: `/api/school/${storedSchema}`,
+      };
+    }
     return { mode: 'platform', schema: null, apiBase: '/api', schoolApiBase: '/api' };
   }
 

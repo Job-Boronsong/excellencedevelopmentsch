@@ -98,6 +98,16 @@ class SchoolOnboardView(APIView):
         })
 
 
+def _tenant_for_user(user, current_tenant=None):
+    """Return the school tenant for a user, falling back to email lookup."""
+    if current_tenant and getattr(current_tenant, 'schema_name', 'public') != 'public':
+        return current_tenant
+    try:
+        return Client.objects.exclude(schema_name='public').get(school_email=user.email)
+    except Client.DoesNotExist:
+        return None
+
+
 class SchoolAuthView(APIView):
     def post(self, request):
         from django.contrib.auth import authenticate
@@ -107,11 +117,15 @@ class SchoolAuthView(APIView):
         if not user:
             return Response({'error': 'Invalid credentials.'}, status=401)
         refresh = RefreshToken.for_user(user)
+        tenant = _tenant_for_user(user, getattr(request, 'tenant', None))
         return Response({
             'access': str(refresh.access_token),
             'refresh': str(refresh),
             'username': user.username,
             'is_staff': user.is_staff,
+            'schema': tenant.schema_name if tenant else None,
+            'school': tenant.school_name if tenant else None,
+            'tier': tenant.tier if tenant else None,
         })
 
 
@@ -119,11 +133,12 @@ class SchoolMeView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        tenant = getattr(request, 'tenant', None)
+        tenant = _tenant_for_user(request.user, getattr(request, 'tenant', None))
         return Response({
             'username': request.user.username,
             'email': request.user.email,
             'is_staff': request.user.is_staff,
+            'schema': tenant.schema_name if tenant else None,
             'school': tenant.school_name if tenant else None,
             'tier': tenant.tier if tenant else None,
         })
