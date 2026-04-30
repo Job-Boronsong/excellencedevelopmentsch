@@ -33,12 +33,21 @@ class TenantAdminMiddleware:
 
     def __call__(self, request):
         elevated = False
+        previous_tenant = None
 
         if _is_admin_path(request.path):
             try:
                 schema = request.session.get('admin_schema')
                 if schema and schema != 'public':
-                    connection.set_schema(schema)
+                    from tenants.models import Client
+
+                    # Look up the tenant in the public schema BEFORE switching.
+                    # set_tenant() is the correct django-tenants API — it sets
+                    # both connection.schema_name AND connection.tenant so all
+                    # ORM queries (including app-label routing) resolve properly.
+                    tenant = Client.objects.get(schema_name=schema)
+                    previous_tenant = getattr(connection, 'tenant', None)
+                    connection.set_tenant(tenant)
 
                     # Elevate non-superuser school admin temporarily so
                     # the school-cms site shows their Core models.
@@ -60,8 +69,14 @@ class TenantAdminMiddleware:
             if elevated:
                 request.user.is_superuser = False
             try:
-                connection.set_schema_to_public()
+                if previous_tenant is not None:
+                    connection.set_tenant(previous_tenant)
+                else:
+                    connection.set_schema_to_public()
             except Exception:
-                pass
+                try:
+                    connection.set_schema_to_public()
+                except Exception:
+                    pass
 
         return response
