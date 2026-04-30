@@ -45,7 +45,7 @@ class Command(BaseCommand):
                 defaults={
                     'username': email,
                     'is_staff': True,
-                    'is_superuser': True,
+                    'is_superuser': False,   # school admins are NOT platform superusers
                     'is_active': True,
                 }
             )
@@ -54,13 +54,13 @@ class Command(BaseCommand):
                 user.save()
                 self.stdout.write(self.style.SUCCESS(f'Created school admin: {email}'))
             else:
-                # Ensure existing user has required permissions
+                # Ensure correct flags: staff=True, superuser=False
                 updated = False
-                if not user.is_superuser:
-                    user.is_superuser = True
-                    updated = True
                 if not user.is_staff:
                     user.is_staff = True
+                    updated = True
+                if user.is_superuser:
+                    user.is_superuser = False   # demote if previously set wrong
                     updated = True
                 if updated:
                     user.save()

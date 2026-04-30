@@ -33,9 +33,18 @@ def set_admin_schema(request, schema):
 
     try:
         from tenants.models import Client
-        Client.objects.get(schema_name=schema)
+        tenant = Client.objects.get(schema_name=schema)
     except Client.DoesNotExist:
         return JsonResponse({'error': 'School not found'}, status=404)
+
+    # Super-admins (is_superuser) can access any school.
+    # Regular staff must be the designated admin of this specific school.
+    if not request.user.is_superuser:
+        if request.user.email != tenant.school_email:
+            return JsonResponse(
+                {'error': 'You are not the admin for this school'},
+                status=403,
+            )
 
     request.session['admin_schema'] = schema
     request.session.modified = True
