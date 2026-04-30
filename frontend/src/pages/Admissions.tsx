@@ -5,8 +5,8 @@ import { useTenant } from '../contexts/TenantContext';
 import { ChevronRight, Upload, CheckCircle, Phone, Mail, FileText, User } from 'lucide-react';
 import type { AdmissionSetting } from '../types';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
+const T = '#c8960c';
+const DARK = '#0f1f3d';
 const WRAP = { maxWidth: '1100px', margin: '0 auto' } as const;
 const SEC_PAD = { paddingTop: '5rem', paddingBottom: '5rem' } as const;
 
@@ -87,17 +87,17 @@ export default function Admissions() {
   const getInput = (name: string) => ({
     ...inputStyle,
     borderColor: focused === name ? T : '#e5e7eb',
-    boxShadow: focused === name ? `0 0 0 3px rgba(13,148,136,0.08)` : 'none',
+    boxShadow: focused === name ? `0 0 0 3px rgba(30,58,110,0.08)` : 'none',
   });
 
   return (
     <div className="fade-up">
 
       {/* ══════════ HERO ══════════ */}
-      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #0a1a1a 60%, #122828 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(13,148,136,0.12)', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', top: '-30px', right: '-30px', width: '260px', height: '260px', borderRadius: '50%', border: '1px solid rgba(13,148,136,0.08)', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(13,148,136,0.07) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
+      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #0a1220 60%, #0f1f3d 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(30,58,110,0.12)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', top: '-30px', right: '-30px', width: '260px', height: '260px', borderRadius: '50%', border: '1px solid rgba(30,58,110,0.08)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(30,58,110,0.07) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
 
         <div className="rw" style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '2rem', fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
@@ -108,7 +108,7 @@ export default function Admissions() {
 
           <div className="rg-hero resp-gap" style={{ alignItems: 'center' }}>
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(13,148,136,0.12)', border: '1px solid rgba(13,148,136,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(30,58,110,0.12)', border: '1px solid rgba(30,58,110,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: T, display: 'inline-block' }} />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Admissions Open</span>
               </div>
@@ -133,8 +133,8 @@ export default function Admissions() {
                 { icon: <Phone style={{ width: 20, height: 20, color: T }} />, title: '3-Day Response', desc: 'Our team will contact you within 3 working days of submission.' },
                 { icon: <Mail style={{ width: 20, height: 20, color: T }} />, title: 'Simple Process', desc: "Fill the form, attach your documents, and you're done." },
               ].map(({ icon, title, desc }) => (
-                <div key={title} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(13,148,136,0.15)', borderRadius: '16px', padding: '1.25rem 1.5rem' }}>
-                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'rgba(13,148,136,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{icon}</div>
+                <div key={title} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(30,58,110,0.15)', borderRadius: '16px', padding: '1.25rem 1.5rem' }}>
+                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'rgba(30,58,110,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{icon}</div>
                   <div>
                     <div style={{ fontWeight: 800, fontSize: '15px', color: '#fff', marginBottom: '0.2rem' }}>{title}</div>
                     <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.55)' }}>{desc}</div>
@@ -156,12 +156,12 @@ export default function Admissions() {
 
           <div className="rg4" style={{ gap: '0', position: 'relative', maxWidth: '960px', margin: '0 auto' }}>
             {/* Connecting line */}
-            <div style={{ position: 'absolute', top: '28px', left: 'calc(12.5% + 1rem)', right: 'calc(12.5% + 1rem)', height: '2px', backgroundColor: 'rgba(13,148,136,0.15)', zIndex: 0 }} />
+            <div style={{ position: 'absolute', top: '28px', left: 'calc(12.5% + 1rem)', right: 'calc(12.5% + 1rem)', height: '2px', backgroundColor: 'rgba(30,58,110,0.15)', zIndex: 0 }} />
 
             {STEPS.map((s, i) => (
               <div key={s.n} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '0 1.25rem', position: 'relative', zIndex: 1 }}>
                 {/* Circle */}
-                <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: i === 0 ? T : '#fff', border: `2px solid ${i === 0 ? T : 'rgba(13,148,136,0.25)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem', boxShadow: i === 0 ? `0 4px 16px rgba(13,148,136,0.3)` : 'none' }}>
+                <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: i === 0 ? T : '#fff', border: `2px solid ${i === 0 ? T : 'rgba(30,58,110,0.25)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem', boxShadow: i === 0 ? `0 4px 16px rgba(30,58,110,0.3)` : 'none' }}>
                   <span style={{ fontSize: '15px', fontWeight: 900, color: i === 0 ? '#fff' : T }}>{s.n}</span>
                 </div>
                 <h4 style={{ fontSize: '15px', fontWeight: 800, color: DARK, marginBottom: '0.5rem' }}>{s.title}</h4>
@@ -186,7 +186,7 @@ export default function Admissions() {
                   <div style={{ background: DARK, padding: '1.1rem 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <h4 style={{ fontWeight: 800, fontSize: '15px', color: '#fff' }}>{s.class_name}</h4>
                     {s.term_start && (
-                      <span style={{ fontSize: '12px', fontWeight: 600, color: T, background: 'rgba(13,148,136,0.15)', padding: '0.25rem 0.75rem', borderRadius: '999px', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 600, color: T, background: 'rgba(30,58,110,0.15)', padding: '0.25rem 0.75rem', borderRadius: '999px', whiteSpace: 'nowrap' }}>
                         From {new Date(s.term_start).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
                       </span>
                     )}
@@ -223,7 +223,7 @@ export default function Admissions() {
                   'Previous school report (optional)',
                 ].map((doc, i) => (
                   <div key={i} style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
-                    <div style={{ width: '20px', height: '20px', borderRadius: '50%', backgroundColor: 'rgba(13,148,136,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '1px' }}>
+                    <div style={{ width: '20px', height: '20px', borderRadius: '50%', backgroundColor: 'rgba(30,58,110,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '1px' }}>
                       <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: T, display: 'block' }} />
                     </div>
                     <p style={{ fontSize: '13px', color: '#374151', lineHeight: 1.6 }}>{doc}</p>
@@ -262,7 +262,7 @@ export default function Admissions() {
                   {/* Section 1: Parent */}
                   <div style={{ background: '#fff', border: '1.5px solid #f3f4f6', borderRadius: '20px', padding: '2rem 2.25rem', marginBottom: '1.25rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem', marginBottom: '1.75rem', paddingBottom: '1.25rem', borderBottom: '1px solid #f3f4f6' }}>
-                      <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: 'rgba(13,148,136,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: 'rgba(30,58,110,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         <span style={{ fontWeight: 900, fontSize: '14px', color: T }}>1</span>
                       </div>
                       <h3 style={{ fontWeight: 800, fontSize: '16px', color: DARK }}>Parent / Guardian Information</h3>
@@ -300,7 +300,7 @@ export default function Admissions() {
                   {/* Section 2: Child */}
                   <div style={{ background: '#fff', border: '1.5px solid #f3f4f6', borderRadius: '20px', padding: '2rem 2.25rem', marginBottom: '1.25rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem', marginBottom: '1.75rem', paddingBottom: '1.25rem', borderBottom: '1px solid #f3f4f6' }}>
-                      <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: 'rgba(13,148,136,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: 'rgba(30,58,110,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         <span style={{ fontWeight: 900, fontSize: '14px', color: T }}>2</span>
                       </div>
                       <h3 style={{ fontWeight: 800, fontSize: '16px', color: DARK }}>Child Information</h3>
@@ -330,7 +330,7 @@ export default function Admissions() {
                   {/* Section 3: Documents */}
                   <div style={{ background: '#fff', border: '1.5px solid #f3f4f6', borderRadius: '20px', padding: '2rem 2.25rem', marginBottom: '1.25rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem', marginBottom: '1.75rem', paddingBottom: '1.25rem', borderBottom: '1px solid #f3f4f6' }}>
-                      <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: 'rgba(13,148,136,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: 'rgba(30,58,110,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         <span style={{ fontWeight: 900, fontSize: '14px', color: T }}>3</span>
                       </div>
                       <h3 style={{ fontWeight: 800, fontSize: '16px', color: DARK }}>Required Documents</h3>
@@ -344,7 +344,7 @@ export default function Admissions() {
                         const file = (form as unknown as Record<string, File | null>)[field.name];
                         return (
                           <Field key={field.name} label={field.label} required={field.required}>
-                            <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '110px', borderRadius: '12px', border: `2px dashed ${file ? T : '#e5e7eb'}`, cursor: 'pointer', background: file ? 'rgba(13,148,136,0.04)' : '#fafafa', transition: 'all 0.2s' }}>
+                            <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '110px', borderRadius: '12px', border: `2px dashed ${file ? T : '#e5e7eb'}`, cursor: 'pointer', background: file ? 'rgba(30,58,110,0.04)' : '#fafafa', transition: 'all 0.2s' }}>
                               {file ? (
                                 <>
                                   <CheckCircle style={{ width: 22, height: 22, color: T, marginBottom: '0.4rem' }} />

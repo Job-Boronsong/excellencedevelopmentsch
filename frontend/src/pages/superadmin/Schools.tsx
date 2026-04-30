@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { Search, ExternalLink } from 'lucide-react';
 import { getPlatformSchools } from '../../api';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
+const T = '#1e3a6e';
+const DARK = '#0f1f3d';
 const STATUS_COLOR: Record<string, string> = { active: '#10b981', trial: '#f59e0b', suspended: '#ef4444' };
 const TIER_COLOR: Record<string, string> = { starter: '#6b7280', growth: T, pro: '#6366f1' };
 

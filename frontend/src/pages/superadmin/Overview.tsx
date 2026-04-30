@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { School, TrendingUp, Users, AlertCircle } from 'lucide-react';
 import { getPlatformOverview } from '../../api';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
+const T = '#1e3a6e';
+const DARK = '#0f1f3d';
 
 interface OverviewData {
   total_schools: number;

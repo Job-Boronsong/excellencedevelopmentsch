@@ -5,8 +5,8 @@ import { submitContact, getFooter } from '../api';
 import { useTenant } from '../contexts/TenantContext';
 import type { FooterData } from '../types';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
+const T = '#c8960c';
+const DARK = '#0f1f3d';
 const WRAP = { maxWidth: '1100px', margin: '0 auto' } as const;
 const SEC_PAD = { paddingTop: '5rem', paddingBottom: '5rem' } as const;
 
@@ -59,7 +59,7 @@ export default function Contact() {
   const getInput = (name: string): React.CSSProperties => ({
     ...inputStyle,
     borderColor: focused === name ? T : '#e5e7eb',
-    boxShadow: focused === name ? `0 0 0 3px rgba(13,148,136,0.08)` : 'none',
+    boxShadow: focused === name ? `0 0 0 3px rgba(30,58,110,0.08)` : 'none',
   });
 
   const contactItems = [
@@ -73,9 +73,9 @@ export default function Contact() {
     <div className="fade-up">
 
       {/* ══════════ HERO ══════════ */}
-      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #0a1a1a 60%, #122828 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(13,148,136,0.12)', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(13,148,136,0.07) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
+      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #0a1220 60%, #0f1f3d 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(30,58,110,0.12)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(30,58,110,0.07) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
 
         <div className="rw" style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '2rem', fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
@@ -86,7 +86,7 @@ export default function Contact() {
 
           <div className="rg-hero resp-gap" style={{ alignItems: 'center' }}>
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(13,148,136,0.12)', border: '1px solid rgba(13,148,136,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(30,58,110,0.12)', border: '1px solid rgba(30,58,110,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: T, display: 'inline-block' }} />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>We Are Here to Help</span>
               </div>
@@ -105,8 +105,8 @@ export default function Contact() {
                 { icon: <Mail style={{ width: 18, height: 18, color: T }} />, label: 'Email Us', value: footer?.email || 'info@torrentialacademy.com' },
                 { icon: <Clock style={{ width: 18, height: 18, color: T }} />, label: 'Office Hours', value: 'Mon – Fri: 7:30 AM – 4:00 PM' },
               ].map(({ icon, label, value }) => (
-                <div key={label} style={{ display: 'flex', gap: '1rem', alignItems: 'center', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(13,148,136,0.15)', borderRadius: '14px', padding: '1rem 1.25rem' }}>
-                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'rgba(13,148,136,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{icon}</div>
+                <div key={label} style={{ display: 'flex', gap: '1rem', alignItems: 'center', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(30,58,110,0.15)', borderRadius: '14px', padding: '1rem 1.25rem' }}>
+                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'rgba(30,58,110,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{icon}</div>
                   <div>
                     <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>{label}</div>
                     <div style={{ fontSize: '14px', fontWeight: 700, color: '#fff', marginTop: '0.15rem' }}>{value}</div>
@@ -129,7 +129,7 @@ export default function Contact() {
               {/* Contact cards */}
               {contactItems.map(({ icon: Icon, label, value }) => (
                 <div key={label} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', background: '#fff', borderRadius: '16px', padding: '1.25rem 1.5rem', boxShadow: '0 2px 12px rgba(15,32,32,0.05)' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '12px', backgroundColor: 'rgba(13,148,136,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <div style={{ width: '44px', height: '44px', borderRadius: '12px', backgroundColor: 'rgba(30,58,110,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <Icon style={{ width: 20, height: 20, color: T }} />
                   </div>
                   <div>

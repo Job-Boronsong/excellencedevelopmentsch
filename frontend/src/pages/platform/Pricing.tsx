@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { CheckCircle } from 'lucide-react';
 import { getPlans } from '../../api';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
+const T = '#1e3a6e';
+const DARK = '#0f1f3d';
 
 interface Plan {
   id: number;
@@ -32,7 +32,7 @@ export default function Pricing() {
         <Link to="/register" style={{ backgroundColor: T, color: '#fff', padding: '8px 20px', borderRadius: 8, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>Register</Link>
       </header>
 
-      <section style={{ background: `linear-gradient(135deg, ${DARK}, #0a1a1a)`, padding: '5rem 2rem 4rem', textAlign: 'center' }}>
+      <section style={{ background: `linear-gradient(135deg, ${DARK}, #0a1220)`, padding: '5rem 2rem 4rem', textAlign: 'center' }}>
         <h1 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', fontWeight: 900, color: '#fff', marginBottom: 12 }}>Simple Pricing</h1>
         <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '1.05rem' }}>Monthly subscriptions in Ghanaian Cedis. No hidden fees.</p>
       </section>
@@ -40,7 +40,7 @@ export default function Pricing() {
       <section style={{ padding: '4rem 2rem' }}>
         <div style={{ maxWidth: 1050, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24 }}>
           {plans.map((p, i) => (
-            <div key={p.id} style={{ background: '#fff', borderRadius: 16, border: i === 1 ? `2px solid ${T}` : '1px solid #e5e7eb', padding: '2rem', boxShadow: i === 1 ? '0 8px 32px rgba(13,148,136,0.12)' : '0 1px 3px rgba(0,0,0,0.06)', position: 'relative' }}>
+            <div key={p.id} style={{ background: '#fff', borderRadius: 16, border: i === 1 ? `2px solid ${T}` : '1px solid #e5e7eb', padding: '2rem', boxShadow: i === 1 ? '0 8px 32px rgba(30,58,110,0.12)' : '0 1px 3px rgba(0,0,0,0.06)', position: 'relative' }}>
               {i === 1 && <div style={{ position: 'absolute', top: -13, left: '50%', transform: 'translateX(-50%)', backgroundColor: T, color: '#fff', fontSize: 11, fontWeight: 800, padding: '4px 16px', borderRadius: 999 }}>MOST POPULAR</div>}
               <h3 style={{ fontSize: '1.3rem', fontWeight: 800, color: DARK, marginBottom: 4 }}>{p.name}</h3>
               <p style={{ color: '#6b7280', fontSize: '0.875rem', marginBottom: 16 }}>{p.description}</p>

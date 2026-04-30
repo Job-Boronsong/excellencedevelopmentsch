@@ -5,8 +5,8 @@ import { useTenant } from '../contexts/TenantContext';
 import { ArrowLeft, Calendar } from 'lucide-react';
 import type { News } from '../types';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
+const T = '#c8960c';
+const DARK = '#0f1f3d';
 
 function Spinner() {
   return <div className="flex items-center justify-center h-64"><div className="spinner" /></div>;
@@ -43,7 +43,7 @@ export default function NewsDetail() {
     <div className="fade-up">
       <div className="py-14 px-4 text-white" style={{ background: `linear-gradient(135deg, ${DARK} 0%, #1a3a3a 100%)` }}>
         <div className="max-w-3xl mx-auto">
-          <Link to="/news" className="inline-flex items-center gap-1.5 text-sm mb-6 opacity-75 hover:opacity-100 transition-opacity" style={{ color: '#5eead4' }}>
+          <Link to="/news" className="inline-flex items-center gap-1.5 text-sm mb-6 opacity-75 hover:opacity-100 transition-opacity" style={{ color: '#c8960c' }}>
             <ArrowLeft className="w-4 h-4" /> Back to News
           </Link>
           <h1 className="text-3xl md:text-4xl font-black mb-4">{post.title}</h1>

@@ -3,8 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react';
 import { getPlatformSchoolDetail, suspendSchool, activateSchool } from '../../api';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
+const T = '#1e3a6e';
+const DARK = '#0f1f3d';
 
 interface SchoolDetail {
   id: number;

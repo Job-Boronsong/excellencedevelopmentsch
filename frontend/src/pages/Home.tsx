@@ -5,8 +5,8 @@ import { useTenant } from '../contexts/TenantContext';
 import { GraduationCap, Users, BookOpen, Trophy, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { HeroSlide, HomepageSection, News, GalleryImage } from '../types';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
+const T = '#c8960c';
+const DARK = '#0f1f3d';
 
 interface HomeData {
   slides: HeroSlide[];
@@ -73,26 +73,26 @@ export default function Home() {
             <div className="absolute inset-0" style={{ background: 'linear-gradient(120deg, rgba(15,32,32,0.97) 0%, rgba(15,32,32,0.85) 50%, rgba(15,32,32,0.5) 100%)' }} />
           </div>
         ) : (
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #0a1a1a 0%, #0f2828 50%, #112222 100%)' }} />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #0a1220 0%, #1e3a6e 50%, #0f1f3d 100%)' }} />
         )}
 
         {/* Decorative radial glow */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute" style={{ width: 600, height: 600, borderRadius: '50%', background: 'radial-gradient(circle, rgba(13,148,136,0.12) 0%, transparent 70%)', top: '-10%', right: '-5%' }} />
-          <div className="absolute" style={{ width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(13,148,136,0.07) 0%, transparent 70%)', bottom: '10%', left: '30%' }} />
+          <div className="absolute" style={{ width: 600, height: 600, borderRadius: '50%', background: 'radial-gradient(circle, rgba(30,58,110,0.12) 0%, transparent 70%)', top: '-10%', right: '-5%' }} />
+          <div className="absolute" style={{ width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(30,58,110,0.07) 0%, transparent 70%)', bottom: '10%', left: '30%' }} />
         </div>
 
         {/* Decorative rings (top-right) */}
         <div className="absolute top-0 right-0 pointer-events-none" style={{ opacity: 0.12 }}>
           <svg width="520" height="520" viewBox="0 0 520 520" fill="none">
-            <circle cx="420" cy="100" r="200" stroke="#0d9488" strokeWidth="1.5" />
-            <circle cx="420" cy="100" r="280" stroke="#0d9488" strokeWidth="1" />
-            <circle cx="420" cy="100" r="360" stroke="#0d9488" strokeWidth="0.5" />
+            <circle cx="420" cy="100" r="200" stroke="#1e3a6e" strokeWidth="1.5" />
+            <circle cx="420" cy="100" r="280" stroke="#1e3a6e" strokeWidth="1" />
+            <circle cx="420" cy="100" r="360" stroke="#1e3a6e" strokeWidth="0.5" />
           </svg>
         </div>
 
         {/* Dot grid pattern */}
-        <div className="absolute inset-0 pointer-events-none" style={{ opacity: 0.04, backgroundImage: 'radial-gradient(circle, #5eead4 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
+        <div className="absolute inset-0 pointer-events-none" style={{ opacity: 0.04, backgroundImage: 'radial-gradient(circle, #c8960c 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
 
         {/* Content */}
         <div className="relative z-10 w-full flex items-center" style={{ minHeight: '100vh', paddingTop: '5.5rem', paddingBottom: '4rem' }}>
@@ -102,7 +102,7 @@ export default function Home() {
           <div>
             <div
               className="inline-flex items-center gap-3 rounded-full font-semibold mb-8"
-              style={{ background: 'rgba(13,148,136,0.15)', border: '1px solid rgba(13,148,136,0.35)', color: '#5eead4', fontSize: '13px', padding: '10px 20px' }}
+              style={{ background: 'rgba(30,58,110,0.15)', border: '1px solid rgba(30,58,110,0.35)', color: '#c8960c', fontSize: '13px', padding: '10px 20px' }}
             >
               <span className="w-2 h-2 rounded-full animate-pulse flex-shrink-0" style={{ backgroundColor: '#34d399' }} />
               Admissions Open — 2025/2026
@@ -131,10 +131,10 @@ export default function Home() {
                   display: 'inline-flex', alignItems: 'center', gap: '8px',
                   padding: '16px 32px', borderRadius: '12px', fontWeight: '700',
                   color: '#ffffff', backgroundColor: '#14b8a6',
-                  boxShadow: '0 4px 24px rgba(13,148,136,0.55)',
+                  boxShadow: '0 4px 24px rgba(30,58,110,0.55)',
                   transition: 'all 0.2s'
                 }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = '#0d9488'; }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = '#1e3a6e'; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = '#14b8a6'; }}
               >
                 Apply Now →
@@ -161,11 +161,11 @@ export default function Home() {
           <div className="hidden lg:flex justify-center items-center">
             <div className="relative w-full max-w-sm">
               {/* Main card */}
-              <div className="rounded-3xl overflow-hidden shadow-2xl" style={{ border: '1px solid rgba(13,148,136,0.25)', background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(8px)' }}>
+              <div className="rounded-3xl overflow-hidden shadow-2xl" style={{ border: '1px solid rgba(30,58,110,0.25)', background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(8px)' }}>
                 {slide ? (
                   <img src={slide.image} alt="School" className="w-full h-72 object-cover" />
                 ) : (
-                  <div className="w-full h-72 flex flex-col items-center justify-center gap-4" style={{ background: 'linear-gradient(135deg, rgba(13,148,136,0.15) 0%, rgba(13,148,136,0.05) 100%)' }}>
+                  <div className="w-full h-72 flex flex-col items-center justify-center gap-4" style={{ background: 'linear-gradient(135deg, rgba(30,58,110,0.15) 0%, rgba(30,58,110,0.05) 100%)' }}>
                     <GraduationCap className="w-16 h-16" style={{ color: T, opacity: 0.7 }} />
                     <p className="text-sm font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>Torrential Academy</p>
                   </div>
@@ -189,9 +189,9 @@ export default function Home() {
               {/* Floating bottom badge */}
               <div
                 className="absolute -bottom-4 -left-4 flex items-center gap-4 rounded-2xl shadow-xl"
-                style={{ background: 'rgba(15,32,32,0.95)', border: '1px solid rgba(13,148,136,0.3)', padding: '14px 20px' }}
+                style={{ background: 'rgba(15,32,32,0.95)', border: '1px solid rgba(30,58,110,0.3)', padding: '14px 20px' }}
               >
-                <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'rgba(13,148,136,0.2)' }}>
+                <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'rgba(30,58,110,0.2)' }}>
                   <Trophy className="w-5 h-5" style={{ color: T }} />
                 </div>
                 <div>
@@ -279,7 +279,7 @@ export default function Home() {
               >
                 <div
                   className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
-                  style={{ backgroundColor: 'rgba(13,148,136,0.1)' }}
+                  style={{ backgroundColor: 'rgba(30,58,110,0.1)' }}
                 >
                   <Icon className="w-6 h-6" style={{ color: T }} />
                 </div>
@@ -302,7 +302,7 @@ export default function Home() {
             <div className="rg3" style={{ gap: '1.75rem', maxWidth: '960px', margin: '0 auto', paddingTop: '1.5rem' }}>
               {hp.mission && (
                 <div className="rounded-2xl text-white" style={{ backgroundColor: DARK, padding: '2.25rem 2.25rem 3rem' }}>
-                  <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(13,148,136,0.25)', color: T }}>M</div>
+                  <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(30,58,110,0.25)', color: T }}>M</div>
                   <h3 className="text-lg font-bold mb-4">Our Mission</h3>
                   <p className="text-sm leading-7" style={{ color: 'rgba(255,255,255,0.68)' }}>{hp.mission}</p>
                 </div>
@@ -425,7 +425,7 @@ export default function Home() {
               to="/admissions"
               className="rounded-xl font-semibold text-white transition-colors"
               style={{ backgroundColor: T, padding: '0.9rem 2.5rem', fontSize: '15px' }}
-              onMouseEnter={e => { (e.currentTarget).style.backgroundColor = '#0f766e'; }}
+              onMouseEnter={e => { (e.currentTarget).style.backgroundColor = '#a67a0a'; }}
               onMouseLeave={e => { (e.currentTarget).style.backgroundColor = T; }}
             >
               Apply Now →

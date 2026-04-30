@@ -3,8 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle, School, Mail, Lock, Phone, MapPin } from 'lucide-react';
 import { registerSchool, getPlans } from '../../api';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
+const T = '#1e3a6e';
+const DARK = '#0f1f3d';
 
 interface Plan { id: number; name: string; tier: string; price_ghs: string; features: string[] }
 
@@ -60,8 +60,8 @@ export default function Register() {
           <p style={{ color: '#6b7280', marginBottom: 24 }}>
             <strong style={{ color: DARK }}>{result.school_name}</strong> is now live. Your school is on a 14-day free trial.
           </p>
-          <div style={{ background: '#f0fdfa', border: `1px solid rgba(13,148,136,0.3)`, borderRadius: 10, padding: '1rem', marginBottom: 24 }}>
-            <p style={{ fontSize: 13, color: '#0f766e', fontWeight: 600, marginBottom: 4 }}>Your school URL:</p>
+          <div style={{ background: '#f0fdfa', border: `1px solid rgba(30,58,110,0.3)`, borderRadius: 10, padding: '1rem', marginBottom: 24 }}>
+            <p style={{ fontSize: 13, color: '#a67a0a', fontWeight: 600, marginBottom: 4 }}>Your school URL:</p>
             <p style={{ fontWeight: 800, color: DARK, fontSize: '1rem' }}>{result.subdomain}</p>
           </div>
           <button

@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
+const NAVY = '#1e3a6e';
+const DARK = '#0f1f3d';
+const GOLD = '#c8960c';
 
 const NAV = [
   { to: '/', label: 'Home' },
@@ -25,17 +26,23 @@ export default function Navbar() {
   return (
     <header
       className="sticky top-0 z-50 w-full"
-      style={{ backgroundColor: DARK, borderBottom: '1px solid rgba(13,148,136,0.2)', boxShadow: '0 2px 12px rgba(0,0,0,0.35)' }}
+      style={{ backgroundColor: DARK, borderBottom: `1px solid ${NAVY}`, boxShadow: '0 2px 12px rgba(0,0,0,0.35)' }}
     >
       <div className="nav-bar max-w-7xl mx-auto h-[72px] flex items-center justify-between" style={{ padding: '0 2.5rem' }}>
 
-        {/* Logo */}
+        {/* Logo — shows emblem only (text part cropped) */}
         <Link to="/" className="flex items-center gap-2 flex-shrink-0">
-          <img src="/logo.png" alt="Torrential Academy" style={{ width: '44px', height: '44px', objectFit: 'contain' }} />
+          <div style={{ width: 44, height: 44, overflow: 'hidden', flexShrink: 0 }}>
+            <img
+              src="/logo.png"
+              alt="Torrential EduBase"
+              style={{ width: 44, height: 72, objectFit: 'cover', objectPosition: 'top center' }}
+            />
+          </div>
           <div className="leading-tight hidden sm:block lg:hidden xl:block">
             <span className="block text-white font-bold text-sm">Torrential</span>
-            <span className="block text-[11px] font-semibold uppercase tracking-wider" style={{ color: T }}>
-              Academy
+            <span className="block text-[11px] font-semibold uppercase tracking-wider" style={{ color: GOLD }}>
+              EduBase
             </span>
           </div>
         </Link>
@@ -50,14 +57,14 @@ export default function Navbar() {
               style={{
                 fontSize: '15px',
                 fontWeight: active(to) ? '600' : '500',
-                color: active(to) ? T : 'rgba(255,255,255,0.78)',
+                color: active(to) ? GOLD : 'rgba(255,255,255,0.78)',
               }}
             >
               {label}
               {active(to) && (
                 <span
                   className="absolute left-0 bottom-0 w-full"
-                  style={{ height: '2px', backgroundColor: T, borderRadius: '2px' }}
+                  style={{ height: '2px', backgroundColor: GOLD, borderRadius: '2px' }}
                 />
               )}
             </Link>
@@ -78,7 +85,7 @@ export default function Navbar() {
       {open && (
         <div
           className="lg:hidden"
-          style={{ backgroundColor: DARK, borderTop: '1px solid rgba(13,148,136,0.15)', padding: '0.75rem 1.5rem 1rem' }}
+          style={{ backgroundColor: DARK, borderTop: `1px solid ${NAVY}`, padding: '0.75rem 1.5rem 1rem' }}
         >
           {NAV.map(({ to, label }) => (
             <Link
@@ -91,8 +98,8 @@ export default function Navbar() {
                 borderRadius: '10px',
                 fontSize: '15px',
                 fontWeight: active(to) ? 700 : 500,
-                color: active(to) ? T : 'rgba(255,255,255,0.80)',
-                backgroundColor: active(to) ? 'rgba(13,148,136,0.12)' : 'transparent',
+                color: active(to) ? GOLD : 'rgba(255,255,255,0.80)',
+                backgroundColor: active(to) ? 'rgba(200,150,12,0.12)' : 'transparent',
                 marginBottom: '2px',
               }}
             >

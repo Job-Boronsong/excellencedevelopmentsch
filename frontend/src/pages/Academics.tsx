@@ -5,8 +5,8 @@ import { useTenant } from '../contexts/TenantContext';
 import { ChevronRight, BookOpen, Users, Award, Layers } from 'lucide-react';
 import type { AcademicLevel, AcademicsPage as AcademicsData } from '../types';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
+const T = '#c8960c';
+const DARK = '#0f1f3d';
 const WRAP = { maxWidth: '1100px', margin: '0 auto' } as const;
 const SEC_PAD = { paddingTop: '5rem', paddingBottom: '5rem' } as const;
 
@@ -58,10 +58,10 @@ export default function Academics() {
     <div className="fade-up">
 
       {/* ══════════ HERO ══════════ */}
-      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #0a1a1a 60%, #122828 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(13,148,136,0.12)', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', top: '-30px', right: '-30px', width: '260px', height: '260px', borderRadius: '50%', border: '1px solid rgba(13,148,136,0.08)', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(13,148,136,0.07) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
+      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #0a1220 60%, #0f1f3d 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(30,58,110,0.12)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', top: '-30px', right: '-30px', width: '260px', height: '260px', borderRadius: '50%', border: '1px solid rgba(30,58,110,0.08)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(30,58,110,0.07) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
 
         <div className="rw" style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
           {/* Breadcrumb */}
@@ -73,7 +73,7 @@ export default function Academics() {
 
           <div className="rg-hero resp-gap" style={{ alignItems: 'center' }}>
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(13,148,136,0.12)', border: '1px solid rgba(13,148,136,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(30,58,110,0.12)', border: '1px solid rgba(30,58,110,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: T, display: 'inline-block' }} />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Creche to JHS 3</span>
               </div>
@@ -93,7 +93,7 @@ export default function Academics() {
                 { n: 'GES', label: 'Aligned Curriculum' },
                 { n: '98%', label: 'BECE Pass Rate' },
               ].map(({ n, label }) => (
-                <div key={label} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(13,148,136,0.18)', borderRadius: '16px', padding: '1.5rem', textAlign: 'center' }}>
+                <div key={label} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(30,58,110,0.18)', borderRadius: '16px', padding: '1.5rem', textAlign: 'center' }}>
                   <div style={{ fontSize: '2rem', fontWeight: 900, color: '#fff', lineHeight: 1 }}>{n}</div>
                   <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', marginTop: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
                 </div>
@@ -113,7 +113,7 @@ export default function Academics() {
               { icon: <Layers style={{ width: 22, height: 22, color: T }} />, title: 'Structured Progression', desc: 'Well-defined class levels from Creche through JHS ensure seamless academic growth and readiness at each stage.' },
             ].map(({ icon, title, desc }) => (
               <div key={title} style={{ display: 'flex', gap: '1.25rem', padding: '2rem', background: '#f8fafb', borderRadius: '18px', alignItems: 'flex-start' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'rgba(13,148,136,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'rgba(30,58,110,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   {icon}
                 </div>
                 <div>
@@ -148,7 +148,7 @@ export default function Academics() {
                     fontWeight: 700, fontSize: '14px', cursor: 'pointer',
                     backgroundColor: activeLevel === i ? T : '#fff',
                     color: activeLevel === i ? '#fff' : '#374151',
-                    boxShadow: activeLevel === i ? `0 4px 14px rgba(13,148,136,0.3)` : '0 1px 4px rgba(0,0,0,0.08)',
+                    boxShadow: activeLevel === i ? `0 4px 14px rgba(30,58,110,0.3)` : '0 1px 4px rgba(0,0,0,0.08)',
                     transition: 'all 0.2s',
                   }}
                 >
@@ -166,7 +166,7 @@ export default function Academics() {
                     <div style={{ fontSize: '12px', fontWeight: 700, color: T, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.4rem' }}>Academic Level</div>
                     <h3 style={{ fontSize: '1.75rem', fontWeight: 900, color: '#fff' }}>{currentLevel.name}</h3>
                   </div>
-                  <div style={{ background: 'rgba(13,148,136,0.15)', border: '1px solid rgba(13,148,136,0.3)', borderRadius: '12px', padding: '0.75rem 1.25rem', textAlign: 'center' }}>
+                  <div style={{ background: 'rgba(30,58,110,0.15)', border: '1px solid rgba(30,58,110,0.3)', borderRadius: '12px', padding: '0.75rem 1.25rem', textAlign: 'center' }}>
                     <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#fff' }}>{currentLevel.subjects.length}</div>
                     <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '0.2rem' }}>Subjects</div>
                   </div>
@@ -179,7 +179,7 @@ export default function Academics() {
                       {currentLevel.subjects.map((s, idx) => (
                         <div
                           key={s.id}
-                          style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', padding: '0.55rem 1.1rem', borderRadius: '10px', background: idx % 3 === 0 ? 'rgba(13,148,136,0.08)' : idx % 3 === 1 ? '#f8fafb' : 'rgba(15,32,32,0.05)', border: '1px solid rgba(13,148,136,0.12)' }}
+                          style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', padding: '0.55rem 1.1rem', borderRadius: '10px', background: idx % 3 === 0 ? 'rgba(30,58,110,0.08)' : idx % 3 === 1 ? '#f8fafb' : 'rgba(15,32,32,0.05)', border: '1px solid rgba(30,58,110,0.12)' }}
                         >
                           <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: T, flexShrink: 0 }} />
                           <span style={{ fontSize: '14px', fontWeight: 600, color: DARK }}>{s.name}</span>
@@ -241,12 +241,12 @@ export default function Academics() {
 
       {/* ══════════ TEACHING APPROACH ══════════ */}
       {page?.teaching_approach && (
-        <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #122828 100%)`, ...SEC_PAD, position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(13,148,136,0.06) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
+        <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #0f1f3d 100%)`, ...SEC_PAD, position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(30,58,110,0.06) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
           <div className="rw" style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
             <div style={{ maxWidth: '800px', margin: '0 auto' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '14px', backgroundColor: 'rgba(13,148,136,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div style={{ width: '48px', height: '48px', borderRadius: '14px', backgroundColor: 'rgba(30,58,110,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <Users style={{ width: 24, height: 24, color: T }} />
                 </div>
                 <div>
@@ -254,7 +254,7 @@ export default function Academics() {
                   <h2 style={{ fontSize: '2rem', fontWeight: 900, color: '#fff', letterSpacing: '-0.01em' }}>Teaching Approach</h2>
                 </div>
               </div>
-              <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(13,148,136,0.18)', borderRadius: '20px', padding: '2.5rem 3rem', fontSize: '15px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.85 }}>
+              <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(30,58,110,0.18)', borderRadius: '20px', padding: '2.5rem 3rem', fontSize: '15px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.85 }}>
                 {page.teaching_approach.split('\n').filter(p => p.trim()).map((line, i) => (
                   <p key={i} style={{ marginBottom: '0.75rem' }}>{line}</p>
                 ))}
@@ -283,7 +283,7 @@ export default function Academics() {
                     {/* Timeline line */}
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
                       <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: T, flexShrink: 0, marginTop: '4px' }} />
-                      {i < arr.length - 1 && <div style={{ width: '2px', flex: 1, backgroundColor: 'rgba(13,148,136,0.15)', marginTop: '4px', minHeight: '24px' }} />}
+                      {i < arr.length - 1 && <div style={{ width: '2px', flex: 1, backgroundColor: 'rgba(30,58,110,0.15)', marginTop: '4px', minHeight: '24px' }} />}
                     </div>
                     <div style={{ paddingBottom: i < arr.length - 1 ? '1.25rem' : 0 }}>
                       {label ? (

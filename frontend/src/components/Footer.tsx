@@ -5,9 +5,10 @@ import { getFooter, subscribeNewsletter } from '../api';
 import { useTenant } from '../contexts/TenantContext';
 import type { FooterData } from '../types';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
-const DARK2 = '#152828';
+const NAVY = '#1e3a6e';
+const DARK = '#0f1f3d';
+const DARK2 = '#0a1628';
+const GOLD = '#c8960c';
 
 const SOCIAL_ICONS: Record<string, ReactElement> = {
   Fb: (
@@ -30,7 +31,7 @@ const SOCIAL_ICONS: Record<string, ReactElement> = {
   Yt: (
     <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
       <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" />
-      <polygon fill="#0f2020" points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" />
+      <polygon fill={DARK} points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" />
     </svg>
   ),
 };
@@ -44,7 +45,7 @@ function SocialLink({ href, label }: { href: string; label: string }) {
       title={label}
       className="w-9 h-9 rounded-lg flex items-center justify-center text-white transition-colors"
       style={{ backgroundColor: 'rgba(255,255,255,0.07)' }}
-      onMouseEnter={e => { (e.currentTarget).style.backgroundColor = T; }}
+      onMouseEnter={e => { (e.currentTarget).style.backgroundColor = GOLD; }}
       onMouseLeave={e => { (e.currentTarget).style.backgroundColor = 'rgba(255,255,255,0.07)'; }}
     >
       {SOCIAL_ICONS[label] ?? <span className="text-xs font-bold">{label}</span>}
@@ -88,17 +89,23 @@ export default function Footer() {
   const links = DEFAULT_LINKS;
 
   return (
-    <footer style={{ backgroundColor: DARK, color: '#9ca3af', borderTop: `1px solid rgba(13,148,136,0.2)` }}>
+    <footer style={{ backgroundColor: DARK, color: '#9ca3af', borderTop: `1px solid ${NAVY}` }}>
       <div className="footer-inner" style={{ maxWidth: '1100px', margin: '0 auto', padding: '3.5rem 3rem 1.5rem' }}>
         <div className="rg-footer" style={{ gap: '2.5rem', marginBottom: '2.5rem' }}>
 
           {/* Brand */}
           <div className="footer-brand">
             <Link to="/" className="flex items-center gap-2.5 mb-4">
-              <img src="/logo.png" alt="Torrential Academy" style={{ width: '40px', height: '40px', objectFit: 'contain', flexShrink: 0 }} />
+              <div style={{ width: 40, height: 40, overflow: 'hidden', flexShrink: 0 }}>
+                <img
+                  src="/logo.png"
+                  alt="Torrential EduBase"
+                  style={{ width: 40, height: 65, objectFit: 'cover', objectPosition: 'top center' }}
+                />
+              </div>
               <div className="leading-tight">
                 <span className="block text-white font-bold text-sm">{data?.school_name || 'Torrential'}</span>
-                <span className="block text-[10px] font-semibold uppercase tracking-wider" style={{ color: T }}>Academy</span>
+                <span className="block text-[10px] font-semibold uppercase tracking-wider" style={{ color: GOLD }}>EduBase</span>
               </div>
             </Link>
             <p className="text-sm leading-relaxed mb-5 text-gray-400">
@@ -122,7 +129,7 @@ export default function Footer() {
                     to={l.url}
                     className="text-sm text-gray-400 hover:text-white transition-colors flex items-center gap-1.5"
                   >
-                    <span style={{ color: T }}>›</span> {l.title}
+                    <span style={{ color: GOLD }}>›</span> {l.title}
                   </Link>
                 </li>
               ))}
@@ -135,19 +142,19 @@ export default function Footer() {
             <ul className="space-y-3.5">
               {(data?.address || !data) && (
                 <li className="flex items-start gap-2.5 text-sm">
-                  <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: T }} />
+                  <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: GOLD }} />
                   <span>{data?.address || 'Accra, Greater Accra, Ghana'}</span>
                 </li>
               )}
               {(data?.phone || !data) && (
                 <li className="flex items-center gap-2.5 text-sm">
-                  <Phone className="w-4 h-4 flex-shrink-0" style={{ color: T }} />
+                  <Phone className="w-4 h-4 flex-shrink-0" style={{ color: GOLD }} />
                   <span>{data?.phone || '+233 24 000 0000'}</span>
                 </li>
               )}
               {data?.email && (
                 <li className="flex items-center gap-2.5 text-sm">
-                  <Mail className="w-4 h-4 flex-shrink-0" style={{ color: T }} />
+                  <Mail className="w-4 h-4 flex-shrink-0" style={{ color: GOLD }} />
                   <span>{data.email}</span>
                 </li>
               )}
@@ -159,7 +166,7 @@ export default function Footer() {
             <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Newsletter</h4>
             <p className="text-sm text-gray-400 mb-4">Get school updates, news, and announcements delivered to your inbox.</p>
             {subDone ? (
-              <p className="text-sm font-medium" style={{ color: T }}>{subMsg}</p>
+              <p className="text-sm font-medium" style={{ color: GOLD }}>{subMsg}</p>
             ) : (
               <form onSubmit={handleSubscribe} className="space-y-2">
                 <input
@@ -169,14 +176,14 @@ export default function Footer() {
                   placeholder="Your email address"
                   required
                   className="outline-none text-white"
-                  style={{ width: '100%', backgroundColor: DARK2, border: '1px solid rgba(13,148,136,0.25)', borderRadius: '0.5rem', padding: '0.75rem 1rem', fontSize: '14px' }}
+                  style={{ width: '100%', backgroundColor: DARK2, border: `1px solid ${NAVY}`, borderRadius: '0.5rem', padding: '0.75rem 1rem', fontSize: '14px' }}
                 />
                 <button
                   type="submit"
                   className="font-semibold transition-colors text-white"
-                  style={{ width: '100%', backgroundColor: T, borderRadius: '0.5rem', padding: '0.75rem 1rem', fontSize: '14px' }}
-                  onMouseEnter={e => { (e.currentTarget).style.backgroundColor = '#0f766e'; }}
-                  onMouseLeave={e => { (e.currentTarget).style.backgroundColor = T; }}
+                  style={{ width: '100%', backgroundColor: GOLD, borderRadius: '0.5rem', padding: '0.75rem 1rem', fontSize: '14px' }}
+                  onMouseEnter={e => { (e.currentTarget).style.backgroundColor = '#a67a0a'; }}
+                  onMouseLeave={e => { (e.currentTarget).style.backgroundColor = GOLD; }}
                 >
                   Subscribe
                 </button>
@@ -188,7 +195,7 @@ export default function Footer() {
 
         {/* Map */}
         {data?.map_embed && (
-          <div style={{ marginBottom: '2rem', borderRadius: '14px', overflow: 'hidden', border: '1px solid rgba(13,148,136,0.2)' }}>
+          <div style={{ marginBottom: '2rem', borderRadius: '14px', overflow: 'hidden', border: `1px solid ${NAVY}` }}>
             <div
               dangerouslySetInnerHTML={{ __html: data.map_embed }}
               className="[&>iframe]:w-full [&>iframe]:block"
@@ -204,7 +211,9 @@ export default function Footer() {
           <span>
             {data?.copyright_text || `© ${new Date().getFullYear()} Torrential Academy. All rights reserved.`}
           </span>
-          <Link to="/contact" className="hover:text-white transition-colors">Contact Us</Link>
+          <span>
+            Built by <span style={{ color: GOLD, fontWeight: 600 }}>Torrential Technologies</span>
+          </span>
         </div>
       </div>
 

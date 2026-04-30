@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { TrendingUp } from 'lucide-react';
 import { getPlatformRevenue } from '../../api';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
+const T = '#1e3a6e';
+const DARK = '#0f1f3d';
 
 interface MonthData { month: string; revenue: number }
 

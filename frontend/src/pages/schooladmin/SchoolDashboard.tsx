@@ -4,8 +4,8 @@ import { Globe, Settings, LogOut, Edit, Image, FileText, Users, BookOpen, Messag
 import { schoolApi } from '../../api';
 import { useTenant } from '../../contexts/TenantContext';
 
-const T = '#0d9488';
-const DARK = '#0f2020';
+const T = '#1e3a6e';
+const DARK = '#0f1f3d';
 
 interface Me { username: string; email: string; is_staff: boolean; school: string | null; tier: string | null }
 
@@ -84,7 +84,7 @@ export default function SchoolDashboard() {
         </div>
 
         {/* Django Admin Link */}
-        <div style={{ background: `linear-gradient(135deg, ${DARK}, #0a1a1a)`, borderRadius: 14, padding: '1.5rem 2rem', marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+        <div style={{ background: `linear-gradient(135deg, ${DARK}, #0a1220)`, borderRadius: 14, padding: '1.5rem 2rem', marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div>
             <div style={{ color: '#fff', fontWeight: 700, fontSize: '1rem' }}>Django Admin Panel</div>
             <div style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13 }}>Full content management with file uploads and advanced settings</div>
@@ -111,7 +111,7 @@ export default function SchoolDashboard() {
 
         {/* Upgrade notice for starter */}
         {me.tier === 'starter' && (
-          <div style={{ marginTop: 24, background: `rgba(13,148,136,0.06)`, border: `1px solid rgba(13,148,136,0.2)`, borderRadius: 12, padding: '1.2rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+          <div style={{ marginTop: 24, background: `rgba(30,58,110,0.06)`, border: `1px solid rgba(30,58,110,0.2)`, borderRadius: 12, padding: '1.2rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
             <div>
               <div style={{ fontWeight: 700, color: DARK, fontSize: '0.9rem' }}>Upgrade to Growth or Pro</div>
               <div style={{ color: '#6b7280', fontSize: 13 }}>Unlock student records, attendance, fee collection, and more.</div>
