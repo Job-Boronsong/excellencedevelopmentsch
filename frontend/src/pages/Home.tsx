@@ -42,10 +42,7 @@ export default function Home() {
       .catch(() => setLoading(false));
   }, [schoolApiBase]);
 
-  const slides = (data?.slides || []).filter(s => {
-    const t = s.title?.trim() || '';
-    return t.length > 8 && t.includes(' ');
-  });
+  const slides = (data?.slides || []).filter(s => !!s.title?.trim());
 
   useEffect(() => {
     if (slides.length < 2) return;
@@ -67,7 +64,7 @@ export default function Home() {
       <section className="relative overflow-hidden" style={{ minHeight: '100vh', backgroundColor: DARK }}>
 
         {/* Background image or gradient */}
-        {slide ? (
+        {slide?.image ? (
           <div className="absolute inset-0">
             <img src={slide.image} alt={slide.title} className="w-full h-full object-cover" />
             <div className="absolute inset-0" style={{ background: 'linear-gradient(120deg, rgba(15,32,32,0.97) 0%, rgba(15,32,32,0.85) 50%, rgba(15,32,32,0.5) 100%)' }} />
@@ -162,7 +159,7 @@ export default function Home() {
             <div className="relative w-full max-w-sm">
               {/* Main card */}
               <div className="rounded-3xl overflow-hidden shadow-2xl" style={{ border: '1px solid rgba(0,150,199,0.25)', background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(8px)' }}>
-                {slide ? (
+                {slide?.image ? (
                   <img src={slide.image} alt="School" className="w-full h-72 object-cover" />
                 ) : (
                   <div className="w-full h-72 flex flex-col items-center justify-center gap-4" style={{ background: 'linear-gradient(135deg, rgba(0,150,199,0.15) 0%, rgba(0,150,199,0.05) 100%)' }}>

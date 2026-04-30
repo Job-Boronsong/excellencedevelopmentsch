@@ -9,6 +9,7 @@ class HeroSlide(models.Model):
     title = models.CharField(max_length=100)
     subtitle = models.CharField(max_length=200, blank=True)
     image = models.ImageField(upload_to="hero_slides/", blank=True, null=True)
+    image_url = models.URLField(blank=True, help_text="External image URL (used when no file is uploaded)")
     button_text = models.CharField(max_length=50, blank=True)
     button_link = models.URLField(blank=True)
 

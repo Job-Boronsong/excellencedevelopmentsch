@@ -89,27 +89,31 @@ class Command(BaseCommand):
                 'subtitle': 'A premier school in Ghana dedicated to academic excellence, character development, and shaping well-rounded global citizens.',
                 'button_text': 'Apply Now',
                 'button_link': '/admissions',
+                'image_url': 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1400&q=80',
             },
             {
                 'title': 'Where Every Child Discovers Their Potential',
                 'subtitle': 'From Creche to JHS 3 — nurturing young minds with a curriculum built for the 21st century.',
                 'button_text': 'Discover Our School',
                 'button_link': '/about',
+                'image_url': 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=1400&q=80',
             },
             {
                 'title': 'Admissions Open — 2025/2026 Academic Year',
                 'subtitle': 'Limited spaces available across all levels. Join our growing family of high-achieving students today.',
                 'button_text': 'View Requirements',
                 'button_link': '/admissions',
+                'image_url': 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1400&q=80',
             },
         ]
         for slide in slides_data:
-            HeroSlide.objects.get_or_create(
+            HeroSlide.objects.update_or_create(
                 title=slide['title'],
                 defaults={
                     'subtitle': slide['subtitle'],
                     'button_text': slide['button_text'],
                     'button_link': slide['button_link'],
+                    'image_url': slide['image_url'],
                 }
             )
         self.stdout.write('  Homepage + Hero Slides ✓')
