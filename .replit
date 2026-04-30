@@ -44,33 +44,13 @@ outputType = "console"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd excellencedevelopmentsch && python manage.py runserver 0.0.0.0:8001"
+args = "cd excellencedevelopmentsch && python manage.py runserver 127.0.0.1:8001"
 
 [[ports]]
 localPort = 5000
 externalPort = 80
 
-[[ports]]
-localPort = 5001
-externalPort = 3001
-
-[[ports]]
-localPort = 5002
-externalPort = 3002
-
-[[ports]]
-localPort = 8000
-externalPort = 8000
-
-[[ports]]
-localPort = 8001
-externalPort = 3003
-
-[[ports]]
-localPort = 23636
-externalPort = 3000
-
 [deployment]
-deploymentTarget = "vm"
+deploymentTarget = "autoscale"
 run = ["bash", "-c", "cd excellencedevelopmentsch && gunicorn --bind=0.0.0.0:5000 --reuse-port --workers=2 --timeout=120 excellencedevelopmentsch.wsgi:application"]
 build = ["bash", "-c", "cd frontend && npm install && npm run build && cd ../excellencedevelopmentsch && python manage.py migrate_schemas --shared --noinput && python manage.py migrate_schemas --noinput && python manage.py collectstatic --noinput --skip-checks"]
