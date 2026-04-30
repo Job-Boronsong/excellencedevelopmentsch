@@ -45,10 +45,13 @@ export const getPlatformSchools = () => api.get('/platform/schools/');
 export const getPlatformSchoolDetail = (pk: number) => api.get(`/platform/schools/${pk}/`);
 export const suspendSchool = (pk: number) => api.post(`/platform/schools/${pk}/suspend/`);
 export const activateSchool = (pk: number) => api.post(`/platform/schools/${pk}/activate/`);
+export const changeSchoolTier = (pk: number, tier: string) => api.post(`/platform/schools/${pk}/tier/`, { tier });
 export const getPlatformRevenue = () => api.get('/platform/revenue/');
 export const getPlans = () => api.get('/plans/');
 export const registerSchool = (data: object) => api.post('/register/', data);
 export const platformLogin = (username: string, password: string) =>
   api.post('/auth/login/', { username, password });
+
+export const getSchoolStats = (base: string) => schoolApi(base).get('/stats/');
 
 export default api;

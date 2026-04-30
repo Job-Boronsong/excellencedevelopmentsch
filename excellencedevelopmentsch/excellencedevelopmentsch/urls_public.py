@@ -43,7 +43,7 @@ class SchoolAPIGateway(View):
             HomepageView, AboutView, AcademicsView, SchoolLifeView,
             GalleryView, NewsListView, NewsDetailView,
             AdmissionsView, ContactView, FooterView,
-            NewsletterSubscribeView, HeroSlideListView,
+            NewsletterSubscribeView, HeroSlideListView, SchoolStatsView,
         )
         from tenants.api import SchoolAuthView, SchoolMeView
 
@@ -61,6 +61,7 @@ class SchoolAPIGateway(View):
             'newsletter/subscribe/': NewsletterSubscribeView,
             'auth/login/': SchoolAuthView,
             'auth/me/': SchoolMeView,
+            'stats/': SchoolStatsView,
         }
 
         # Handle news/<slug>/
@@ -78,7 +79,7 @@ class SchoolAPIGateway(View):
 
 from superadmin.api import (
     PlatformOverviewView, SchoolListView, SchoolDetailView,
-    SchoolSuspendView, SchoolActivateView, RevenueView,
+    SchoolSuspendView, SchoolActivateView, SchoolChangeTierView, RevenueView,
 )
 from tenants.api import SchoolRegisterView, SchoolOnboardView
 from billing.api import PaystackInitView, PaystackWebhookView, PlansListView
@@ -97,6 +98,7 @@ urlpatterns = [
     path('api/platform/schools/<int:pk>/', SchoolDetailView.as_view()),
     path('api/platform/schools/<int:pk>/suspend/', SchoolSuspendView.as_view()),
     path('api/platform/schools/<int:pk>/activate/', SchoolActivateView.as_view()),
+    path('api/platform/schools/<int:pk>/tier/', SchoolChangeTierView.as_view()),
     path('api/platform/revenue/', RevenueView.as_view()),
 
     path('api/register/', SchoolRegisterView.as_view()),

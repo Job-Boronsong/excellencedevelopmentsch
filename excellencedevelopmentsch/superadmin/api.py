@@ -120,6 +120,22 @@ class SchoolActivateView(APIView):
             return Response({'error': 'Not found.'}, status=404)
 
 
+class SchoolChangeTierView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, pk):
+        tier = request.data.get('tier')
+        if tier not in ['starter', 'growth', 'pro']:
+            return Response({'error': 'Invalid tier. Choose starter, growth, or pro.'}, status=400)
+        try:
+            c = Client.objects.get(pk=pk)
+            c.tier = tier
+            c.save()
+            return Response({'message': f'{c.school_name} moved to {tier} tier.'})
+        except Client.DoesNotExist:
+            return Response({'error': 'Not found.'}, status=404)
+
+
 class RevenueView(APIView):
     permission_classes = [IsAdminUser]
 
@@ -136,4 +152,9 @@ class RevenueView(APIView):
             ).aggregate(total=Sum('amount_ghs'))['total'] or 0
             monthly.append({'month': f"{year}-{month:02d}", 'revenue': float(total)})
         monthly.reverse()
-        return Response({'monthly': monthly})
+
+        by_tier = {}
+        for tier in ['starter', 'growth', 'pro']:
+            by_tier[tier] = Client.objects.filter(tier=tier).exclude(schema_name='public').count()
+
+        return Response({'monthly': monthly, 'by_tier': by_tier})

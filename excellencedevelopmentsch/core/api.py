@@ -156,3 +156,52 @@ class NewsletterSubscribeView(APIView):
             msg = 'Subscribed successfully!' if created else 'You are already subscribed.'
             return Response({'message': msg}, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class SchoolStatsView(APIView):
+    def get(self, request):
+        total_admissions = Admission.objects.count()
+        pending_admissions = Admission.objects.filter(status='pending').count()
+        total_news = News.objects.count()
+        published_news = News.objects.filter(published=True).count()
+        total_gallery = GalleryImage.objects.count()
+        total_contacts = ContactMessage.objects.count()
+        total_subscribers = NewsletterSubscriber.objects.count()
+
+        recent_admissions = list(
+            Admission.objects.order_by('-created_at')[:5].values(
+                'id', 'full_name', 'class_applying', 'status', 'created_at'
+            )
+        )
+        for a in recent_admissions:
+            if a.get('created_at'):
+                a['created_at'] = a['created_at'].strftime('%b %d, %Y')
+
+        recent_news = list(
+            News.objects.order_by('-created_at')[:4].values(
+                'id', 'title', 'slug', 'published', 'created_at'
+            )
+        )
+        for n in recent_news:
+            if n.get('created_at'):
+                n['created_at'] = n['created_at'].strftime('%b %d, %Y')
+
+        return Response({
+            'admissions': {
+                'total': total_admissions,
+                'pending': pending_admissions,
+            },
+            'news': {
+                'total': total_news,
+                'published': published_news,
+            },
+            'gallery': {
+                'total': total_gallery,
+            },
+            'contacts': {
+                'total': total_contacts,
+            },
+            'subscribers': total_subscribers,
+            'recent_admissions': recent_admissions,
+            'recent_news': recent_news,
+        })
