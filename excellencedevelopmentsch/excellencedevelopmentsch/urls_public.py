@@ -2,7 +2,10 @@ from django.contrib import admin
 from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, JsonResponse
+from django.views import View
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
 import os
 
 
@@ -11,6 +14,66 @@ def spa_view(request, path=''):
     if not os.path.exists(index_path):
         raise Http404("React build not found.")
     return FileResponse(open(index_path, 'rb'), content_type='text/html')
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class SchoolAPIGateway(View):
+    """
+    Routes /api/school/<schema>/<api_path> to the correct tenant-aware view.
+    Used in single-domain production deployments (no subdomain per school).
+    The Vite dev proxy handles this in development; this view handles production.
+    """
+
+    def dispatch(self, request, schema, api_path=''):
+        from tenants.models import Client
+        from django.db import connection
+
+        try:
+            tenant = Client.objects.get(schema_name=schema)
+        except Client.DoesNotExist:
+            return JsonResponse({'error': 'School not found'}, status=404)
+
+        request.tenant = tenant
+        connection.set_schema(schema)
+
+        return self._route(request, api_path)
+
+    def _route(self, request, api_path):
+        from core.api import (
+            HomepageView, AboutView, AcademicsView, SchoolLifeView,
+            GalleryView, NewsListView, NewsDetailView,
+            AdmissionsView, ContactView, FooterView,
+            NewsletterSubscribeView, HeroSlideListView,
+        )
+        from tenants.api import SchoolAuthView, SchoolMeView
+
+        route_map = {
+            'homepage/': HomepageView,
+            'hero-slides/': HeroSlideListView,
+            'about/': AboutView,
+            'academics/': AcademicsView,
+            'school-life/': SchoolLifeView,
+            'gallery/': GalleryView,
+            'news/': NewsListView,
+            'admissions/': AdmissionsView,
+            'contact/': ContactView,
+            'footer/': FooterView,
+            'newsletter/subscribe/': NewsletterSubscribeView,
+            'auth/login/': SchoolAuthView,
+            'auth/me/': SchoolMeView,
+        }
+
+        # Handle news/<slug>/
+        if api_path.startswith('news/') and api_path != 'news/':
+            parts = api_path.rstrip('/').split('/')
+            if len(parts) == 2 and parts[1]:
+                return NewsDetailView.as_view()(request, slug=parts[1])
+
+        view_class = route_map.get(api_path)
+        if view_class:
+            return view_class.as_view()(request)
+
+        return JsonResponse({'error': 'Not found'}, status=404)
 
 
 from superadmin.api import (
@@ -40,6 +103,9 @@ urlpatterns = [
     path('api/plans/', PlansListView.as_view()),
     path('api/billing/init/', PaystackInitView.as_view()),
     path('api/billing/webhook/', PaystackWebhookView.as_view()),
+
+    # School API gateway for single-domain deployments
+    path('api/school/<str:schema>/<path:api_path>', SchoolAPIGateway.as_view()),
 
     re_path(r'^(?!api/|admin/|static/|media/).*$', spa_view),
 ]
