@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
+import { useTenant } from '../contexts/TenantContext';
+import { getSchoolProfile } from '../api';
 
-const NAVY = '#0096c7';
 const DARK = '#012a4a';
 const GOLD = '#c8960c';
+const BLUE = '#0096c7';
 
 const NAV = [
   { to: '/', label: 'Home' },
@@ -16,76 +18,109 @@ const NAV = [
   { to: '/contact', label: 'Contact' },
 ];
 
+interface SchoolProfile { school_name: string; tagline: string }
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const { schoolApiBase, mode } = useTenant();
+  const [profile, setProfile] = useState<SchoolProfile | null>(null);
+
+  useEffect(() => {
+    if (mode === 'school') {
+      getSchoolProfile(schoolApiBase)
+        .then(r => setProfile(r.data))
+        .catch(() => null);
+    }
+  }, [schoolApiBase, mode]);
 
   const active = (to: string) =>
     pathname === to || (to !== '/' && pathname.startsWith(to));
 
+  const schoolName = profile?.school_name || 'School';
+  const nameParts = schoolName.split(' ');
+  const firstName = nameParts[0];
+  const restName = nameParts.slice(1).join(' ');
+
   return (
     <header
       className="sticky top-0 z-50 w-full"
-      style={{ backgroundColor: DARK, borderBottom: `1px solid ${NAVY}`, boxShadow: '0 2px 12px rgba(0,0,0,0.35)' }}
+      style={{ backgroundColor: DARK, borderBottom: `1px solid ${BLUE}22`, boxShadow: '0 2px 16px rgba(0,0,0,0.4)' }}
     >
-      <div className="nav-bar max-w-7xl mx-auto h-[72px] flex items-center justify-between" style={{ padding: '0 2.5rem' }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', height: 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 2rem' }}>
 
-        {/* Logo — shows emblem only (text part cropped) */}
-        <Link to="/" className="flex items-center gap-2 flex-shrink-0">
-          <div style={{ width: 44, height: 44, overflow: 'hidden', flexShrink: 0 }}>
+        {/* Logo + School Name */}
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0 }}>
+          <div style={{ width: 44, height: 44, overflow: 'hidden', flexShrink: 0, borderRadius: 6 }}>
             <img
               src="/logo.png"
-              alt="Torrential EduBase"
+              alt={schoolName}
               style={{ width: 44, height: 72, objectFit: 'cover', objectPosition: 'top center' }}
             />
           </div>
-          <div className="leading-tight hidden sm:block lg:hidden xl:block">
-            <span className="block text-white font-bold text-sm">Torrential</span>
-            <span className="block text-[11px] font-semibold uppercase tracking-wider" style={{ color: GOLD }}>
-              EduBase
+          <div className="hidden sm:block" style={{ lineHeight: 1.2 }}>
+            <span style={{ display: 'block', color: '#fff', fontWeight: 800, fontSize: 14, letterSpacing: '-0.01em' }}>
+              {firstName}
             </span>
+            {restName && (
+              <span style={{ display: 'block', color: GOLD, fontWeight: 700, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                {restName}
+              </span>
+            )}
           </div>
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center" style={{ gap: '2.5rem' }}>
+        <nav className="hidden lg:flex" style={{ alignItems: 'center', gap: '2rem' }}>
           {NAV.map(({ to, label }) => (
             <Link
               key={to}
               to={to}
-              className="relative pb-1 whitespace-nowrap transition-colors"
               style={{
-                fontSize: '15px',
-                fontWeight: active(to) ? '600' : '500',
-                color: active(to) ? GOLD : 'rgba(255,255,255,0.78)',
+                position: 'relative',
+                paddingBottom: 4,
+                fontSize: 14,
+                fontWeight: active(to) ? 700 : 500,
+                color: active(to) ? GOLD : 'rgba(255,255,255,0.80)',
+                textDecoration: 'none',
+                whiteSpace: 'nowrap',
+                transition: 'color 0.15s',
               }}
             >
               {label}
               {active(to) && (
-                <span
-                  className="absolute left-0 bottom-0 w-full"
-                  style={{ height: '2px', backgroundColor: GOLD, borderRadius: '2px' }}
-                />
+                <span style={{ position: 'absolute', left: 0, bottom: 0, width: '100%', height: 2, backgroundColor: GOLD, borderRadius: 2 }} />
               )}
             </Link>
           ))}
         </nav>
 
-        {/* Mobile toggle */}
-        <button
-          className="lg:hidden p-2 text-white"
-          onClick={() => setOpen(o => !o)}
-          aria-label="Toggle menu"
-        >
-          {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        {/* CTA + Mobile toggle */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Link
+            to="/admissions"
+            className="hidden lg:block"
+            style={{ backgroundColor: GOLD, color: '#fff', fontWeight: 700, fontSize: 13, padding: '8px 18px', borderRadius: 8, textDecoration: 'none' }}
+          >
+            Apply Now
+          </Link>
+
+          <button
+            className="lg:hidden"
+            onClick={() => setOpen(o => !o)}
+            style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', padding: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            aria-label="Toggle menu"
+          >
+            {open ? <X style={{ width: 22, height: 22 }} /> : <Menu style={{ width: 22, height: 22 }} />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile drawer */}
       {open && (
         <div
           className="lg:hidden"
-          style={{ backgroundColor: DARK, borderTop: `1px solid ${NAVY}`, padding: '0.75rem 1.5rem 1rem' }}
+          style={{ backgroundColor: DARK, borderTop: `1px solid ${BLUE}33`, padding: '0.5rem 1.25rem 1rem' }}
         >
           {NAV.map(({ to, label }) => (
             <Link
@@ -94,18 +129,26 @@ export default function Navbar() {
               onClick={() => setOpen(false)}
               style={{
                 display: 'block',
-                padding: '0.65rem 1rem',
-                borderRadius: '10px',
-                fontSize: '15px',
+                padding: '0.7rem 1rem',
+                borderRadius: 10,
+                fontSize: 15,
                 fontWeight: active(to) ? 700 : 500,
-                color: active(to) ? GOLD : 'rgba(255,255,255,0.80)',
+                color: active(to) ? GOLD : 'rgba(255,255,255,0.82)',
                 backgroundColor: active(to) ? 'rgba(200,150,12,0.12)' : 'transparent',
-                marginBottom: '2px',
+                textDecoration: 'none',
+                marginBottom: 2,
               }}
             >
               {label}
             </Link>
           ))}
+          <Link
+            to="/admissions"
+            onClick={() => setOpen(false)}
+            style={{ display: 'block', marginTop: 10, backgroundColor: GOLD, color: '#fff', fontWeight: 700, fontSize: 14, padding: '10px 0', borderRadius: 10, textAlign: 'center', textDecoration: 'none' }}
+          >
+            Apply Now
+          </Link>
         </div>
       )}
     </header>

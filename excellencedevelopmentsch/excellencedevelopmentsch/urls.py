@@ -18,6 +18,7 @@ from core.api import (
     GalleryView, NewsListView, NewsDetailView,
     AdmissionsView, ContactView, FooterView,
     NewsletterSubscribeView, HeroSlideListView, SchoolStatsView,
+    SchoolProfileView,
 )
 from tenants.api import SchoolAuthView, SchoolMeView
 
@@ -37,6 +38,7 @@ tenant_api = [
     path('auth/login/', SchoolAuthView.as_view()),
     path('auth/me/', SchoolMeView.as_view()),
     path('stats/', SchoolStatsView.as_view()),
+    path('profile/', SchoolProfileView.as_view()),
 ]
 
 urlpatterns = [

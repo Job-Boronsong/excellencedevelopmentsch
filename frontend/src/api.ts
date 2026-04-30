@@ -53,5 +53,6 @@ export const platformLogin = (username: string, password: string) =>
   api.post('/auth/login/', { username, password });
 
 export const getSchoolStats = (base: string) => schoolApi(base).get('/stats/');
+export const getSchoolProfile = (base: string) => schoolApi(base).get('/profile/');
 
 export default api;

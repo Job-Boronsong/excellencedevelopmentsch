@@ -1,0 +1,371 @@
+"""
+Seed realistic content for Torrential Academy tenant.
+Run: python manage.py seed_school_content
+"""
+from django.core.management.base import BaseCommand
+from django_tenants.utils import schema_context
+
+
+SCHEMA = 'torrentialacademy'
+
+
+class Command(BaseCommand):
+    help = 'Seed sample content for Torrential Academy'
+
+    def handle(self, *args, **options):
+        with schema_context(SCHEMA):
+            self._seed_footer()
+            self._seed_homepage()
+            self._seed_about()
+            self._seed_academics()
+            self._seed_news()
+            self._seed_events()
+            self._seed_gallery()
+            self._seed_admission_settings()
+            self._seed_testimonials()
+        self.stdout.write(self.style.SUCCESS('✅ Torrential Academy content seeded successfully.'))
+
+    # ─────────────────────────────────────────────────────────────
+    def _seed_footer(self):
+        from core.models import Footer, FooterQuickLink
+        footer, _ = Footer.objects.update_or_create(
+            school_name='Torrential Academy',
+            defaults={
+                'description': 'A premier early-childhood-through-JHS institution in Accra, dedicated to academic excellence, character development, and shaping well-rounded global citizens.',
+                'address': 'P.O. Box AT 123, Achimota, Accra, Greater Accra Region, Ghana',
+                'phone': '+233 30 000 1234',
+                'email': 'info@torrentialacademy.com',
+                'whatsapp': '+233300001234',
+                'facebook': 'https://facebook.com/torrentialacademy',
+                'instagram': 'https://instagram.com/torrentialacademy',
+                'twitter': '',
+                'youtube': '',
+                'copyright_text': '© 2026 Torrential Academy. All rights reserved.',
+            }
+        )
+        if not footer.quick_links.exists():
+            links = [
+                ('Home', '/'),
+                ('About Us', '/about'),
+                ('Academics', '/academics'),
+                ('Admissions', '/admissions'),
+                ('News & Events', '/news'),
+                ('Gallery', '/gallery'),
+                ('Contact Us', '/contact'),
+            ]
+            for i, (title, url) in enumerate(links):
+                FooterQuickLink.objects.get_or_create(footer=footer, title=title, defaults={'url': url, 'order': i})
+        self.stdout.write('  Footer ✓')
+
+    # ─────────────────────────────────────────────────────────────
+    def _seed_homepage(self):
+        from core.models import HomepageSection, HeroSlide
+        HomepageSection.objects.update_or_create(
+            pk=1,
+            defaults={
+                'welcome_title': 'Welcome to Torrential Academy',
+                'welcome_text': (
+                    'Established in 2000, Torrential Academy is one of Accra\'s leading private schools, '
+                    'offering a world-class education from Creche through Junior High School. '
+                    'We combine rigorous academics with a nurturing environment to help every child '
+                    'discover their unique potential and develop the character needed to thrive in a rapidly changing world.'
+                ),
+                'mission': (
+                    'To provide an exceptional, student-centred education that fosters critical thinking, '
+                    'creativity, and a love of learning — equipping our graduates to excel in senior high '
+                    'school and beyond.'
+                ),
+                'vision': (
+                    'To be the most trusted and transformative school community in Ghana, producing '
+                    'confident, compassionate, and globally competitive citizens.'
+                ),
+                'core_values': 'Excellence, Integrity, Respect, Innovation, Community',
+            }
+        )
+
+        slides_data = [
+            {
+                'title': 'Empowering the Next Generation of Leaders',
+                'subtitle': 'A premier school in Ghana dedicated to academic excellence, character development, and shaping well-rounded global citizens.',
+                'button_text': 'Apply Now',
+                'button_link': '/admissions',
+            },
+            {
+                'title': 'Where Every Child Discovers Their Potential',
+                'subtitle': 'From Creche to JHS 3 — nurturing young minds with a curriculum built for the 21st century.',
+                'button_text': 'Discover Our School',
+                'button_link': '/about',
+            },
+            {
+                'title': 'Admissions Open — 2025/2026 Academic Year',
+                'subtitle': 'Limited spaces available across all levels. Join our growing family of high-achieving students today.',
+                'button_text': 'View Requirements',
+                'button_link': '/admissions',
+            },
+        ]
+        for slide in slides_data:
+            HeroSlide.objects.get_or_create(
+                title=slide['title'],
+                defaults={
+                    'subtitle': slide['subtitle'],
+                    'button_text': slide['button_text'],
+                    'button_link': slide['button_link'],
+                }
+            )
+        self.stdout.write('  Homepage + Hero Slides ✓')
+
+    # ─────────────────────────────────────────────────────────────
+    def _seed_about(self):
+        from core.models import AboutPage, Testimonial
+        AboutPage.objects.update_or_create(
+            pk=1,
+            defaults={
+                'school_background': (
+                    'Founded in 2000 by a group of passionate educators and community leaders, '
+                    'Torrential Academy began as a small nursery school in Achimota with a single vision: '
+                    'to provide the highest quality education to every child, regardless of background.\n\n'
+                    'Over the past two decades, we have grown into a full-fledged institution serving over 500 '
+                    'students from Creche through Junior High School. Our alumni are represented in the top Senior '
+                    'High Schools across Ghana and have consistently achieved outstanding BECE results.\n\n'
+                    'We are proud of our diverse school community — students, teachers, parents and alumni — '
+                    'who together create a vibrant, supportive and ambitious learning environment.'
+                ),
+                'mission': (
+                    'To provide an exceptional, student-centred education that fosters critical thinking, '
+                    'creativity, and a love of learning — equipping our graduates to excel in senior high school and beyond.'
+                ),
+                'vision': (
+                    'To be the most trusted and transformative school community in Ghana, producing confident, '
+                    'compassionate, and globally competitive citizens.'
+                ),
+                'core_values': 'Excellence, Integrity, Respect, Innovation, Community, Discipline',
+                'proprietor_name': 'Mrs. Akosua Mensah-Torrential',
+                'proprietor_message': (
+                    'Education is the most powerful investment a society can make in its future. '
+                    'At Torrential Academy, we believe that every child is gifted and capable of extraordinary things '
+                    'when placed in the right environment and guided by caring, competent educators.\n\n'
+                    'Since founding this school over twenty years ago, my constant prayer has been to see each '
+                    'student walk out of our gates not just with certificates, but with character, confidence, '
+                    'and a burning desire to make their world better.\n\n'
+                    'We invite you to join our family. Together, we will build something extraordinary.'
+                ),
+                'why_choose_us': (
+                    'Consistent top-10 BECE results in the Greater Accra Region|'
+                    'Small class sizes (maximum 25 students) ensuring individual attention|'
+                    'Experienced and certified teaching staff with continuous professional development|'
+                    'Modern ICT lab, science laboratory, and well-stocked library|'
+                    'Safe, secure, and nurturing campus environment|'
+                    'After-school clubs: robotics, debate, drama, football, and more|'
+                    'Regular parent-teacher engagements and transparent communication|'
+                    'Strong alumni network with placements in top SHS schools nationwide'
+                ),
+            }
+        )
+        self.stdout.write('  About Page ✓')
+
+    # ─────────────────────────────────────────────────────────────
+    def _seed_academics(self):
+        from core.models import AcademicsPage, AcademicLevel, Subject
+
+        AcademicsPage.objects.update_or_create(
+            pk=1,
+            defaults={
+                'curriculum': (
+                    'Torrential Academy follows the Ghana Education Service (GES) curriculum, enriched with '
+                    'additional content in STEM, ICT, and critical thinking. Our programmes span from Creche '
+                    'through Junior High School (JHS 3), providing a seamless educational journey.\n\n'
+                    'We supplement the standard curriculum with international best practices, including project-based '
+                    'learning, inquiry-driven lessons, and regular external assessments to benchmark our students '
+                    'against national and regional standards.'
+                ),
+                'teaching_approach': (
+                    'Our teachers are trained facilitators, not just instructors. We use a learner-centred '
+                    'approach where students actively participate in their own learning through discovery, '
+                    'discussion, and doing.\n\n'
+                    'Every classroom integrates technology, and our teachers receive ongoing professional '
+                    'development to stay current with modern pedagogical practices. We believe in differentiated '
+                    'instruction — meeting each student at their level and moving them forward.'
+                ),
+                'class_structure': (
+                    'Creche (Ages 1–2) → Nursery (Ages 2–3) → KG 1 (Ages 3–4) → KG 2 (Ages 4–5) → '
+                    'Primary 1–6 (Ages 5–11) → JHS 1–3 (Ages 12–15)'
+                ),
+            }
+        )
+
+        levels = [
+            ('Early Childhood (Creche & Nursery)', 0, ['Phonics & Early Reading', 'Number Concepts', 'Creative Arts', 'Motor Skills Development', 'Environmental Studies']),
+            ('Kindergarten (KG 1 & KG 2)', 1, ['Literacy & Reading', 'Numeracy', 'Science Exploration', 'Creative Arts & Craft', 'Physical Education', 'Religious & Moral Education']),
+            ('Lower Primary (P1 – P3)', 2, ['English Language', 'Mathematics', 'Integrated Science', 'Our World & Our People', 'Creative Arts', 'Physical Education', 'French (Introductory)', 'Religious & Moral Education']),
+            ('Upper Primary (P4 – P6)', 3, ['English Language', 'Mathematics', 'Science', 'Social Studies', 'ICT', 'Creative Arts', 'French', 'Religious & Moral Education', 'Physical Education']),
+            ('Junior High School (JHS 1 – JHS 3)', 4, ['English Language', 'Core Mathematics', 'Integrated Science', 'Social Studies', 'ICT', 'French', 'Business Studies', 'Visual Arts / Home Economics', 'Physical Education']),
+        ]
+
+        for name, order, subjects in levels:
+            level, _ = AcademicLevel.objects.get_or_create(name=name, defaults={'order': order})
+            for subj in subjects:
+                Subject.objects.get_or_create(name=subj, level=level)
+
+        self.stdout.write('  Academics ✓')
+
+    # ─────────────────────────────────────────────────────────────
+    def _seed_news(self):
+        from core.models import News
+        articles = [
+            {
+                'title': 'Torrential Academy Achieves Outstanding BECE 2024 Results',
+                'content': (
+                    'We are thrilled to announce that our JHS 3 graduating class of 2024 has achieved '
+                    'remarkable results in the Basic Education Certificate Examination (BECE). '
+                    '98% of our candidates passed with flying colours, with over 70% gaining aggregate 6–15 '
+                    '— placing them among the top performers in the Greater Accra Region.\n\n'
+                    'A special commendation goes to Master Emmanuel Asante and Miss Abena Frimpong, '
+                    'who each achieved perfect aggregate 6 results across all subjects.\n\n'
+                    '"This is a testament to the hard work of our students, the dedication of our teachers, '
+                    'and the unwavering support of our parent community," said Mrs. Mensah-Torrential, '
+                    'the school\'s proprietor.\n\n'
+                    'We congratulate all our graduates and wish them the very best as they transition to '
+                    'Senior High School.'
+                ),
+                'is_active': True,
+                'is_featured': True,
+            },
+            {
+                'title': 'Inter-School Science & Maths Quiz Championship — 2nd Place!',
+                'content': (
+                    'Our talented pupils represented Torrential Academy with distinction at this year\'s '
+                    'Greater Accra Inter-School Science and Mathematics Quiz Championship held at Achimota School.\n\n'
+                    'Competing against 32 other schools, our team of three — drawn from JHS 2 — fought through '
+                    'four rounds to finish as runners-up, answering some of the most challenging mathematics '
+                    'and general science questions posed to any year group.\n\n'
+                    'The team will receive their silver trophy and certificates at a special assembly next week. '
+                    'Training for next year\'s championship begins in January — interested students should speak '
+                    'to their class teacher to register for the selection process.'
+                ),
+                'is_active': True,
+                'is_featured': True,
+            },
+            {
+                'title': 'Annual Speech & Prize-Giving Day — Save the Date!',
+                'content': (
+                    'Parents, guardians and students are cordially invited to our Annual Speech and '
+                    'Prize-Giving Day Ceremony, scheduled for Saturday, 14th June 2026, at the school\'s '
+                    'main assembly ground.\n\n'
+                    'This prestigious event will celebrate the outstanding achievements of our students '
+                    'across academics, sports, and the arts. Awards will be presented in categories including '
+                    'Best Academic Performance, Most Improved Student, Sports Champion, and the '
+                    'prestigious Proprietor\'s Award for overall excellence.\n\n'
+                    'Gates open at 9:00 AM. The ceremony begins at 10:00 AM sharp. '
+                    'Dress code: School uniform for students; smart casual for guests.\n\n'
+                    'Kindly collect your invitation cards from the school office by 6th June 2026.'
+                ),
+                'is_active': True,
+                'is_featured': True,
+            },
+            {
+                'title': 'New Computer Lab Officially Commissioned',
+                'content': (
+                    'Torrential Academy is proud to announce the commissioning of our brand-new, '
+                    'fully-equipped Computer Laboratory — a major milestone in our commitment to '
+                    '21st century education.\n\n'
+                    'The lab features 30 high-performance desktop computers, a high-speed fibre internet '
+                    'connection, an interactive smartboard, and licensed educational software including '
+                    'Microsoft Office 365 Education and coding tools for all levels.\n\n'
+                    'The facility was officially opened by the Ghana Education Service District Director '
+                    'and is now fully operational for all classes from Primary 4 through JHS 3. '
+                    'Younger classes will access dedicated, age-appropriate digital learning tablets '
+                    'within their classrooms.\n\n'
+                    'ICT is no longer optional — it is a core life skill, and we are committed to '
+                    'ensuring every Torrential student is digitally confident.'
+                ),
+                'is_active': True,
+                'is_featured': False,
+            },
+            {
+                'title': 'Admissions Open — 2025/2026 Academic Year',
+                'content': (
+                    'Torrential Academy is now accepting applications for the 2025/2026 academic year '
+                    'across all levels from Creche through JHS 3.\n\n'
+                    'Spaces are strictly limited — we maintain small class sizes to ensure every child '
+                    'receives the attention they deserve. Applications are reviewed on a rolling basis '
+                    'and offers will be made to successful candidates as spaces are filled.\n\n'
+                    'To apply, visit the Admissions page on our website or collect an application form '
+                    'from the school office. Required documents include the child\'s birth certificate, '
+                    'most recent school report (if applicable), and a passport photograph.\n\n'
+                    'For enquiries, contact us at info@torrentialacademy.com or call +233 30 000 1234.'
+                ),
+                'is_active': True,
+                'is_featured': False,
+            },
+        ]
+        for article in articles:
+            News.objects.get_or_create(title=article['title'], defaults={
+                'content': article['content'],
+                'is_active': article['is_active'],
+                'is_featured': article['is_featured'],
+            })
+        self.stdout.write('  News ✓')
+
+    # ─────────────────────────────────────────────────────────────
+    def _seed_events(self):
+        from core.models import Event
+        import datetime
+        events = [
+            ('Annual Speech & Prize-Giving Day', datetime.date(2026, 6, 14), 'Our flagship annual ceremony celebrating academic and extra-curricular excellence. All parents and guardians are warmly invited. Dress code: smart casual.'),
+            ('Inter-House Sports Day', datetime.date(2026, 5, 23), 'A full day of athletic competitions between our four houses — Volta, Densu, Ankobra, and Tano. Come support your child\'s team!'),
+            ('Parent-Teacher Conference — Term 3', datetime.date(2026, 5, 9), 'One-on-one consultations between parents and class teachers to discuss academic progress and set goals for the final term. Please book your slot at the school office.'),
+            ('JHS 3 Mock Examination Begins', datetime.date(2026, 4, 14), 'Our JHS 3 students will begin their pre-BECE mock examinations. Parents are advised to ensure students are well-rested and adequately prepared.'),
+            ('Cultural Arts & Craft Exhibition', datetime.date(2026, 7, 5), 'Students across all levels will display creative works in visual arts, music, and drama. A celebration of talent and Ghanaian cultural heritage.'),
+        ]
+        for title, date, desc in events:
+            Event.objects.get_or_create(title=title, defaults={'date': date, 'description': desc})
+        self.stdout.write('  Events ✓')
+
+    # ─────────────────────────────────────────────────────────────
+    def _seed_gallery(self):
+        from core.models import GalleryCategory
+        categories = [
+            ('Campus Life', 'A glimpse into day-to-day life at Torrential Academy.', 0),
+            ('Sports & Athletics', 'Our students in action on the field and court.', 1),
+            ('Science & Technology', 'Learners exploring the wonders of science and ICT.', 2),
+            ('Arts & Culture', 'Creative expression through music, drama, and visual arts.', 3),
+            ('Graduation & Awards', 'Celebrating the achievements of our students.', 4),
+            ('Community Service', 'Students giving back to the local community.', 5),
+        ]
+        for name, desc, order in categories:
+            GalleryCategory.objects.get_or_create(name=name, defaults={'description': desc, 'order': order})
+        self.stdout.write('  Gallery Categories ✓')
+
+    # ─────────────────────────────────────────────────────────────
+    def _seed_admission_settings(self):
+        from core.models import AdmissionSetting
+        import datetime
+        settings_data = [
+            ('Creche & Nursery', 'Child\'s birth certificate\nParent/guardian ID\nPassport photograph of child\nMedical immunization card', datetime.date(2025, 9, 1), datetime.date(2026, 7, 31)),
+            ('Kindergarten (KG 1 & KG 2)', 'Child\'s birth certificate\nPassport photograph\nPrevious nursery school report (if applicable)\nParent/guardian ID', datetime.date(2025, 9, 1), datetime.date(2026, 7, 31)),
+            ('Primary 1 – Primary 6', 'Child\'s birth certificate\nMost recent school report (end-of-year)\nPassport photograph\nTransfer certificate from previous school (if transferring)', datetime.date(2025, 9, 1), datetime.date(2026, 7, 31)),
+            ('JHS 1 – JHS 3', 'BECE mock results or most recent school report\nBirth certificate\nTransfer certificate\nPassport photograph\nTwo letters of recommendation from previous school', datetime.date(2025, 9, 1), datetime.date(2026, 7, 31)),
+        ]
+        for class_name, req, start, end in settings_data:
+            AdmissionSetting.objects.get_or_create(
+                class_name=class_name,
+                defaults={'requirements': req, 'term_start': start, 'term_end': end}
+            )
+        self.stdout.write('  Admission Settings ✓')
+
+    # ─────────────────────────────────────────────────────────────
+    def _seed_testimonials(self):
+        from core.models import Testimonial
+        testimonials = [
+            ('Mrs. Abena Ofori', 'P4 & JHS 2 Parent', 'Moving our children to Torrential Academy was the best decision we ever made. The teachers genuinely care — they know each child by name and invest in their growth beyond just academics.'),
+            ('Mr. Kwame Asiedu', 'KG 2 Parent', 'From day one, I could see the difference. My daughter went from being shy and reserved to confident and curious. The nurturing environment here is truly exceptional.'),
+            ('Emmanuel Boateng', 'Alumnus — BECE 2022', 'I\'m now in Achimota SHS thanks to the foundation I got at Torrential. My teachers here believed in me even when I didn\'t believe in myself. Forever grateful.'),
+            ('Mrs. Grace Amponsah', 'Nursery & P1 Parent', 'The communication from the school is outstanding. I always know what\'s happening in my child\'s classroom and the regular progress reports are detailed and helpful.'),
+            ('Dr. Samuel Tetteh', 'JHS 3 Parent', 'The academic rigour here is unmatched. My son consistently ranks in the top 5 of his class, and the school\'s preparation for BECE is thorough and strategic. Highly recommend.'),
+        ]
+        for name, child_class, message in testimonials:
+            Testimonial.objects.get_or_create(
+                parent_name=name,
+                defaults={'child_class': child_class, 'message': message, 'is_active': True}
+            )
+        self.stdout.write('  Testimonials ✓')

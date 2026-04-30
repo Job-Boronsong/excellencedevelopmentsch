@@ -147,6 +147,23 @@ class FooterView(APIView):
         return Response({})
 
 
+class SchoolProfileView(APIView):
+    def get(self, request):
+        footer = Footer.objects.first()
+        return Response({
+            'school_name': footer.school_name if footer else 'School',
+            'tagline': footer.description if footer else '',
+            'address': footer.address if footer else '',
+            'phone': footer.phone if footer else '',
+            'email': footer.email if footer else '',
+            'whatsapp': footer.whatsapp if footer else '',
+            'facebook': footer.facebook if footer else '',
+            'instagram': footer.instagram if footer else '',
+            'twitter': footer.twitter if footer else '',
+            'youtube': footer.youtube if footer else '',
+        })
+
+
 class NewsletterSubscribeView(APIView):
     def post(self, request):
         serializer = NewsletterSubscribeSerializer(data=request.data)

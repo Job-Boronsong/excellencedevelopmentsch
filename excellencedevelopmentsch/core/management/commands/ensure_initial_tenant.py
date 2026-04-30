@@ -67,4 +67,7 @@ class Command(BaseCommand):
                 }
             )
 
+        from django.core.management import call_command
+        call_command('seed_school_content', verbosity=0)
+
         self.stdout.write(self.style.SUCCESS('Torrential Academy setup complete.'))

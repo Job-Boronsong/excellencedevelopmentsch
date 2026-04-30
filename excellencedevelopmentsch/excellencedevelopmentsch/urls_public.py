@@ -44,6 +44,7 @@ class SchoolAPIGateway(View):
             GalleryView, NewsListView, NewsDetailView,
             AdmissionsView, ContactView, FooterView,
             NewsletterSubscribeView, HeroSlideListView, SchoolStatsView,
+            SchoolProfileView,
         )
         from tenants.api import SchoolAuthView, SchoolMeView
 
@@ -62,6 +63,7 @@ class SchoolAPIGateway(View):
             'auth/login/': SchoolAuthView,
             'auth/me/': SchoolMeView,
             'stats/': SchoolStatsView,
+            'profile/': SchoolProfileView,
         }
 
         # Handle news/<slug>/
