@@ -32,10 +32,10 @@ function ScrollToTop() {
 function NotFound() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', textAlign: 'center', padding: '2rem' }}>
-      <div style={{ fontSize: 72, fontWeight: 900, color: '#1e3a6e' }}>404</div>
+      <div style={{ fontSize: 72, fontWeight: 900, color: '#0096c7' }}>404</div>
       <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#1f2937', margin: '0.75rem 0' }}>Page Not Found</h1>
       <p style={{ color: '#6b7280', marginBottom: '2rem' }}>The page you are looking for does not exist.</p>
-      <a href="/" style={{ backgroundColor: '#1e3a6e', color: '#fff', padding: '12px 28px', borderRadius: 9, fontWeight: 700, textDecoration: 'none', fontSize: 14 }}>Go to Home</a>
+      <a href="/" style={{ backgroundColor: '#0096c7', color: '#fff', padding: '12px 28px', borderRadius: 9, fontWeight: 700, textDecoration: 'none', fontSize: 14 }}>Go to Home</a>
     </div>
   );
 }

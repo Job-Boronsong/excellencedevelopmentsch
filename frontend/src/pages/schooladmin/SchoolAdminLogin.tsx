@@ -3,8 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useTenant } from '../../contexts/TenantContext';
 import { schoolLogin } from '../../api';
 
-const T = '#1e3a6e';
-const DARK = '#0f1f3d';
+const T = '#0096c7';
+const DARK = '#012a4a';
 
 export default function SchoolAdminLogin() {
   const { schoolApiBase, schema } = useTenant();

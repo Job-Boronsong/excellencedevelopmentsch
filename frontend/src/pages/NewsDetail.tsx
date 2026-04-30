@@ -6,7 +6,7 @@ import { ArrowLeft, Calendar } from 'lucide-react';
 import type { News } from '../types';
 
 const T = '#c8960c';
-const DARK = '#0f1f3d';
+const DARK = '#012a4a';
 
 function Spinner() {
   return <div className="flex items-center justify-center h-64"><div className="spinner" /></div>;

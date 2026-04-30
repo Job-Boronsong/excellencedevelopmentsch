@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 
-const NAVY = '#1e3a6e';
-const DARK = '#0f1f3d';
+const NAVY = '#0096c7';
+const DARK = '#012a4a';
 const GOLD = '#c8960c';
 
 const NAV = [

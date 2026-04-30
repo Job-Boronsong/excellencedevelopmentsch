@@ -6,8 +6,8 @@ import Schools from './Schools';
 import SchoolDetail from './SchoolDetail';
 import Revenue from './Revenue';
 
-const T = '#1e3a6e';
-const DARK = '#0f1f3d';
+const T = '#0096c7';
+const DARK = '#012a4a';
 
 const NAV = [
   { to: '/superadmin', label: 'Overview', icon: LayoutDashboard, exact: true },
@@ -53,7 +53,7 @@ export default function SuperAdminApp() {
               key={to}
               to={to}
               onClick={() => setOpen(false)}
-              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 9, textDecoration: 'none', color: isActive(to, exact) ? '#fff' : 'rgba(255,255,255,0.55)', backgroundColor: isActive(to, exact) ? 'rgba(30,58,110,0.25)' : 'transparent', fontWeight: isActive(to, exact) ? 700 : 500, fontSize: 14, borderLeft: isActive(to, exact) ? `3px solid ${T}` : '3px solid transparent' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 9, textDecoration: 'none', color: isActive(to, exact) ? '#fff' : 'rgba(255,255,255,0.55)', backgroundColor: isActive(to, exact) ? 'rgba(0,150,199,0.25)' : 'transparent', fontWeight: isActive(to, exact) ? 700 : 500, fontSize: 14, borderLeft: isActive(to, exact) ? `3px solid ${T}` : '3px solid transparent' }}
             >
               <Icon style={{ width: 17, height: 17, flexShrink: 0 }} />{label}
             </Link>

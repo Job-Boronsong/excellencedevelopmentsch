@@ -114,9 +114,9 @@ The Vite proxy rewrites `/api/school/torrentialacademy/...` → Django backend w
 
 ## UI Conventions
 
-- Colour tokens (from logo palette):
-  - `NAVY = '#1e3a6e'` — primary brand colour, nav borders, icon backgrounds
-  - `DARK = '#0f1f3d'` — dark section backgrounds, navbar fill
+- Colour tokens:
+  - `SEA / NAVY = '#0096c7'` — primary sea blue, borders, icon backgrounds
+  - `DARK = '#012a4a'` — deep ocean dark backgrounds, navbar fill
   - `GOLD = '#c8960c'` — accent/CTA colour, active links, highlight text, buttons
   - In school page files `T = '#c8960c'` (gold, used for accent text on dark bg)
 - Always use inline `style={{}}` — Tailwind CDN is unreliable in this environment

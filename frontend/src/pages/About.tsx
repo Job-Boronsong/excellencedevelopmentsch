@@ -6,7 +6,7 @@ import { ChevronRight, ChevronLeft, Star } from 'lucide-react';
 import type { AboutPage as AboutData, Testimonial } from '../types';
 
 const T = '#c8960c';
-const DARK = '#0f1f3d';
+const DARK = '#012a4a';
 const WRAP = { maxWidth: '1100px', margin: '0 auto' } as const;
 const SEC_PAD = { paddingTop: '5rem', paddingBottom: '5rem' } as const;
 
@@ -37,12 +37,12 @@ export default function About() {
     <div className="fade-up">
 
       {/* ══════════ HERO ══════════ */}
-      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #0a1220 60%, #0f1f3d 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
+      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #013a63 60%, #012a4a 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
         {/* Decorative ring */}
-        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(30,58,110,0.12)', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', top: '-30px', right: '-30px', width: '260px', height: '260px', borderRadius: '50%', border: '1px solid rgba(30,58,110,0.08)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(0,150,199,0.12)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', top: '-30px', right: '-30px', width: '260px', height: '260px', borderRadius: '50%', border: '1px solid rgba(0,150,199,0.08)', pointerEvents: 'none' }} />
         {/* Dot grid */}
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(30,58,110,0.08) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(0,150,199,0.08) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
 
         <div className="rw" style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
           {/* Breadcrumb */}
@@ -54,7 +54,7 @@ export default function About() {
 
           <div className="rg-hero resp-gap" style={{ alignItems: 'center' }}>
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(30,58,110,0.12)', border: '1px solid rgba(30,58,110,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(0,150,199,0.12)', border: '1px solid rgba(0,150,199,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: T, display: 'inline-block' }} />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Est. 2000</span>
               </div>
@@ -74,7 +74,7 @@ export default function About() {
                 { n: '50+', label: 'Dedicated Educators' },
                 { n: '98%', label: 'BECE Pass Rate' },
               ].map(({ n, label }) => (
-                <div key={label} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(30,58,110,0.18)', borderRadius: '16px', padding: '1.5rem', textAlign: 'center' }}>
+                <div key={label} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(0,150,199,0.18)', borderRadius: '16px', padding: '1.5rem', textAlign: 'center' }}>
                   <div style={{ fontSize: '2rem', fontWeight: 900, color: '#fff', lineHeight: 1 }}>{n}</div>
                   <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', marginTop: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
                 </div>
@@ -123,7 +123,7 @@ export default function About() {
               <div style={{ background: '#fff', borderRadius: '20px', overflow: 'hidden', boxShadow: '0 2px 16px rgba(15,32,32,0.07)' }}>
                 <div style={{ height: '4px', background: T }} />
                 <div style={{ padding: '2rem 1.75rem 2.5rem' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '12px', backgroundColor: 'rgba(30,58,110,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
+                  <div style={{ width: '44px', height: '44px', borderRadius: '12px', backgroundColor: 'rgba(0,150,199,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
                     <span style={{ fontSize: '18px', fontWeight: 900, color: T }}>M</span>
                   </div>
                   <h3 style={{ fontSize: '18px', fontWeight: 800, color: DARK, marginBottom: '0.75rem' }}>Mission</h3>
@@ -147,7 +147,7 @@ export default function About() {
               <div style={{ background: '#fff', borderRadius: '20px', overflow: 'hidden', boxShadow: '0 2px 16px rgba(15,32,32,0.07)' }}>
                 <div style={{ height: '4px', background: T }} />
                 <div style={{ padding: '2rem 1.75rem 2.5rem' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '12px', backgroundColor: 'rgba(30,58,110,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
+                  <div style={{ width: '44px', height: '44px', borderRadius: '12px', backgroundColor: 'rgba(0,150,199,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
                     <span style={{ fontSize: '18px', fontWeight: 900, color: T }}>C</span>
                   </div>
                   <h3 style={{ fontSize: '18px', fontWeight: 800, color: DARK, marginBottom: '0.75rem' }}>Core Values</h3>
@@ -168,15 +168,15 @@ export default function About() {
 
       {/* ══════════ PROPRIETOR ══════════ */}
       {about?.proprietor_name && (
-        <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #0f1f3d 100%)`, ...SEC_PAD, position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(30,58,110,0.06) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
+        <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #012a4a 100%)`, ...SEC_PAD, position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(0,150,199,0.06) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
           <div className="rw" style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
             <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
               <p style={{ fontSize: '13px', fontWeight: 700, color: T, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.75rem' }}>Leadership</p>
               <h2 style={{ fontSize: '2.25rem', fontWeight: 900, color: '#fff', letterSpacing: '-0.01em' }}>Message from the Proprietor</h2>
             </div>
 
-            <div style={{ maxWidth: '800px', margin: '0 auto', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(30,58,110,0.2)', borderRadius: '24px', padding: '3rem 3.5rem' }}>
+            <div style={{ maxWidth: '800px', margin: '0 auto', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(0,150,199,0.2)', borderRadius: '24px', padding: '3rem 3.5rem' }}>
               {/* Giant quote mark */}
               <div style={{ fontSize: '8rem', lineHeight: 0.8, fontFamily: 'Georgia, serif', color: T, opacity: 0.18, marginBottom: '1.5rem', userSelect: 'none' }}>"</div>
 
@@ -223,7 +223,7 @@ export default function About() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 {about.reasons_list.map((r, i) => (
                   <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '1.25rem', padding: '1.25rem 1.5rem', background: '#f8fafb', borderRadius: '14px', borderLeft: `3px solid ${T}` }}>
-                    <div style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: 'rgba(30,58,110,0.1)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: 'rgba(0,150,199,0.1)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <span style={{ fontSize: '13px', fontWeight: 800, color: T }}>{i + 1}</span>
                     </div>
                     <p style={{ fontSize: '14px', color: '#374151', lineHeight: 1.7, marginTop: '0.1rem' }}>{r}</p>
@@ -281,7 +281,7 @@ export default function About() {
                     </div>
                     <p style={{ fontSize: '15px', color: '#4b5563', lineHeight: 1.8, fontStyle: 'italic', marginBottom: '1.5rem' }}>"{t.message}"</p>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
-                      <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'rgba(30,58,110,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'rgba(0,150,199,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         <span style={{ fontWeight: 800, fontSize: '15px', color: T }}>{t.parent_name.charAt(0)}</span>
                       </div>
                       <div>

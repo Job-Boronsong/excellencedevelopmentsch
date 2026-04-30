@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import { CheckCircle, Globe, Users, BarChart3, ShieldCheck, Zap, Star } from 'lucide-react';
 
-const NAVY = '#1e3a6e';
-const DARK = '#0f1f3d';
+const NAVY = '#0096c7';
+const DARK = '#012a4a';
 const GOLD = '#c8960c';
 
 const FEATURES = [
@@ -43,7 +43,7 @@ export default function PlatformHome() {
       </header>
 
       {/* ── HERO ── */}
-      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #0a1220 60%, ${NAVY} 100%)`, padding: '7rem 2rem 6rem', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #013a63 60%, ${NAVY} 100%)`, padding: '7rem 2rem 6rem', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: 0, backgroundImage: `radial-gradient(rgba(200,150,12,0.06) 1px, transparent 1px)`, backgroundSize: '28px 28px', pointerEvents: 'none' }} />
         <div style={{ maxWidth: 780, margin: '0 auto', position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(200,150,12,0.12)', border: '1px solid rgba(200,150,12,0.3)', borderRadius: 999, padding: '6px 18px', marginBottom: '2rem' }}>
@@ -78,7 +78,7 @@ export default function PlatformHome() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24 }}>
             {FEATURES.map(({ icon: Icon, title, text }) => (
               <div key={title} style={{ background: '#fff', borderRadius: 14, padding: '2rem', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', border: '1px solid #e5e7eb' }}>
-                <div style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: 'rgba(30,58,110,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
+                <div style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: 'rgba(0,150,199,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
                   <Icon style={{ width: 22, height: 22, color: NAVY }} />
                 </div>
                 <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: DARK, marginBottom: 8 }}>{title}</h3>

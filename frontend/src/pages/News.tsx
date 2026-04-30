@@ -6,7 +6,7 @@ import { ArrowRight, Calendar, ChevronRight } from 'lucide-react';
 import type { News as NewsType, Event } from '../types';
 
 const T = '#c8960c';
-const DARK = '#0f1f3d';
+const DARK = '#012a4a';
 const WRAP = { maxWidth: '1100px', margin: '0 auto' } as const;
 
 function formatDate(d: string, opts: Intl.DateTimeFormatOptions) {
@@ -42,9 +42,9 @@ export default function News() {
     <div className="fade-up">
 
       {/* ══════════ HERO ══════════ */}
-      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #0a1220 60%, #0f1f3d 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(30,58,110,0.12)', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(30,58,110,0.07) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
+      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #013a63 60%, #012a4a 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(0,150,199,0.12)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(0,150,199,0.07) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
 
         <div className="rw" style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '2rem', fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
@@ -55,7 +55,7 @@ export default function News() {
 
           <div className="rg-hero resp-gap" style={{ alignItems: 'center' }}>
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(30,58,110,0.12)', border: '1px solid rgba(30,58,110,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(0,150,199,0.12)', border: '1px solid rgba(0,150,199,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: T, display: 'inline-block' }} />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Stay Informed</span>
               </div>
@@ -74,7 +74,7 @@ export default function News() {
                 { n: posts.filter(p => p.is_featured).length || '0', label: 'Featured Stories' },
                 { n: new Date().getFullYear().toString(), label: 'Current Year' },
               ].map(({ n, label }) => (
-                <div key={label} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(30,58,110,0.18)', borderRadius: '16px', padding: '1.5rem', textAlign: 'center' }}>
+                <div key={label} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(0,150,199,0.18)', borderRadius: '16px', padding: '1.5rem', textAlign: 'center' }}>
                   <div style={{ fontSize: '2rem', fontWeight: 900, color: '#fff', lineHeight: 1 }}>{n}</div>
                   <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', marginTop: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
                 </div>
@@ -167,7 +167,7 @@ export default function News() {
                       {events.map((ev, i) => (
                         <div key={ev.id}>
                           <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                            <div style={{ width: '52px', height: '52px', borderRadius: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexShrink: 0, backgroundColor: 'rgba(30,58,110,0.08)', border: `1px solid rgba(30,58,110,0.2)` }}>
+                            <div style={{ width: '52px', height: '52px', borderRadius: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexShrink: 0, backgroundColor: 'rgba(0,150,199,0.08)', border: `1px solid rgba(0,150,199,0.2)` }}>
                               <span style={{ fontSize: '10px', fontWeight: 800, color: T, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                                 {formatDate(ev.date, { month: 'short' })}
                               </span>

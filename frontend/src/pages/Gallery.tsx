@@ -6,7 +6,7 @@ import { X, ChevronRight, ChevronLeft, Images } from 'lucide-react';
 import type { GalleryCategory, GalleryImage } from '../types';
 
 const T = '#c8960c';
-const DARK = '#0f1f3d';
+const DARK = '#012a4a';
 const WRAP = { maxWidth: '1100px', margin: '0 auto' } as const;
 
 function Spinner() {
@@ -57,9 +57,9 @@ export default function Gallery() {
     <div className="fade-up" onKeyDown={handleKey} tabIndex={-1}>
 
       {/* ══════════ HERO ══════════ */}
-      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #0a1220 60%, #0f1f3d 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(30,58,110,0.12)', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(30,58,110,0.07) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
+      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #013a63 60%, #012a4a 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(0,150,199,0.12)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(0,150,199,0.07) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
 
         <div className="rw" style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '2rem', fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
@@ -70,7 +70,7 @@ export default function Gallery() {
 
           <div className="rg-hero resp-gap" style={{ alignItems: 'center' }}>
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(30,58,110,0.12)', border: '1px solid rgba(30,58,110,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(0,150,199,0.12)', border: '1px solid rgba(0,150,199,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: T, display: 'inline-block' }} />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Our World</span>
               </div>
@@ -89,7 +89,7 @@ export default function Gallery() {
                 { n: '❤', label: 'Made with Love' },
                 { n: '✦', label: 'School Memories' },
               ].map(({ n, label }) => (
-                <div key={label} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(30,58,110,0.18)', borderRadius: '16px', padding: '1.5rem', textAlign: 'center' }}>
+                <div key={label} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(0,150,199,0.18)', borderRadius: '16px', padding: '1.5rem', textAlign: 'center' }}>
                   <div style={{ fontSize: '2rem', fontWeight: 900, color: '#fff', lineHeight: 1 }}>{n}</div>
                   <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', marginTop: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
                 </div>
@@ -116,7 +116,7 @@ export default function Gallery() {
                 <button
                   key={cat.id}
                   onClick={() => filter(cat.id)}
-                  style={{ padding: '0.6rem 1.4rem', borderRadius: '999px', border: 'none', fontWeight: 700, fontSize: '14px', cursor: 'pointer', backgroundColor: activeId === cat.id ? T : '#fff', color: activeId === cat.id ? '#fff' : '#374151', boxShadow: activeId === cat.id ? `0 4px 14px rgba(30,58,110,0.3)` : '0 1px 4px rgba(0,0,0,0.08)', transition: 'all 0.2s' }}
+                  style={{ padding: '0.6rem 1.4rem', borderRadius: '999px', border: 'none', fontWeight: 700, fontSize: '14px', cursor: 'pointer', backgroundColor: activeId === cat.id ? T : '#fff', color: activeId === cat.id ? '#fff' : '#374151', boxShadow: activeId === cat.id ? `0 4px 14px rgba(0,150,199,0.3)` : '0 1px 4px rgba(0,0,0,0.08)', transition: 'all 0.2s' }}
                 >
                   {cat.name}
                 </button>
