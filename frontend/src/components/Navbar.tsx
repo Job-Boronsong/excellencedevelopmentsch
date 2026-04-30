@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 const T = '#0d9488';
 const DARK = '#0f2020';
@@ -30,13 +30,8 @@ export default function Navbar() {
       <div className="nav-bar max-w-7xl mx-auto h-[72px] flex items-center justify-between" style={{ padding: '0 2.5rem' }}>
 
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-3 flex-shrink-0">
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center"
-            style={{ background: T }}
-          >
-            <BookOpen className="w-5 h-5 text-white" />
-          </div>
+        <Link to="/" className="flex items-center gap-2 flex-shrink-0">
+          <img src="/logo.png" alt="Torrential Academy" style={{ width: '44px', height: '44px', objectFit: 'contain' }} />
           <div className="leading-tight hidden sm:block lg:hidden xl:block">
             <span className="block text-white font-bold text-sm">Torrential</span>
             <span className="block text-[11px] font-semibold uppercase tracking-wider" style={{ color: T }}>

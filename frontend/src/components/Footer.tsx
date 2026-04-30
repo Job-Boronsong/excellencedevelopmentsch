@@ -1,6 +1,6 @@
 import { useState, useEffect, type ReactElement } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, MapPin, Phone, Mail } from 'lucide-react';
+import { MapPin, Phone, Mail } from 'lucide-react';
 import { getFooter, subscribeNewsletter } from '../api';
 import type { FooterData } from '../types';
 
@@ -93,9 +93,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="footer-brand">
             <Link to="/" className="flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: T }}>
-                <BookOpen className="w-4.5 h-4.5 text-white" />
-              </div>
+              <img src="/logo.png" alt="Torrential Academy" style={{ width: '40px', height: '40px', objectFit: 'contain', flexShrink: 0 }} />
               <div className="leading-tight">
                 <span className="block text-white font-bold text-sm">{data?.school_name || 'Torrential'}</span>
                 <span className="block text-[10px] font-semibold uppercase tracking-wider" style={{ color: T }}>Academy</span>
