@@ -75,14 +75,25 @@ class TenantAdminMiddleware:
         elevated = False
         previous_tenant = None
 
+        previous_request_tenant = None
+
         if _is_admin_path(request.path):
             try:
                 schema = _resolve_schema(request)
                 if schema:
                     from tenants.models import Client
                     tenant = Client.objects.get(schema_name=schema)
+
+                    # Switch the DB connection schema
                     previous_tenant = getattr(connection, 'tenant', None)
                     connection.set_tenant(tenant)
+
+                    # Also set request.tenant — the django-tenants admin
+                    # templates (is_public_schema tag) read THIS attribute,
+                    # not connection.schema_name, to decide whether to show
+                    # models or display "Not available for global schema".
+                    previous_request_tenant = getattr(request, 'tenant', None)
+                    request.tenant = tenant
 
                     # Elevate non-superuser school admin temporarily so
                     # the school-cms site shows their Core models.
@@ -103,6 +114,12 @@ class TenantAdminMiddleware:
         if _is_admin_path(request.path):
             if elevated:
                 request.user.is_superuser = False
+            # Restore request.tenant
+            if previous_request_tenant is not None:
+                request.tenant = previous_request_tenant
+            elif hasattr(request, 'tenant'):
+                del request.tenant
+            # Restore DB connection schema
             try:
                 if previous_tenant is not None:
                     connection.set_tenant(previous_tenant)
