@@ -39,13 +39,12 @@ waitForPort = 5000
 name = "Django Backend"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd excellencedevelopmentsch && python manage.py runserver 0.0.0.0:8000"
-waitForPort = 8000
-
 [workflows.workflow.metadata]
 outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd excellencedevelopmentsch && python manage.py runserver 0.0.0.0:8001"
 
 [[ports]]
 localPort = 5000
@@ -64,10 +63,14 @@ localPort = 8000
 externalPort = 8000
 
 [[ports]]
+localPort = 8001
+externalPort = 3003
+
+[[ports]]
 localPort = 23636
 externalPort = 3000
 
 [deployment]
-deploymentTarget = "autoscale"
+deploymentTarget = "vm"
 run = ["bash", "-c", "cd excellencedevelopmentsch && gunicorn --bind=0.0.0.0:5000 --reuse-port --workers=2 --timeout=120 excellencedevelopmentsch.wsgi:application"]
 build = ["bash", "-c", "cd frontend && npm install && npm run build && cd ../excellencedevelopmentsch && python manage.py migrate_schemas --shared --noinput && python manage.py migrate_schemas --noinput && python manage.py collectstatic --noinput --skip-checks"]

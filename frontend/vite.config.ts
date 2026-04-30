@@ -10,28 +10,29 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5000,
+    strictPort: true,
     allowedHosts: true,
     proxy: {
       '/api/school/torrentialacademy': {
-        target: 'http://localhost:8000',
+        target: 'http://localhost:8001',
         changeOrigin: false,
         headers: { host: 'torrentialacademy.edubase.replit.app' },
         rewrite: (path: string) => path.replace(/^\/api\/school\/torrentialacademy/, '/api'),
       },
       '/api': {
-        target: 'http://localhost:8000',
+        target: 'http://localhost:8001',
         changeOrigin: true,
       },
       '/media': {
-        target: 'http://localhost:8000',
+        target: 'http://localhost:8001',
         changeOrigin: true,
       },
       '/admin': {
-        target: 'http://localhost:8000',
+        target: 'http://localhost:8001',
         changeOrigin: true,
       },
       '/static': {
-        target: 'http://localhost:8000',
+        target: 'http://localhost:8001',
         changeOrigin: true,
       },
     },
