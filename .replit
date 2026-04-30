@@ -61,5 +61,5 @@ externalPort = 3000
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["bash", "-c", "cd excellencedevelopmentsch && gunicorn --bind=0.0.0.0:5000 --reuse-port excellencedevelopmentsch.wsgi:application"]
-build = ["bash", "-c", "cd frontend && npm install && npm run build && cd ../excellencedevelopmentsch && python manage.py collectstatic --noinput"]
+run = ["bash", "-c", "cd excellencedevelopmentsch && gunicorn --bind=0.0.0.0:5000 --reuse-port --workers=2 --timeout=120 excellencedevelopmentsch.wsgi:application"]
+build = ["bash", "-c", "cd frontend && npm install && npm run build && cd ../excellencedevelopmentsch && python manage.py migrate_schemas --shared --noinput && python manage.py migrate_schemas --noinput && python manage.py collectstatic --noinput --skip-checks"]

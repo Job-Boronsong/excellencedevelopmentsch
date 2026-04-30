@@ -136,3 +136,9 @@ PAYSTACK_SECRET_KEY = os.environ.get('PAYSTACK_SECRET_KEY', '')
 PAYSTACK_PUBLIC_KEY = os.environ.get('PAYSTACK_PUBLIC_KEY', '')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# ── Deployment optimisations ──────────────────────────────────────────────────
+# Skip the startup migration check that django-tenants runs across ALL tenant
+# schemas on every worker boot.  Migrations are applied once during the build
+# step (migrate_schemas) so this check is redundant at runtime.
+SILENCED_SYSTEM_CHECKS = ['django_tenants.W001']
