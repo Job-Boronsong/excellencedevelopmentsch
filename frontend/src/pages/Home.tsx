@@ -5,8 +5,9 @@ import { useTenant } from '../contexts/TenantContext';
 import { GraduationCap, Users, BookOpen, Trophy, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { HeroSlide, HomepageSection, News, GalleryImage } from '../types';
 
-const T = '#c8960c';
-const DARK = '#012a4a';
+const P  = 'var(--school-primary, #012a4a)';
+const PL = 'var(--school-primary-light, #013a63)';
+const S  = 'var(--school-secondary, #c8960c)';
 
 interface HomeData {
   slides: HeroSlide[];
@@ -61,35 +62,34 @@ export default function Home() {
     <div className="fade-up">
 
       {/* ═══ HERO ═══ */}
-      <section className="relative overflow-hidden" style={{ minHeight: '100vh', backgroundColor: DARK }}>
+      <section className="relative overflow-hidden" style={{ minHeight: '100vh', backgroundColor: P }}>
 
-        {/* Background image or gradient */}
         {slide?.image ? (
           <div className="absolute inset-0">
             <img src={slide.image} alt={slide.title} className="w-full h-full object-cover" />
-            <div className="absolute inset-0" style={{ background: 'linear-gradient(120deg, rgba(15,32,32,0.97) 0%, rgba(15,32,32,0.85) 50%, rgba(15,32,32,0.5) 100%)' }} />
+            <div className="absolute inset-0" style={{ background: 'linear-gradient(120deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.75) 50%, rgba(0,0,0,0.45) 100%)' }} />
           </div>
         ) : (
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #013a63 0%, #0096c7 50%, #012a4a 100%)' }} />
+          <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${P} 0%, ${PL} 50%, ${P} 100%)` }} />
         )}
 
-        {/* Decorative radial glow */}
+        {/* Decorative radial glows */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute" style={{ width: 600, height: 600, borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,150,199,0.12) 0%, transparent 70%)', top: '-10%', right: '-5%' }} />
-          <div className="absolute" style={{ width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,150,199,0.07) 0%, transparent 70%)', bottom: '10%', left: '30%' }} />
+          <div className="absolute" style={{ width: 600, height: 600, borderRadius: '50%', background: `radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%)`, top: '-10%', right: '-5%' }} />
+          <div className="absolute" style={{ width: 400, height: 400, borderRadius: '50%', background: `radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%)`, bottom: '10%', left: '30%' }} />
         </div>
 
         {/* Decorative rings (top-right) */}
-        <div className="absolute top-0 right-0 pointer-events-none" style={{ opacity: 0.12 }}>
+        <div className="absolute top-0 right-0 pointer-events-none" style={{ opacity: 0.1 }}>
           <svg width="520" height="520" viewBox="0 0 520 520" fill="none">
-            <circle cx="420" cy="100" r="200" stroke="#0096c7" strokeWidth="1.5" />
-            <circle cx="420" cy="100" r="280" stroke="#0096c7" strokeWidth="1" />
-            <circle cx="420" cy="100" r="360" stroke="#0096c7" strokeWidth="0.5" />
+            <circle cx="420" cy="100" r="200" stroke="white" strokeWidth="1.5" />
+            <circle cx="420" cy="100" r="280" stroke="white" strokeWidth="1" />
+            <circle cx="420" cy="100" r="360" stroke="white" strokeWidth="0.5" />
           </svg>
         </div>
 
         {/* Dot grid pattern */}
-        <div className="absolute inset-0 pointer-events-none" style={{ opacity: 0.04, backgroundImage: 'radial-gradient(circle, #c8960c 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
+        <div className="absolute inset-0 pointer-events-none" style={{ opacity: 0.05, backgroundImage: `radial-gradient(circle, ${S} 1px, transparent 1px)`, backgroundSize: '32px 32px' }} />
 
         {/* Content */}
         <div className="relative z-10 w-full flex items-center" style={{ minHeight: '100vh', paddingTop: '5.5rem', paddingBottom: '4rem' }}>
@@ -99,7 +99,7 @@ export default function Home() {
           <div>
             <div
               className="inline-flex items-center gap-3 rounded-full font-semibold mb-8"
-              style={{ background: 'rgba(0,150,199,0.15)', border: '1px solid rgba(0,150,199,0.35)', color: '#c8960c', fontSize: '13px', padding: '10px 20px' }}
+              style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: S, fontSize: '13px', padding: '10px 20px' }}
             >
               <span className="w-2 h-2 rounded-full animate-pulse flex-shrink-0" style={{ backgroundColor: '#34d399' }} />
               Admissions Open — 2025/2026
@@ -109,7 +109,7 @@ export default function Home() {
               {slide ? slide.title : (
                 <>
                   Empowering the<br />
-                  <span style={{ color: T }}>Next Generation</span><br />
+                  <span style={{ color: S }}>Next Generation</span><br />
                   of Leaders
                 </>
               )}
@@ -127,12 +127,10 @@ export default function Home() {
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: '8px',
                   padding: '16px 32px', borderRadius: '12px', fontWeight: '700',
-                  color: '#ffffff', backgroundColor: '#14b8a6',
-                  boxShadow: '0 4px 24px rgba(0,150,199,0.55)',
+                  color: 'var(--school-secondary-font, #111827)', backgroundColor: S,
+                  boxShadow: '0 4px 24px rgba(0,0,0,0.3)',
                   transition: 'all 0.2s'
                 }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = '#0096c7'; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = '#14b8a6'; }}
               >
                 Apply Now →
               </Link>
@@ -150,25 +148,22 @@ export default function Home() {
                 Discover Our School
               </Link>
             </div>
-
-
           </div>
 
           {/* Right: Visual card */}
           <div className="hidden lg:flex justify-center items-center">
             <div className="relative w-full max-w-sm">
-              {/* Main card */}
-              <div className="rounded-3xl overflow-hidden shadow-2xl" style={{ border: '1px solid rgba(0,150,199,0.25)', background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(8px)' }}>
+              <div className="rounded-3xl overflow-hidden shadow-2xl" style={{ border: '1px solid rgba(255,255,255,0.15)', background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(8px)' }}>
                 {slide?.image ? (
                   <img src={slide.image} alt="School" className="w-full h-72 object-cover" />
                 ) : (
-                  <div className="w-full h-72 flex flex-col items-center justify-center gap-4" style={{ background: 'linear-gradient(135deg, rgba(0,150,199,0.15) 0%, rgba(0,150,199,0.05) 100%)' }}>
-                    <GraduationCap className="w-16 h-16" style={{ color: T, opacity: 0.7 }} />
-                    <p className="text-sm font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>Torrential Academy</p>
+                  <div className="w-full h-72 flex flex-col items-center justify-center gap-4" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                    <GraduationCap className="w-16 h-16" style={{ color: S, opacity: 0.7 }} />
+                    <p className="text-sm font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>School</p>
                   </div>
                 )}
                 <div style={{ padding: '1.25rem 1.5rem 3.5rem' }}>
-                  <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: T, letterSpacing: '0.08em', marginBottom: '0.5rem' }}>Creche — JHS 3</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: S, letterSpacing: '0.08em', marginBottom: '0.5rem' }}>Creche — JHS 3</p>
                   <p className="text-white font-bold" style={{ fontSize: '15px', lineHeight: '1.4', marginBottom: '0.5rem' }}>Quality education from early years to junior high</p>
                   <p className="text-xs" style={{ color: 'rgba(255,255,255,0.45)' }}>Accra, Greater Accra Region, Ghana</p>
                 </div>
@@ -177,19 +172,19 @@ export default function Home() {
               {/* Floating stat badge */}
               <div
                 className="absolute -top-4 -right-4 px-4 py-3 rounded-2xl text-center shadow-xl"
-                style={{ background: T, minWidth: 100 }}
+                style={{ background: S, minWidth: 100 }}
               >
-                <div className="text-white font-black text-xl">50+</div>
-                <div className="text-white text-[10px] font-medium opacity-85">Educators</div>
+                <div className="font-black text-xl" style={{ color: 'var(--school-secondary-font, #111827)' }}>50+</div>
+                <div className="text-[10px] font-medium opacity-85" style={{ color: 'var(--school-secondary-font, #111827)' }}>Educators</div>
               </div>
 
               {/* Floating bottom badge */}
               <div
                 className="absolute -bottom-4 -left-4 flex items-center gap-4 rounded-2xl shadow-xl"
-                style={{ background: 'rgba(15,32,32,0.95)', border: '1px solid rgba(0,150,199,0.3)', padding: '14px 20px' }}
+                style={{ background: P, border: '1px solid rgba(255,255,255,0.15)', padding: '14px 20px' }}
               >
-                <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'rgba(0,150,199,0.2)' }}>
-                  <Trophy className="w-5 h-5" style={{ color: T }} />
+                <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'rgba(255,255,255,0.12)' }}>
+                  <Trophy className="w-5 h-5" style={{ color: S }} />
                 </div>
                 <div>
                   <div className="text-white font-bold" style={{ fontSize: '13px' }}>Top Performers</div>
@@ -224,12 +219,12 @@ export default function Home() {
       </section>
 
       {/* ═══ STATS BAR ═══ */}
-      <div style={{ backgroundColor: T }}>
+      <div style={{ backgroundColor: S }}>
         <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4">
           {[['500+', 'Students'], ['50+', 'Educators'], ['15 yrs', 'Experience'], ['98%', 'BECE Pass Rate']].map(([n, l], i) => (
-            <div key={i} className="py-7 px-4 text-center text-white" style={{ borderRight: i < 3 ? '1px solid rgba(255,255,255,0.18)' : 'none' }}>
+            <div key={i} className="py-7 px-4 text-center" style={{ borderRight: i < 3 ? '1px solid rgba(0,0,0,0.12)' : 'none', color: 'var(--school-secondary-font, #111827)' }}>
               <div className="text-3xl font-black">{n}</div>
-              <div className="text-xs font-medium mt-1 opacity-85 uppercase tracking-wider">{l}</div>
+              <div className="text-xs font-medium mt-1 opacity-75 uppercase tracking-wider">{l}</div>
             </div>
           ))}
         </div>
@@ -240,11 +235,11 @@ export default function Home() {
         <section style={{ backgroundColor: '#fff', paddingTop: '5rem', paddingBottom: '5rem' }}>
           <div className="rw" style={{ maxWidth: '900px', margin: '0 auto', textAlign: 'center' }}>
             {hp.welcome_title && (
-              <h2 className="font-black" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)', color: DARK, marginBottom: '1.5rem', letterSpacing: '-0.01em', lineHeight: 1.2 }}>
+              <h2 className="font-black" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)', color: P, marginBottom: '1.5rem', letterSpacing: '-0.01em', lineHeight: 1.2 }}>
                 {hp.welcome_title}
               </h2>
             )}
-            <div style={{ width: '48px', height: '4px', backgroundColor: T, borderRadius: '2px', margin: '0 auto 2rem' }} />
+            <div style={{ width: '48px', height: '4px', backgroundColor: S, borderRadius: '2px', margin: '0 auto 2rem' }} />
             {hp.welcome_text && (
               <div>
                 {hp.welcome_text.split('\n').filter((p: string) => p.trim()).map((p: string, i: number) => (
@@ -260,7 +255,7 @@ export default function Home() {
       <section style={{ backgroundColor: '#f0f9f8', paddingTop: '5rem', paddingBottom: '5rem' }}>
         <div className="max-w-6xl mx-auto px-6">
           <div style={{ textAlign: 'center', marginBottom: '3rem', padding: '0 1.5rem' }}>
-            <p className="font-bold uppercase tracking-widest mb-3" style={{ color: T, fontSize: '15px' }}>Why Choose Us</p>
+            <p className="font-bold uppercase tracking-widest mb-3" style={{ color: S, fontSize: '15px' }}>Why Choose Us</p>
             <h2 className="text-3xl font-black text-gray-900" style={{ letterSpacing: '-0.01em', marginBottom: '1rem' }}>Building foundations for a brighter tomorrow</h2>
             <p style={{ color: '#6b7280', fontSize: '15px', maxWidth: '560px', margin: '0 auto', lineHeight: '1.7' }}>
               We provide a nurturing, inclusive environment where every child discovers their potential.
@@ -272,13 +267,13 @@ export default function Home() {
               <div
                 key={i}
                 className="flex flex-col items-center text-center rounded-2xl"
-                style={{ background: '#f8fafb', padding: '2.5rem 2rem', borderTop: `3px solid ${T}` }}
+                style={{ background: '#f8fafb', padding: '2.5rem 2rem', borderTop: `3px solid ${S}` }}
               >
                 <div
                   className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
-                  style={{ backgroundColor: 'rgba(0,150,199,0.1)' }}
+                  style={{ backgroundColor: S, opacity: 1 }}
                 >
-                  <Icon className="w-6 h-6" style={{ color: T }} />
+                  <Icon className="w-6 h-6" style={{ color: 'var(--school-secondary-font, #111827)' }} />
                 </div>
                 <h3 className="font-extrabold text-gray-900 mb-2" style={{ fontSize: '16px' }}>{title}</h3>
                 <p className="text-sm text-gray-600 leading-relaxed">{text}</p>
@@ -293,32 +288,32 @@ export default function Home() {
         <section style={{ backgroundColor: '#f0f9f8', paddingTop: '5rem', paddingBottom: '5rem' }}>
           <div className="rw" style={{ maxWidth: '1100px', margin: '0 auto' }}>
             <div className="text-center mb-14">
-              <p className="font-bold uppercase tracking-widest mb-2" style={{ color: T, fontSize: '14px' }}>Our Guiding Principles</p>
+              <p className="font-bold uppercase tracking-widest mb-2" style={{ color: S, fontSize: '14px' }}>Our Guiding Principles</p>
               <h2 className="text-3xl md:text-4xl font-black text-gray-900">Mission, Vision &amp; Values</h2>
             </div>
             <div className="rg3" style={{ gap: '1.75rem', maxWidth: '960px', margin: '0 auto', paddingTop: '1.5rem' }}>
               {hp.mission && (
-                <div className="rounded-2xl text-white" style={{ backgroundColor: DARK, padding: '2.25rem 2.25rem 3rem' }}>
-                  <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(0,150,199,0.25)', color: T }}>M</div>
+                <div className="rounded-2xl text-white" style={{ backgroundColor: P, padding: '2.25rem 2.25rem 3rem' }}>
+                  <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(255,255,255,0.15)', color: S }}>M</div>
                   <h3 className="text-lg font-bold mb-4">Our Mission</h3>
                   <p className="text-sm leading-7" style={{ color: 'rgba(255,255,255,0.68)' }}>{hp.mission}</p>
                 </div>
               )}
               {hp.vision && (
-                <div className="rounded-2xl text-white" style={{ backgroundColor: '#1a3030', padding: '2.25rem 2.25rem 3rem' }}>
+                <div className="rounded-2xl text-white" style={{ backgroundColor: PL, padding: '2.25rem 2.25rem 3rem' }}>
                   <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(52,211,153,0.15)', color: '#34d399' }}>V</div>
                   <h3 className="text-lg font-bold mb-4">Our Vision</h3>
                   <p className="text-sm leading-7" style={{ color: 'rgba(255,255,255,0.68)' }}>{hp.vision}</p>
                 </div>
               )}
               {hp.core_values_list?.length > 0 && (
-                <div className="rounded-2xl text-white" style={{ backgroundColor: '#142424', padding: '2.25rem 2.25rem 3rem' }}>
+                <div className="rounded-2xl text-white" style={{ background: `linear-gradient(135deg, ${P} 0%, ${PL} 100%)`, padding: '2.25rem 2.25rem 3rem' }}>
                   <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-base mb-6" style={{ backgroundColor: 'rgba(255,255,255,0.08)', color: '#e2e8f0' }}>C</div>
                   <h3 className="text-lg font-bold mb-4">Our Values</h3>
                   <ul className="space-y-3">
                     {hp.core_values_list.map((v, i) => (
                       <li key={i} className="flex items-center gap-3 text-sm" style={{ color: 'rgba(255,255,255,0.72)' }}>
-                        <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: T }} />
+                        <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: S }} />
                         {v}
                       </li>
                     ))}
@@ -336,10 +331,10 @@ export default function Home() {
           <div className="rw" style={{ maxWidth: '1100px', margin: '0 auto' }}>
             <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '2rem' }}>
               <div>
-                <p className="font-bold uppercase tracking-widest mb-2" style={{ color: T, fontSize: '14px' }}>Latest</p>
+                <p className="font-bold uppercase tracking-widest mb-2" style={{ color: S, fontSize: '14px' }}>Latest</p>
                 <h2 className="text-3xl font-black text-gray-900">News &amp; Announcements</h2>
               </div>
-              <Link to="/news" className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: T }}>
+              <Link to="/news" className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: S }}>
                 All News <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -359,7 +354,7 @@ export default function Home() {
                       </p>
                       <h3 className="font-bold text-gray-900 mb-2.5 leading-snug" style={{ fontSize: '16px' }}>{post.title}</h3>
                       <p className="text-sm text-gray-500 leading-relaxed line-clamp-3">{post.content}</p>
-                      <span className="inline-flex items-center gap-1.5 mt-5 text-xs font-semibold" style={{ color: T }}>
+                      <span className="inline-flex items-center gap-1.5 mt-5 text-xs font-semibold" style={{ color: S }}>
                         Read More <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </Link>
@@ -377,10 +372,10 @@ export default function Home() {
           <div className="rw" style={{ maxWidth: '1100px', margin: '0 auto' }}>
             <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '2rem' }}>
               <div>
-                <p className="font-bold uppercase tracking-widest mb-2" style={{ color: T, fontSize: '14px' }}>Photo Gallery</p>
+                <p className="font-bold uppercase tracking-widest mb-2" style={{ color: S, fontSize: '14px' }}>Photo Gallery</p>
                 <h2 className="text-3xl font-black text-gray-900">Life at Our School</h2>
               </div>
-              <Link to="/gallery" className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: T }}>
+              <Link to="/gallery" className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: S }}>
                 View All <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -392,11 +387,11 @@ export default function Home() {
                   style={i === 0 ? { gridColumn: 'span 2', gridRow: 'span 2' } : {}}
                 >
                   <img src={img.image} alt={img.title || 'School'} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center" style={{ background: 'rgba(15,32,32,0.55)' }}>
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.55)' }}>
                     <Link
                       to="/gallery"
-                      className="font-semibold text-white rounded-xl transition-opacity"
-                      style={{ backgroundColor: T, padding: '0.75rem 2rem', fontSize: '15px', letterSpacing: '0.01em' }}
+                      className="font-semibold rounded-xl transition-opacity"
+                      style={{ backgroundColor: S, color: 'var(--school-secondary-font, #111827)', padding: '0.75rem 2rem', fontSize: '15px', letterSpacing: '0.01em' }}
                     >
                       View Gallery
                     </Link>
@@ -409,7 +404,7 @@ export default function Home() {
       )}
 
       {/* ═══ CTA BANNER ═══ */}
-      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #1a3a3a 100%)`, paddingTop: '5rem', paddingBottom: '5rem' }} className="text-white">
+      <section style={{ background: `linear-gradient(135deg, ${P} 0%, ${PL} 100%)`, paddingTop: '5rem', paddingBottom: '5rem' }} className="text-white">
         <div className="rw" style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '2rem' }}>
           <div style={{ maxWidth: '520px' }}>
             <h2 className="text-3xl font-black mb-3">Ready to shape your child's future?</h2>
@@ -420,10 +415,8 @@ export default function Home() {
           <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <Link
               to="/admissions"
-              className="rounded-xl font-semibold text-white transition-colors"
-              style={{ backgroundColor: T, padding: '0.9rem 2.5rem', fontSize: '15px' }}
-              onMouseEnter={e => { (e.currentTarget).style.backgroundColor = '#a67a0a'; }}
-              onMouseLeave={e => { (e.currentTarget).style.backgroundColor = T; }}
+              className="rounded-xl font-semibold transition-colors"
+              style={{ backgroundColor: S, color: 'var(--school-secondary-font, #111827)', padding: '0.9rem 2.5rem', fontSize: '15px' }}
             >
               Apply Now →
             </Link>

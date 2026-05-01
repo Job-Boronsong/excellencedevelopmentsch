@@ -5,8 +5,9 @@ import { useTenant } from '../contexts/TenantContext';
 import { X, ChevronRight, ChevronLeft, Images } from 'lucide-react';
 import type { GalleryCategory, GalleryImage } from '../types';
 
-const T = '#c8960c';
-const DARK = '#012a4a';
+const P  = 'var(--school-primary, #012a4a)';
+const PL = 'var(--school-primary-light, #013a63)';
+const S  = 'var(--school-secondary, #c8960c)';
 const WRAP = { maxWidth: '1100px', margin: '0 auto' } as const;
 
 function Spinner() {
@@ -57,28 +58,28 @@ export default function Gallery() {
     <div className="fade-up" onKeyDown={handleKey} tabIndex={-1}>
 
       {/* ══════════ HERO ══════════ */}
-      <section style={{ background: `linear-gradient(135deg, ${DARK} 0%, #013a63 60%, #012a4a 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(0,150,199,0.12)', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(0,150,199,0.07) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
+      <section style={{ background: `linear-gradient(135deg, ${P} 0%, ${PL} 60%, ${P} 100%)`, paddingTop: '5rem', paddingBottom: '5rem', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '380px', height: '380px', borderRadius: '50%', border: '1px solid rgba(255,255,255,0.08)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: `radial-gradient(${S}22 1px, transparent 1px)`, backgroundSize: '28px 28px', pointerEvents: 'none' }} />
 
         <div className="rw" style={{ ...WRAP, position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '2rem', fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
             <Link to="/" style={{ color: 'rgba(255,255,255,0.4)' }} className="hover:text-white transition-colors">Home</Link>
             <ChevronRight style={{ width: 14, height: 14 }} />
-            <span style={{ color: T }}>Gallery</span>
+            <span style={{ color: S }}>Gallery</span>
           </div>
 
           <div className="rg-hero resp-gap" style={{ alignItems: 'center' }}>
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(0,150,199,0.12)', border: '1px solid rgba(0,150,199,0.25)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: T, display: 'inline-block' }} />
-                <span style={{ fontSize: '12px', fontWeight: 700, color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Our World</span>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '999px', padding: '0.35rem 1rem', marginBottom: '1.5rem' }}>
+                <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: S, display: 'inline-block' }} />
+                <span style={{ fontSize: '12px', fontWeight: 700, color: S, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Our World</span>
               </div>
               <h1 className="hero-title" style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
-                Photo<br /><span style={{ color: T }}>Gallery</span>
+                Photo<br /><span style={{ color: S }}>Gallery</span>
               </h1>
               <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.8, maxWidth: '420px' }}>
-                A glimpse into the vibrant life, activities, and community at Torrential Academy.
+                A glimpse into the vibrant life, activities, and community at our school.
               </p>
             </div>
 
@@ -89,7 +90,7 @@ export default function Gallery() {
                 { n: '❤', label: 'Made with Love' },
                 { n: '✦', label: 'School Memories' },
               ].map(({ n, label }) => (
-                <div key={label} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(0,150,199,0.18)', borderRadius: '16px', padding: '1.5rem', textAlign: 'center' }}>
+                <div key={label} style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: '16px', padding: '1.5rem', textAlign: 'center' }}>
                   <div style={{ fontSize: '2rem', fontWeight: 900, color: '#fff', lineHeight: 1 }}>{n}</div>
                   <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', marginTop: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
                 </div>
@@ -106,18 +107,13 @@ export default function Gallery() {
           {/* Filter tabs */}
           {categories.length > 0 && (
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '2.5rem' }}>
-              <button
-                onClick={() => filter(null)}
-                style={{ padding: '0.6rem 1.4rem', borderRadius: '999px', border: 'none', fontWeight: 700, fontSize: '14px', cursor: 'pointer', backgroundColor: activeId === null ? DARK : '#fff', color: activeId === null ? '#fff' : '#374151', boxShadow: activeId === null ? `0 4px 14px rgba(15,32,32,0.25)` : '0 1px 4px rgba(0,0,0,0.08)', transition: 'all 0.2s' }}
-              >
+              <button onClick={() => filter(null)}
+                style={{ padding: '0.6rem 1.4rem', borderRadius: '999px', border: 'none', fontWeight: 700, fontSize: '14px', cursor: 'pointer', backgroundColor: activeId === null ? P : '#fff', color: activeId === null ? '#fff' : '#374151', boxShadow: activeId === null ? '0 4px 14px rgba(0,0,0,0.2)' : '0 1px 4px rgba(0,0,0,0.08)', transition: 'all 0.2s' }}>
                 All Photos
               </button>
               {categories.map(cat => (
-                <button
-                  key={cat.id}
-                  onClick={() => filter(cat.id)}
-                  style={{ padding: '0.6rem 1.4rem', borderRadius: '999px', border: 'none', fontWeight: 700, fontSize: '14px', cursor: 'pointer', backgroundColor: activeId === cat.id ? T : '#fff', color: activeId === cat.id ? '#fff' : '#374151', boxShadow: activeId === cat.id ? `0 4px 14px rgba(0,150,199,0.3)` : '0 1px 4px rgba(0,0,0,0.08)', transition: 'all 0.2s' }}
-                >
+                <button key={cat.id} onClick={() => filter(cat.id)}
+                  style={{ padding: '0.6rem 1.4rem', borderRadius: '999px', border: 'none', fontWeight: 700, fontSize: '14px', cursor: 'pointer', backgroundColor: activeId === cat.id ? S : '#fff', color: activeId === cat.id ? 'var(--school-secondary-font, #111827)' : '#374151', boxShadow: activeId === cat.id ? '0 4px 14px rgba(0,0,0,0.15)' : '0 1px 4px rgba(0,0,0,0.08)', transition: 'all 0.2s' }}>
                   {cat.name}
                 </button>
               ))}
@@ -130,23 +126,16 @@ export default function Gallery() {
           ) : images.length > 0 ? (
             <div className="rg3" style={{ gap: '1rem' }}>
               {images.map((img, idx) => (
-                <button
-                  key={img.id}
-                  onClick={() => openLightbox(idx)}
-                  style={{ position: 'relative', height: idx % 5 === 0 ? '280px' : '220px', borderRadius: '16px', overflow: 'hidden', border: 'none', padding: 0, cursor: 'pointer', display: 'block', width: '100%' }}
-                >
-                  <img
-                    src={img.image}
-                    alt={img.title || 'Gallery'}
+                <button key={img.id} onClick={() => openLightbox(idx)}
+                  style={{ position: 'relative', height: idx % 5 === 0 ? '280px' : '220px', borderRadius: '16px', overflow: 'hidden', border: 'none', padding: 0, cursor: 'pointer', display: 'block', width: '100%' }}>
+                  <img src={img.image} alt={img.title || 'Gallery'}
                     style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease' }}
                     loading="lazy"
                     onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.06)')}
-                    onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')}
-                  />
-                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(15,32,32,0.8) 0%, transparent 55%)', opacity: 0, transition: 'opacity 0.3s' }}
+                    onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')} />
+                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(0,0,0,0.75) 0%, transparent 55%)', opacity: 0, transition: 'opacity 0.3s' }}
                     onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
-                    onMouseLeave={e => (e.currentTarget.style.opacity = '0')}
-                  >
+                    onMouseLeave={e => (e.currentTarget.style.opacity = '0')}>
                     {img.title && (
                       <p style={{ position: 'absolute', bottom: '0.875rem', left: '0.875rem', right: '0.875rem', color: '#fff', fontSize: '13px', fontWeight: 600, textAlign: 'left' }}>{img.title}</p>
                     )}
@@ -166,47 +155,27 @@ export default function Gallery() {
 
       {/* ══════════ LIGHTBOX ══════════ */}
       {lightboxIdx !== null && images[lightboxIdx] && (
-        <div
-          style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.95)', padding: '1.5rem' }}
-          onClick={closeLightbox}
-        >
-          {/* Close */}
-          <button
-            onClick={closeLightbox}
-            style={{ position: 'absolute', top: '1.25rem', right: '1.25rem', width: '44px', height: '44px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}
-          >
+        <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.95)', padding: '1.5rem' }}
+          onClick={closeLightbox}>
+          <button onClick={closeLightbox}
+            style={{ position: 'absolute', top: '1.25rem', right: '1.25rem', width: '44px', height: '44px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}>
             <X style={{ width: 20, height: 20 }} />
           </button>
-
-          {/* Prev */}
           {lightboxIdx > 0 && (
-            <button
-              onClick={e => { e.stopPropagation(); prevImg(); }}
-              style={{ position: 'absolute', left: '1.25rem', top: '50%', transform: 'translateY(-50%)', width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}
-            >
+            <button onClick={e => { e.stopPropagation(); prevImg(); }}
+              style={{ position: 'absolute', left: '1.25rem', top: '50%', transform: 'translateY(-50%)', width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}>
               <ChevronLeft style={{ width: 22, height: 22 }} />
             </button>
           )}
-
-          {/* Image */}
-          <img
-            src={images[lightboxIdx].image}
-            alt={images[lightboxIdx].title || 'Gallery'}
+          <img src={images[lightboxIdx].image} alt={images[lightboxIdx].title || 'Gallery'}
             style={{ maxHeight: '88vh', maxWidth: '88vw', borderRadius: '16px', objectFit: 'contain' }}
-            onClick={e => e.stopPropagation()}
-          />
-
-          {/* Next */}
+            onClick={e => e.stopPropagation()} />
           {lightboxIdx < images.length - 1 && (
-            <button
-              onClick={e => { e.stopPropagation(); nextImg(); }}
-              style={{ position: 'absolute', right: '1.25rem', top: '50%', transform: 'translateY(-50%)', width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}
-            >
+            <button onClick={e => { e.stopPropagation(); nextImg(); }}
+              style={{ position: 'absolute', right: '1.25rem', top: '50%', transform: 'translateY(-50%)', width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}>
               <ChevronRight style={{ width: 22, height: 22 }} />
             </button>
           )}
-
-          {/* Caption + counter */}
           <div style={{ position: 'absolute', bottom: '1.5rem', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: '1rem' }}>
             {images[lightboxIdx].title && (
               <span style={{ backgroundColor: 'rgba(0,0,0,0.5)', color: '#fff', fontSize: '13px', fontWeight: 600, padding: '0.35rem 1rem', borderRadius: '999px' }}>
