@@ -249,7 +249,7 @@ export default function SchoolDashboard() {
                     </div>
                   </div>
                 </div>
-                <Link to="/?school=torrentialacademy#pricing" style={{ backgroundColor: GOLD, color: '#fff', padding: '10px 22px', borderRadius: 9, fontWeight: 800, fontSize: 13, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+                <Link to="/pricing" style={{ backgroundColor: GOLD, color: '#fff', padding: '10px 22px', borderRadius: 9, fontWeight: 800, fontSize: 13, textDecoration: 'none', whiteSpace: 'nowrap' }}>
                   Upgrade Plan →
                 </Link>
               </div>

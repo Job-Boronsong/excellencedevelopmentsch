@@ -57,7 +57,7 @@ export default function SchoolAdminLogin() {
           </button>
         </form>
         <div style={{ textAlign: 'center', marginTop: 20 }}>
-          <Link to="/?school=torrentialacademy" style={{ color: '#9ca3af', fontSize: 13, textDecoration: 'none' }}>← Back to school website</Link>
+          <Link to="/" style={{ color: '#9ca3af', fontSize: 13, textDecoration: 'none' }}>← Back to platform</Link>
         </div>
       </div>
     </div>
