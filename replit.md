@@ -107,7 +107,14 @@ frontend/src/
 ## Dev Mode Tenant Switching
 
 In development (Replit), use `?school=torrentialacademy` URL param to switch to school mode.
-The Vite proxy rewrites `/api/school/torrentialacademy/...` → Django backend with `Host: torrentialacademy.edubase.replit.app` header to hit the correct schema.
+- `TenantContext` sets `schoolApiBase = '/api/school/torrentialacademy'`
+- All `schoolApi(base).get('profile/')` calls (relative paths, NO leading slash) resolve to `/api/school/torrentialacademy/profile/`
+- The `/api` Vite proxy forwards this to Django unchanged
+- Django's `SchoolAPIGateway` in `urls_public.py` at `api/school/<schema>/<path>` handles schema switching
+
+**Critical**: All `schoolApi` calls must use relative paths (no leading `/`). Leading slashes make axios treat the path as absolute (ignores baseURL), bypassing the `SchoolAPIGateway`.
+The `normaliseBase()` helper in `api.ts` ensures the baseURL always ends with `/` for correct path joining.
+The `adminApi(base)` baseURL is `${normaliseBase(base)}admin/` = `/api/school/torrentialacademy/admin/`, routed through the same gateway.
 
 ## Admin Credentials
 

@@ -1520,7 +1520,7 @@ export default function SchoolCMS() {
   useEffect(() => {
     const token = localStorage.getItem('school_access_token');
     if (!token) { navigate('/school-admin/login'); return; }
-    schoolApi(schoolApiBase).get('/auth/me/')
+    schoolApi(schoolApiBase).get('auth/me/')
       .then(r => setMe(r.data))
       .catch(() => navigate('/school-admin/login'));
   }, [schoolApiBase, navigate]);

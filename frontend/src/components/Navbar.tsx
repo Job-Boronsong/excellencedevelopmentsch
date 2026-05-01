@@ -33,10 +33,28 @@ export default function Navbar() {
     if (mode === 'school') {
       getSchoolProfile(schoolApiBase)
         .then(r => {
-          setProfile(r.data);
-          const primary = r.data.primary_color || DEFAULT_PRIMARY;
-          const secondary = r.data.secondary_color || DEFAULT_SECONDARY;
+          const p = r.data;
+          setProfile(p);
+          const primary = p.primary_color || DEFAULT_PRIMARY;
+          const secondary = p.secondary_color || DEFAULT_SECONDARY;
           applyBrandingVars(primary, secondary);
+
+          // ── Tab title ──────────────────────────────────────────────
+          if (p.school_name) {
+            document.title = p.school_name;
+          }
+
+          // ── Favicon ────────────────────────────────────────────────
+          if (p.logo_url) {
+            let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+            if (!link) {
+              link = document.createElement('link');
+              link.rel = 'icon';
+              document.head.appendChild(link);
+            }
+            link.href = p.logo_url;
+            link.type = p.logo_url.endsWith('.png') ? 'image/png' : 'image/x-icon';
+          }
         })
         .catch(() => {
           applyBrandingVars(DEFAULT_PRIMARY, DEFAULT_SECONDARY);

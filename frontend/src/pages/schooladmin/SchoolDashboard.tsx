@@ -61,15 +61,15 @@ export default function SchoolDashboard() {
     const token = localStorage.getItem('school_access_token');
     if (!token) { navigate('/school-admin/login'); return; }
     const api = schoolApi(schoolApiBase);
-    api.get('/auth/me/').then(r => setMe(r.data)).catch(() => navigate('/school-admin/login'));
+    api.get('auth/me/').then(r => setMe(r.data)).catch(() => navigate('/school-admin/login'));
     getSchoolStats(schoolApiBase).then(r => setStats(r.data)).catch(() => {});
-    api.get('/billing/subscription/').then(r => setSub(r.data.subscription)).catch(() => {});
+    api.get('billing/subscription/').then(r => setSub(r.data.subscription)).catch(() => {});
   }, [schoolApiBase, navigate]);
 
   const handleCancelSub = async () => {
     setCancelling(true);
     try {
-      await schoolApi(schoolApiBase).post('/billing/cancel/', {});
+      await schoolApi(schoolApiBase).post('billing/cancel/', {});
       setSub(prev => prev ? { ...prev, status: 'cancelled', auto_renew: false, cancelled_at: new Date().toISOString() } : prev);
       setCancelDone(true);
     } catch {

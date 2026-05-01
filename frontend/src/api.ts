@@ -8,8 +8,16 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+/**
+ * Ensure the base URL ends with exactly one slash so axios's combineURLs
+ * joins paths correctly: baseURL='…/school/foo/' + 'profile/' → '…/school/foo/profile/'
+ */
+function normaliseBase(base: string): string {
+  return base.endsWith('/') ? base : `${base}/`;
+}
+
 export function schoolApi(schoolApiBase: string) {
-  const inst = axios.create({ baseURL: schoolApiBase, headers: { 'Content-Type': 'application/json' } });
+  const inst = axios.create({ baseURL: normaliseBase(schoolApiBase), headers: { 'Content-Type': 'application/json' } });
   inst.interceptors.request.use((config) => {
     const token = localStorage.getItem('school_access_token');
     if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -18,28 +26,28 @@ export function schoolApi(schoolApiBase: string) {
   return inst;
 }
 
-export const getHomepage = (base: string) => schoolApi(base).get('/homepage/');
-export const getAbout = (base: string) => schoolApi(base).get('/about/');
-export const getAcademics = (base: string) => schoolApi(base).get('/academics/');
-export const getSchoolLife = (base: string) => schoolApi(base).get('/school-life/');
+export const getHomepage = (base: string) => schoolApi(base).get('homepage/');
+export const getAbout = (base: string) => schoolApi(base).get('about/');
+export const getAcademics = (base: string) => schoolApi(base).get('academics/');
+export const getSchoolLife = (base: string) => schoolApi(base).get('school-life/');
 export const getGallery = (base: string, categoryId?: number) =>
-  schoolApi(base).get('/gallery/', { params: categoryId ? { category: categoryId } : {} });
-export const getNews = (base: string) => schoolApi(base).get('/news/');
-export const getNewsDetail = (base: string, slug: string) => schoolApi(base).get(`/news/${slug}/`);
-export const getEventDetail = (base: string, slug: string) => schoolApi(base).get(`/events/${slug}/`);
-export const getFooter = (base: string) => schoolApi(base).get('/footer/');
-export const getAdmissions = (base: string) => schoolApi(base).get('/admissions/');
-export const getHeroSlides = (base: string) => schoolApi(base).get('/hero-slides/');
+  schoolApi(base).get('gallery/', { params: categoryId ? { category: categoryId } : {} });
+export const getNews = (base: string) => schoolApi(base).get('news/');
+export const getNewsDetail = (base: string, slug: string) => schoolApi(base).get(`news/${slug}/`);
+export const getEventDetail = (base: string, slug: string) => schoolApi(base).get(`events/${slug}/`);
+export const getFooter = (base: string) => schoolApi(base).get('footer/');
+export const getAdmissions = (base: string) => schoolApi(base).get('admissions/');
+export const getHeroSlides = (base: string) => schoolApi(base).get('hero-slides/');
 
 export const submitAdmission = (base: string, data: FormData) =>
-  schoolApi(base).post('/admissions/', data, { headers: { 'Content-Type': 'multipart/form-data' } });
+  schoolApi(base).post('admissions/', data, { headers: { 'Content-Type': 'multipart/form-data' } });
 
-export const submitContact = (base: string, data: object) => schoolApi(base).post('/contact/', data);
+export const submitContact = (base: string, data: object) => schoolApi(base).post('contact/', data);
 export const subscribeNewsletter = (base: string, email: string) =>
-  schoolApi(base).post('/newsletter/subscribe/', { email });
+  schoolApi(base).post('newsletter/subscribe/', { email });
 
 export const schoolLogin = (base: string, username: string, password: string) =>
-  schoolApi(base).post('/auth/login/', { username, password });
+  schoolApi(base).post('auth/login/', { username, password });
 
 export const getPlatformOverview = () => api.get('/platform/overview/');
 export const getPlatformSchools = () => api.get('/platform/schools/');
@@ -66,13 +74,13 @@ export const deleteSchool = (pk: number) => api.delete(`/platform/schools/${pk}/
 export const platformLogin = (username: string, password: string) =>
   api.post('/auth/login/', { username, password });
 
-export const getSchoolStats = (base: string) => schoolApi(base).get('/stats/');
-export const getSchoolProfile = (base: string) => schoolApi(base).get('/profile/');
+export const getSchoolStats = (base: string) => schoolApi(base).get('stats/');
+export const getSchoolProfile = (base: string) => schoolApi(base).get('profile/');
 
 // ─── School Admin CMS API ────────────────────────────────────────────────────
 export const adminApi = (base: string) => {
   // No default Content-Type — axios will auto-set multipart boundary for FormData
-  const inst = axios.create({ baseURL: `${base}admin/` });
+  const inst = axios.create({ baseURL: `${normaliseBase(base)}admin/` });
   inst.interceptors.request.use((config) => {
     const token = localStorage.getItem('school_access_token');
     if (token) config.headers.Authorization = `Bearer ${token}`;
