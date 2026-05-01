@@ -2,12 +2,14 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Search, Download, CalendarDays, Tag, SquarePen, KeyRound,
-  LockOpen, Lock, ToggleRight, ToggleLeft, Trash2, X, ChevronDown,
+  LockOpen, Lock, ToggleRight, ToggleLeft, Trash2, X, ChevronDown, BadgePercent,
 } from 'lucide-react';
 import {
   getPlatformSchools, suspendSchool, activateSchool,
-  changeSchoolTier, deleteSchool,
+  changeSchoolTier, deleteSchool, setSpecialDiscount,
 } from '../../api';
+
+const GOLD = '#c8960c';
 
 const T = '#0096c7';
 const DARK = '#012a4a';
@@ -192,6 +194,97 @@ function DeleteConfirm({ school, onCancel, onDeleted }: { school: School; onCanc
   );
 }
 
+function DiscountModal({ school, onClose, onDone }: { school: School; onClose: () => void; onDone: (msg: string) => void }) {
+  const [pct, setPct] = useState('0');
+  const [note, setNote] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState('');
+
+  const handleSave = async () => {
+    const val = parseFloat(pct);
+    if (isNaN(val) || val < 0 || val > 100) { setErr('Discount must be between 0 and 100.'); return; }
+    setSaving(true);
+    setErr('');
+    try {
+      await setSpecialDiscount(school.id, val, note);
+      onDone(`Special discount of ${val}% set for ${school.school_name}.`);
+    } catch {
+      setErr('Failed to save discount. Please try again.');
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+      <div style={{ background: '#fff', borderRadius: 16, padding: '1.75rem', maxWidth: 420, width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,0.2)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ background: `${GOLD}18`, borderRadius: 8, padding: 7, display: 'flex' }}>
+              <BadgePercent style={{ width: 18, height: 18, color: GOLD }} />
+            </div>
+            <h3 style={{ margin: 0, color: DARK, fontWeight: 800, fontSize: '1rem' }}>Set Special Discount</h3>
+          </div>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}>
+            <X style={{ width: 16, height: 16 }} />
+          </button>
+        </div>
+
+        <p style={{ color: '#6b7280', fontSize: 13, margin: '0 0 20px', lineHeight: 1.5 }}>
+          Set a special discount for <strong style={{ color: DARK }}>{school.school_name}</strong>. This applies on top of any bulk-duration discount.
+        </p>
+
+        <div style={{ marginBottom: 16 }}>
+          <label style={{ fontSize: 12, fontWeight: 700, color: '#374151', display: 'block', marginBottom: 6 }}>
+            Discount Percentage (0–100)
+          </label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <input
+              type="range" min={0} max={100} step={1}
+              value={pct}
+              onChange={e => setPct(e.target.value)}
+              style={{ flex: 1, accentColor: GOLD }}
+            />
+            <span style={{ fontWeight: 800, fontSize: 18, color: GOLD, minWidth: 44, textAlign: 'right' }}>{pct}%</span>
+          </div>
+          <input
+            type="number" min={0} max={100} step={1}
+            value={pct}
+            onChange={e => setPct(e.target.value)}
+            style={{ marginTop: 8, width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 14, outline: 'none', boxSizing: 'border-box' }}
+          />
+        </div>
+
+        <div style={{ marginBottom: 20 }}>
+          <label style={{ fontSize: 12, fontWeight: 700, color: '#374151', display: 'block', marginBottom: 6 }}>
+            Note (optional)
+          </label>
+          <input
+            type="text"
+            placeholder="e.g. Loyalty discount, Partnership"
+            value={note}
+            onChange={e => setNote(e.target.value)}
+            style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 14, outline: 'none', boxSizing: 'border-box' }}
+          />
+        </div>
+
+        {err && <p style={{ color: '#dc2626', fontSize: 13, marginBottom: 12 }}>{err}</p>}
+
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+          <button onClick={onClose} style={{ padding: '9px 18px', borderRadius: 8, border: '1px solid #e5e7eb', background: '#fff', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+            Cancel
+          </button>
+          <button
+            onClick={handleSave} disabled={saving}
+            style={{ padding: '9px 18px', borderRadius: 8, border: 'none', background: GOLD, color: '#fff', fontWeight: 700, fontSize: 13, cursor: saving ? 'not-allowed' : 'pointer', opacity: saving ? 0.7 : 1 }}
+          >
+            {saving ? 'Saving…' : 'Set Discount'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Schools() {
   const navigate = useNavigate();
   const [schools, setSchools] = useState<School[]>([]);
@@ -200,6 +293,7 @@ export default function Schools() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<Record<number, boolean>>({});
   const [toDelete, setToDelete] = useState<School | null>(null);
+  const [toDiscount, setToDiscount] = useState<School | null>(null);
   const [flash, setFlash] = useState('');
 
   const load = () => {
@@ -276,6 +370,14 @@ export default function Schools() {
             setToDelete(null);
             showFlash(`${toDelete.school_name} deleted.`);
           }}
+        />
+      )}
+
+      {toDiscount && (
+        <DiscountModal
+          school={toDiscount}
+          onClose={() => setToDiscount(null)}
+          onDone={(msg) => { setToDiscount(null); showFlash(msg); }}
         />
       )}
 
@@ -364,7 +466,15 @@ export default function Schools() {
                   {/* 2. Tag — change tier */}
                   <TierDropdown school={s} onDone={handleTierDone} />
 
-                  {/* 3. Edit — school detail */}
+                  {/* 3. Set special discount */}
+                  <IconBtn
+                    label="Set special discount"
+                    color={GOLD}
+                    icon={<BadgePercent style={{ width: 16, height: 16 }} />}
+                    onClick={() => setToDiscount(s)}
+                  />
+
+                  {/* 4. Edit — school detail */}
                   <IconBtn
                     label="Edit school"
                     color="#374151"
