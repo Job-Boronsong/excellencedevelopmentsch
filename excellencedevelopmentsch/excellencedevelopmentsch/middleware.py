@@ -80,6 +80,21 @@ class TenantAdminMiddleware:
         if _is_admin_path(request.path):
             try:
                 schema = _resolve_schema(request)
+
+                # If no schema and superadmin hits /school-cms/, auto-select first school
+                if (
+                    not schema
+                    and request.path.startswith('/school-cms/')
+                    and request.user.is_authenticated
+                    and request.user.is_superuser
+                ):
+                    from tenants.models import Client
+                    first = Client.objects.exclude(schema_name='public').order_by('created_at').first()
+                    if first:
+                        schema = first.schema_name
+                        request.session['admin_schema'] = schema
+                        request.session.modified = True
+
                 if schema:
                     from tenants.models import Client
                     tenant = Client.objects.get(schema_name=schema)

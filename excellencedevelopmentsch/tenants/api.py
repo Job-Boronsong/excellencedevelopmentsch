@@ -113,9 +113,22 @@ class SchoolAuthView(APIView):
         from django.contrib.auth import authenticate
         username = request.data.get('username') or request.data.get('email')
         password = request.data.get('password')
+
+        # Try authenticating in the current schema (public or tenant)
         user = authenticate(username=username, password=password)
+
+        # If not found in the current schema, check tenant schemas by school_email
+        if not user:
+            matched_tenant = Client.objects.exclude(schema_name='public').filter(
+                school_email=username
+            ).first()
+            if matched_tenant:
+                with schema_context(matched_tenant.schema_name):
+                    user = authenticate(username=username, password=password)
+
         if not user:
             return Response({'error': 'Invalid credentials.'}, status=401)
+
         refresh = RefreshToken.for_user(user)
         tenant = _tenant_for_user(user, getattr(request, 'tenant', None))
         return Response({
