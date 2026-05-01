@@ -36,7 +36,12 @@ from core.admin_api import (
     AdminAdmissionSettingListView, AdminAdmissionSettingDetailView,
 )
 from tenants.api import SchoolAuthView, SchoolMeView, SchoolRegisterView
-from billing.api import PlansListView, PaystackInlineInitView, PaystackVerifyView, PaystackWebhookView, RecordManualPaymentView
+from billing.api import (
+    PlansListView, PricingCalculatorView,
+    PaystackInlineInitView, PaystackVerifyView, PaystackWebhookView,
+    RecordManualPaymentView, CancelSubscriptionView, SetSpecialDiscountView,
+    GetSubscriptionView,
+)
 from superadmin.api import (
     PlatformOverviewView, SchoolListView, SchoolDetailView,
     SchoolSuspendView, SchoolActivateView, SchoolChangeTierView,

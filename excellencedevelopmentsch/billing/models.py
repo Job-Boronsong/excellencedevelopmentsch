@@ -37,6 +37,13 @@ class Subscription(models.Model):
     paystack_subscription_code = models.CharField(max_length=100, blank=True)
     current_period_start = models.DateTimeField(null=True, blank=True)
     current_period_end = models.DateTimeField(null=True, blank=True)
+    trial_ends_at = models.DateTimeField(null=True, blank=True)
+    auto_renew = models.BooleanField(default=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    months_subscribed = models.PositiveIntegerField(default=1)
+    tier_discount_pct = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    special_discount_pct = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    paystack_fee_ghs = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
