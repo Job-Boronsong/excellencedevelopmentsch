@@ -31,8 +31,8 @@ excellencedevelopmentsch/           # Django project
 │   ├── models.py                   # Client (tenant), Domain
 │   └── api.py                      # SchoolRegisterView, SchoolAuthView, SchoolMeView
 ├── billing/                        # Subscription plans + Paystack
-│   ├── models.py                   # Plan, Subscription, PaymentRecord
-│   └── api.py                      # PlansListView, PaystackInitView, webhook
+│   ├── models.py                   # Plan, Subscription (trial/cancel/months/discounts), PaymentRecord
+│   └── api.py                      # Plans, PricingCalculator, PaystackInit/Verify/Webhook, Cancel, SetDiscount, GetSubscription
 ├── superadmin/                     # Platform owner management
 │   └── api.py                      # Overview, SchoolList, SchoolDetail, Revenue
 └── core/                           # Tenant-level school website content
@@ -84,8 +84,13 @@ frontend/src/
 - `POST /api/auth/login/` — Platform superadmin login (JWT)
 - `POST /api/register/` — Register a new school (auto-provisions schema)
 - `GET /api/plans/` — List subscription plans
-- `POST /api/billing/init/` — Initialize Paystack payment
+- `POST /api/billing/pricing/` — Calculate pricing breakdown (months, discounts, Paystack fee)
+- `POST /api/billing/inline-init/` — Initialize Paystack payment for registration popup
+- `POST /api/billing/verify/` — Verify Paystack payment reference
 - `POST /api/billing/webhook/` — Paystack webhook handler
+- `GET  /api/billing/subscription/` — Get current subscription details (via SchoolAPIGateway)
+- `POST /api/billing/cancel/` — Cancel subscription (via SchoolAPIGateway)
+- `POST /api/platform/schools/<pk>/set-discount/` — Set special per-school discount (super-admin)
 - `GET/POST /api/platform/overview/` — Super-admin stats
 - `GET /api/platform/schools/` — All schools list
 - `GET /api/platform/schools/<pk>/` — School detail

@@ -2,15 +2,29 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   CheckCircle, School, Mail, Lock, Phone, MapPin, CreditCard,
-  Loader2, Star, ArrowRight,
+  Loader2, ArrowRight, Info, Tag, Calendar,
 } from 'lucide-react';
-import { registerSchool, getPlans, paystackInlineInit, paystackVerify } from '../../api';
+import { registerSchool, getPlans, getPricing, paystackInlineInit, paystackVerify } from '../../api';
 
 const T = '#0096c7';
 const DARK = '#012a4a';
 const GOLD = '#c8960c';
 
 interface Plan { id: number; name: string; tier: string; price_ghs: string; description: string; features: string[] }
+interface Pricing {
+  months: number;
+  base_amount: number;
+  tier_discount_pct: number;
+  special_discount_pct: number;
+  total_discount_pct: number;
+  discount_amount: number;
+  subtotal: number;
+  paystack_fee: number;
+  total: number;
+  total_kobo: number;
+  monthly_rate: number;
+  plan_name?: string;
+}
 
 declare global {
   interface Window {
@@ -22,10 +36,15 @@ declare global {
 
 type Stage = 'form' | 'paying' | 'verifying' | 'done';
 
+const fmt = (n: number) => n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
 export default function Register() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const [plans, setPlans] = useState<Plan[]>([]);
+  const [months, setMonths] = useState(1);
+  const [pricing, setPricing] = useState<Pricing | null>(null);
+  const [pricingLoading, setPricingLoading] = useState(false);
   const [form, setForm] = useState({
     school_name: '',
     email: '',
@@ -39,10 +58,10 @@ export default function Register() {
   const [result, setResult] = useState<{ subdomain: string; school_name: string; schema: string; access: string } | null>(null);
   const [payRef, setPayRef] = useState('');
   const scriptLoaded = useRef(false);
+  const pricingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     getPlans().then(r => setPlans(r.data)).catch(() => {});
-    // Preload Paystack inline JS
     if (!scriptLoaded.current) {
       const s = document.createElement('script');
       s.src = 'https://js.paystack.co/v1/inline.js';
@@ -51,6 +70,22 @@ export default function Register() {
       scriptLoaded.current = true;
     }
   }, []);
+
+  useEffect(() => {
+    if (!form.tier) return;
+    if (pricingTimer.current) clearTimeout(pricingTimer.current);
+    pricingTimer.current = setTimeout(async () => {
+      setPricingLoading(true);
+      try {
+        const r = await getPricing({ tier: form.tier, months });
+        setPricing(r.data);
+      } catch {
+        setPricing(null);
+      } finally {
+        setPricingLoading(false);
+      }
+    }, 200);
+  }, [form.tier, months]);
 
   const selectedPlan = plans.find(p => p.tier === form.tier);
   const isFree = selectedPlan ? parseFloat(selectedPlan.price_ghs) === 0 : false;
@@ -77,24 +112,22 @@ export default function Register() {
       return;
     }
 
-    // If trial / free — skip Paystack
     if (isFree) {
       setResult(regResult);
       setStage('done');
       return;
     }
 
-    // Initialize Paystack inline
-    let initData: { access_code?: string; reference?: string; public_key?: string; free?: boolean };
+    let initData: { access_code?: string; reference?: string; public_key?: string; free?: boolean; pricing?: Pricing };
     try {
       const ir = await paystackInlineInit({
         email: form.email,
         tier: form.tier,
         schema_name: regResult.schema,
+        months,
       });
       initData = ir.data;
     } catch {
-      // Paystack init failed — still registered on trial, redirect
       setResult(regResult);
       setStage('done');
       return;
@@ -106,7 +139,6 @@ export default function Register() {
       return;
     }
 
-    // Open Paystack popup
     const { access_code, reference, public_key } = initData;
     setPayRef(reference || '');
 
@@ -123,13 +155,11 @@ export default function Register() {
           setResult({ ...regResult, ...vr.data });
           setStage('done');
         } catch {
-          // Payment made but verify API failed — still show success
           setResult(regResult);
           setStage('done');
         }
       },
       onCancel: () => {
-        // School created on trial, user cancelled payment
         setResult(regResult);
         setStage('done');
       },
@@ -140,14 +170,13 @@ export default function Register() {
   const INPUT_S: React.CSSProperties = {
     width: '100%', padding: '11px 14px', borderRadius: 9,
     border: '1px solid #d1d5db', fontSize: 14, outline: 'none',
-    boxSizing: 'border-box',
+    boxSizing: 'border-box', background: '#fff',
   };
   const LABEL_S: React.CSSProperties = {
     fontSize: 13, fontWeight: 600, color: '#374151',
     display: 'block', marginBottom: 6,
   };
 
-  // ── DONE ─────────────────────────────────────────────────────────────────
   if (stage === 'done' && result) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: `linear-gradient(135deg, ${DARK} 0%, #0a4060 100%)`, padding: '2rem' }}>
@@ -175,7 +204,6 @@ export default function Register() {
     );
   }
 
-  // ── VERIFYING ─────────────────────────────────────────────────────────────
   if (stage === 'verifying') {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: `linear-gradient(135deg, ${DARK}, #0a4060)` }}>
@@ -188,7 +216,6 @@ export default function Register() {
     );
   }
 
-  // ── PAYING (waiting for popup) ─────────────────────────────────────────────
   if (stage === 'paying') {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: `linear-gradient(135deg, ${DARK}, #0a4060)` }}>
@@ -203,7 +230,10 @@ export default function Register() {
     );
   }
 
-  // ── FORM ─────────────────────────────────────────────────────────────────
+  const tierDisc = pricing?.tier_discount_pct ?? 0;
+  const specialDisc = pricing?.special_discount_pct ?? 0;
+  const hasDiscount = (tierDisc + specialDisc) > 0;
+
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#f9fafb', fontFamily: 'Inter, system-ui, sans-serif' }}>
       <header style={{ backgroundColor: DARK, padding: '0 2rem', height: 68, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -220,50 +250,66 @@ export default function Register() {
           <p style={{ color: '#6b7280', fontSize: '0.95rem' }}>14-day free trial · Cancel anytime</p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 24 }}>
-          {plans.map(p => {
-            const sel = form.tier === p.tier;
-            return (
-              <button
-                key={p.tier}
-                type="button"
-                onClick={() => setForm(f => ({ ...f, tier: p.tier }))}
-                style={{
-                  border: `2px solid ${sel ? T : '#e5e7eb'}`,
-                  borderRadius: 12,
-                  padding: '14px 12px',
-                  background: sel ? `${T}0d` : '#fff',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                  transition: 'all 0.15s',
-                  position: 'relative',
-                }}
-              >
-                {p.tier === 'growth' && (
-                  <div style={{ position: 'absolute', top: -10, left: '50%', transform: 'translateX(-50%)', background: GOLD, color: '#fff', fontSize: 10, fontWeight: 800, borderRadius: 999, padding: '2px 8px', whiteSpace: 'nowrap' }}>
-                    POPULAR
-                  </div>
-                )}
-                <div style={{ fontWeight: 800, color: sel ? T : DARK, fontSize: 14, marginBottom: 2 }}>{p.name}</div>
-                <div style={{ fontWeight: 700, color: sel ? T : '#6b7280', fontSize: 13 }}>
-                  GHS {p.price_ghs}<span style={{ fontSize: 10, fontWeight: 500 }}>/mo</span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {selectedPlan && (
-          <div style={{ background: '#fff', borderRadius: 12, padding: '1rem 1.25rem', marginBottom: 20, border: `1px solid ${T}30`, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            {selectedPlan.features.map(f => (
-              <span key={f} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: '#374151' }}>
-                <Star style={{ width: 11, height: 11, color: GOLD, flexShrink: 0 }} />{f}
-              </span>
-            ))}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} style={{ background: '#fff', borderRadius: 16, padding: '2rem', boxShadow: '0 4px 20px rgba(0,0,0,0.06)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+
+          {/* ── Plan Dropdown ── */}
+          <div>
+            <label style={LABEL_S}><Tag style={{ width: 13, height: 13, display: 'inline', marginRight: 4 }} />Subscription Plan *</label>
+            <select
+              name="tier"
+              value={form.tier}
+              onChange={handleChange}
+              style={{ ...INPUT_S, appearance: 'none', cursor: 'pointer' }}
+              required
+            >
+              {plans.length === 0 && <option value="">Loading plans…</option>}
+              {plans.map(p => (
+                <option key={p.tier} value={p.tier}>
+                  {p.name} — GHS {parseFloat(p.price_ghs) === 0 ? 'Free' : `${p.price_ghs}/mo`}
+                  {p.tier === 'growth' ? ' ★ Popular' : ''}
+                </option>
+              ))}
+            </select>
+            {selectedPlan?.description && (
+              <p style={{ fontSize: 12, color: '#6b7280', marginTop: 5, marginBottom: 0 }}>{selectedPlan.description}</p>
+            )}
+          </div>
+
+          {/* ── Months Selector ── */}
+          {!isFree && (
+            <div>
+              <label style={LABEL_S}>
+                <Calendar style={{ width: 13, height: 13, display: 'inline', marginRight: 4 }} />
+                Subscription Duration
+                {tierDisc > 0 && (
+                  <span style={{ marginLeft: 8, background: `${GOLD}22`, color: GOLD, fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 8px' }}>
+                    {tierDisc}% OFF applied
+                  </span>
+                )}
+              </label>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <input
+                  type="range"
+                  min={1} max={12} step={1}
+                  value={months}
+                  onChange={e => setMonths(parseInt(e.target.value))}
+                  style={{ flex: 1, accentColor: T, cursor: 'pointer' }}
+                />
+                <div style={{ minWidth: 80, textAlign: 'center', background: `${T}10`, border: `1px solid ${T}40`, borderRadius: 8, padding: '6px 12px', fontWeight: 700, color: T, fontSize: 14 }}>
+                  {months} mo{months > 1 ? '' : ''}
+                </div>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#9ca3af', marginTop: 4 }}>
+                <span>1 month</span>
+                <span style={{ color: '#6b7280' }}>
+                  4–6 months: <strong style={{ color: GOLD }}>5% off</strong> &nbsp;·&nbsp; 7–12 months: <strong style={{ color: GOLD }}>10% off</strong>
+                </span>
+                <span>12 months</span>
+              </div>
+            </div>
+          )}
+
+          {/* ── School Info ── */}
           <div>
             <label style={LABEL_S}><School style={{ width: 13, height: 13, display: 'inline', marginRight: 4 }} />School Name *</label>
             <input name="school_name" required value={form.school_name} onChange={handleChange} placeholder="e.g. Bright Stars Academy" style={INPUT_S} />
@@ -293,22 +339,56 @@ export default function Register() {
             </div>
           )}
 
-          <div style={{ background: '#f8fafc', borderRadius: 10, padding: '12px 14px', border: '1px solid #e5e7eb' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
-              <span style={{ color: '#6b7280' }}>Selected plan</span>
-              <span style={{ fontWeight: 700, color: DARK }}>{selectedPlan?.name || '—'}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, marginTop: 4 }}>
-              <span style={{ color: '#6b7280' }}>Monthly charge</span>
-              <span style={{ fontWeight: 800, color: T }}>
-                {isFree ? 'Free trial' : `GHS ${selectedPlan?.price_ghs}/mo`}
+          {/* ── Pricing Summary ── */}
+          <div style={{ background: '#f8fafc', borderRadius: 12, padding: '14px 16px', border: `1px solid ${isFree ? '#e5e7eb' : T + '30'}` }}>
+            {isFree ? (
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                <span style={{ color: '#6b7280' }}>Plan</span>
+                <span style={{ fontWeight: 800, color: '#10b981' }}>Free Trial</span>
+              </div>
+            ) : pricingLoading ? (
+              <div style={{ textAlign: 'center', color: '#9ca3af', fontSize: 13, padding: '8px 0' }}>
+                <Loader2 style={{ width: 14, height: 14, display: 'inline', marginRight: 6, animation: 'spin 0.8s linear infinite' }} />
+                Calculating…
+              </div>
+            ) : pricing ? (
+              <>
+                <div style={{ fontWeight: 700, color: DARK, fontSize: 13, marginBottom: 10, borderBottom: '1px solid #e5e7eb', paddingBottom: 8 }}>
+                  Payment Breakdown
+                </div>
+                <Row label="Base amount" value={`GHS ${fmt(pricing.base_amount)}`} sub={`${pricing.months} mo × GHS ${fmt(pricing.monthly_rate)}`} />
+                {hasDiscount && (
+                  <>
+                    {tierDisc > 0 && <Row label={`Bulk discount (${tierDisc}%)`} value={`− GHS ${fmt(pricing.base_amount * tierDisc / 100)}`} gold />}
+                    {specialDisc > 0 && <Row label={`Special discount (${specialDisc}%)`} value={`− GHS ${fmt(pricing.base_amount * specialDisc / 100)}`} gold />}
+                  </>
+                )}
+                {hasDiscount && <Row label="Subtotal after discount" value={`GHS ${fmt(pricing.subtotal)}`} bold />}
+                <Row
+                  label={
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                      Paystack processing fee (1.5%)
+                      <Info style={{ width: 11, height: 11, color: '#9ca3af' }} title="Paystack charges 1.5% for local card transactions in Ghana" />
+                    </span>
+                  }
+                  value={`+ GHS ${fmt(pricing.paystack_fee)}`}
+                  muted
+                />
+                <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: 10, marginTop: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontWeight: 800, color: DARK, fontSize: 14 }}>Total charged</span>
+                  <span style={{ fontWeight: 900, color: T, fontSize: 18 }}>GHS {fmt(pricing.total)}</span>
+                </div>
+              </>
+            ) : null}
+
+            <div style={{ marginTop: 10, padding: '8px 10px', background: `${T}0d`, borderRadius: 8, fontSize: 11, color: '#374151', display: 'flex', gap: 6, alignItems: 'flex-start' }}>
+              <Info style={{ width: 12, height: 12, color: T, flexShrink: 0, marginTop: 1 }} />
+              <span>
+                {isFree
+                  ? 'Free starter plan — no payment needed. Upgrade anytime.'
+                  : `14-day trial starts now. After your trial, your subscription covers ${months} month${months > 1 ? 's' : ''} from the payment date. Auto-renews unless cancelled.`}
               </span>
             </div>
-            {!isFree && (
-              <p style={{ fontSize: 11, color: '#9ca3af', marginTop: 6, marginBottom: 0 }}>
-                You will be prompted to pay via Paystack after creating your account. 14-day trial starts immediately.
-              </p>
-            )}
           </div>
 
           <button
@@ -322,7 +402,7 @@ export default function Register() {
             }}
           >
             <CreditCard style={{ width: 17, height: 17 }} />
-            {isFree ? 'Create School Account →' : 'Register & Pay with Paystack →'}
+            {isFree ? 'Create School Account →' : `Register & Pay GHS ${pricing ? fmt(pricing.total) : '…'} →`}
           </button>
 
           <p style={{ textAlign: 'center', fontSize: 13, color: '#6b7280', margin: 0 }}>
@@ -332,6 +412,24 @@ export default function Register() {
       </div>
 
       <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
+    </div>
+  );
+}
+
+function Row({
+  label, value, sub, bold, gold, muted,
+}: {
+  label: React.ReactNode;
+  value: string;
+  sub?: string;
+  bold?: boolean;
+  gold?: boolean;
+  muted?: boolean;
+}) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6, fontSize: 13 }}>
+      <span style={{ color: muted ? '#9ca3af' : '#374151' }}>{label}{sub && <span style={{ display: 'block', fontSize: 11, color: '#9ca3af' }}>{sub}</span>}</span>
+      <span style={{ fontWeight: bold ? 700 : 500, color: gold ? GOLD : muted ? '#9ca3af' : '#1f2937', marginLeft: 8 }}>{value}</span>
     </div>
   );
 }

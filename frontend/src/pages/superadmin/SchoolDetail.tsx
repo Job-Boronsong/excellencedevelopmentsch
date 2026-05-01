@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import {
   getPlatformSchoolDetail, suspendSchool, activateSchool,
-  changeSchoolTier, recordManualPayment,
+  changeSchoolTier, recordManualPayment, setSpecialDiscount,
 } from '../../api';
 
 const T = '#0096c7';
@@ -50,6 +50,10 @@ export default function SchoolDetail() {
   const [payModal, setPayModal] = useState(false);
   const [payForm, setPayForm] = useState({ amount_ghs: '', reference: '', note: '', tier: '' });
   const [paySaving, setPaySaving] = useState(false);
+  const [discountModal, setDiscountModal] = useState(false);
+  const [discountPct, setDiscountPct] = useState('0');
+  const [discountNote, setDiscountNote] = useState('');
+  const [discountSaving, setDiscountSaving] = useState(false);
 
   const load = () => {
     if (!id) return;
@@ -108,8 +112,20 @@ export default function SchoolDetail() {
     } finally { setPaySaving(false); }
   };
 
+  const handleSetDiscount = async () => {
+    if (!school) return;
+    const pct = parseFloat(discountPct);
+    if (isNaN(pct) || pct < 0 || pct > 100) { flash('Discount must be 0–100.', true); return; }
+    setDiscountSaving(true);
+    try {
+      await setSpecialDiscount(school.id, pct, discountNote);
+      setDiscountModal(false);
+      flash(`Special discount of ${pct}% set for ${school.school_name}.`);
+    } catch { flash('Failed to set discount.', true); }
+    finally { setDiscountSaving(false); }
+  };
+
   const handleImpersonate = (schema: string) => {
-    // Store the schema and log in as the school admin
     localStorage.setItem('school_schema', schema);
     window.open('/school-admin', '_blank');
   };
@@ -232,12 +248,20 @@ export default function SchoolDetail() {
                 <CreditCard style={{ width: 16, height: 16, color: T }} />
                 <h2 style={{ fontWeight: 700, color: '#6b7280', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.05em', margin: 0 }}>Payment History</h2>
               </div>
-              <button
-                onClick={openPayModal}
-                style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, color: T, background: `${T}12`, border: 'none', borderRadius: 7, padding: '6px 12px', cursor: 'pointer' }}
-              >
-                <Plus style={{ width: 12, height: 12 }} /> Record Payment
-              </button>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button
+                  onClick={() => { setDiscountPct('0'); setDiscountNote(''); setDiscountModal(true); }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, color: GOLD, background: `${GOLD}18`, border: 'none', borderRadius: 7, padding: '6px 12px', cursor: 'pointer' }}
+                >
+                  <TrendingUp style={{ width: 12, height: 12 }} /> Set Discount
+                </button>
+                <button
+                  onClick={openPayModal}
+                  style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, color: T, background: `${T}12`, border: 'none', borderRadius: 7, padding: '6px 12px', cursor: 'pointer' }}
+                >
+                  <Plus style={{ width: 12, height: 12 }} /> Record Payment
+                </button>
+              </div>
             </div>
 
             {school.payments.length === 0 ? (
@@ -294,6 +318,51 @@ export default function SchoolDetail() {
                 style={{ padding: '9px 18px', borderRadius: 8, border: 'none', background: T, color: '#fff', fontWeight: 700, fontSize: 13, cursor: paySaving ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 6, opacity: paySaving ? 0.7 : 1 }}
               >
                 {paySaving ? <><Loader2 style={{ width: 13, height: 13 }} /> Saving…</> : 'Record Payment'}
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Set Special Discount Modal */}
+      {discountModal && (
+        <Modal title="Set Special Discount" onClose={() => setDiscountModal(false)}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <p style={{ fontSize: 13, color: '#6b7280', margin: 0 }}>
+              Set a special discount for <strong>{school?.school_name}</strong>. This is applied on top of any bulk-duration discount.
+            </p>
+            <div>
+              <label style={{ fontSize: 12, fontWeight: 700, color: '#374151', display: 'block', marginBottom: 5 }}>Discount Percentage (0–100)</label>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <input
+                  type="range" min={0} max={100} step={1}
+                  value={discountPct}
+                  onChange={e => setDiscountPct(e.target.value)}
+                  style={{ flex: 1, accentColor: GOLD }}
+                />
+                <div style={{ minWidth: 56, textAlign: 'center', background: `${GOLD}18`, border: `1px solid ${GOLD}44`, borderRadius: 8, padding: '5px 10px', fontWeight: 800, color: GOLD, fontSize: 15 }}>
+                  {discountPct}%
+                </div>
+              </div>
+              <input
+                type="number" min={0} max={100} step={0.5}
+                value={discountPct}
+                onChange={e => setDiscountPct(e.target.value)}
+                style={{ ...INPUT, marginTop: 8 }}
+                placeholder="Or type a value (0–100)"
+              />
+            </div>
+            <div>
+              <label style={{ fontSize: 12, fontWeight: 700, color: '#374151', display: 'block', marginBottom: 5 }}>Reason / Note (optional)</label>
+              <input style={INPUT} placeholder="e.g. Loyalty discount, Partnership" value={discountNote} onChange={e => setDiscountNote(e.target.value)} />
+            </div>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
+              <button onClick={() => setDiscountModal(false)} style={{ padding: '9px 18px', borderRadius: 8, border: '1px solid #e5e7eb', background: '#fff', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>Cancel</button>
+              <button
+                onClick={handleSetDiscount} disabled={discountSaving}
+                style={{ padding: '9px 18px', borderRadius: 8, border: 'none', background: GOLD, color: '#fff', fontWeight: 700, fontSize: 13, cursor: discountSaving ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 6, opacity: discountSaving ? 0.7 : 1 }}
+              >
+                {discountSaving ? <><Loader2 style={{ width: 13, height: 13 }} /> Saving…</> : 'Set Discount'}
               </button>
             </div>
           </div>

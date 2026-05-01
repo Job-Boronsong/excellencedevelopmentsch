@@ -52,7 +52,13 @@ export const getPlans = () => api.get('/plans/');
 export const registerSchool = (data: object) => api.post('/register/', data);
 export const paystackInlineInit = (data: object) => api.post('/billing/inline-init/', data);
 export const paystackVerify = (reference: string) => api.post('/billing/verify/', { reference });
+export const getPricing = (data: { tier: string; months: number; schema_name?: string }) =>
+  api.post('/billing/pricing/', data);
+export const getSubscription = () => api.get('/billing/subscription/');
+export const cancelSubscription = () => api.post('/billing/cancel/', {});
 export const recordManualPayment = (pk: number, data: object) => api.post(`/platform/schools/${pk}/record-payment/`, data);
+export const setSpecialDiscount = (pk: number, discount_pct: number, note?: string) =>
+  api.post(`/platform/schools/${pk}/set-discount/`, { discount_pct, note });
 export const deleteSchool = (pk: number) => api.delete(`/platform/schools/${pk}/delete/`);
 export const platformLogin = (username: string, password: string) =>
   api.post('/auth/login/', { username, password });

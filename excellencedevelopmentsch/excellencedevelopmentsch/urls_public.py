@@ -116,6 +116,7 @@ class SchoolAPIGateway(View):
             AdminAdmissionSettingListView, AdminAdmissionSettingDetailView,
         )
         from tenants.api import SchoolAuthView, SchoolMeView
+        from billing.api import GetSubscriptionView, CancelSubscriptionView
 
         route_map = {
             'homepage/': HomepageView,
@@ -133,6 +134,8 @@ class SchoolAPIGateway(View):
             'auth/me/': SchoolMeView,
             'stats/': SchoolStatsView,
             'profile/': SchoolProfileView,
+            'billing/subscription/': GetSubscriptionView,
+            'billing/cancel/': CancelSubscriptionView,
         }
 
         # Handle news/<slug>/
@@ -258,7 +261,9 @@ from superadmin.api import (
 from tenants.api import SchoolRegisterView, SchoolOnboardView
 from billing.api import (
     PaystackInitView, PaystackInlineInitView, PaystackVerifyView,
-    PaystackWebhookView, PlansListView, RecordManualPaymentView,
+    PaystackWebhookView, PlansListView, PricingCalculatorView,
+    RecordManualPaymentView, CancelSubscriptionView, SetSpecialDiscountView,
+    GetSubscriptionView,
 )
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from tenants.api import SchoolAuthView, SchoolMeView
@@ -291,11 +296,15 @@ urlpatterns = [
     path('api/onboard/', SchoolOnboardView.as_view()),
 
     path('api/plans/', PlansListView.as_view()),
+    path('api/billing/pricing/', PricingCalculatorView.as_view()),
     path('api/billing/init/', PaystackInitView.as_view()),
     path('api/billing/inline-init/', PaystackInlineInitView.as_view()),
     path('api/billing/verify/', PaystackVerifyView.as_view()),
     path('api/billing/webhook/', PaystackWebhookView.as_view()),
+    path('api/billing/subscription/', GetSubscriptionView.as_view()),
+    path('api/billing/cancel/', CancelSubscriptionView.as_view()),
     path('api/platform/schools/<int:pk>/record-payment/', RecordManualPaymentView.as_view()),
+    path('api/platform/schools/<int:pk>/set-discount/', SetSpecialDiscountView.as_view()),
 
     # School API gateway for single-domain deployments
     path('api/school/<str:schema>/<path:api_path>', SchoolAPIGateway.as_view()),

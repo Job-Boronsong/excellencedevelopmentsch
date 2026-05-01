@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Globe, Settings, LogOut, Edit, Image, FileText, Users,
   MessageSquare, ClipboardList, TrendingUp, ExternalLink,
-  ChevronRight, UserCheck, Camera, Mail,
+  ChevronRight, UserCheck, Camera, Mail, AlertTriangle, CreditCard,
+  CheckCircle, XCircle,
 } from 'lucide-react';
 import { schoolApi, getSchoolStats } from '../../api';
 import { useTenant } from '../../contexts/TenantContext';
@@ -13,6 +14,14 @@ const DARK = '#012a4a';
 const GOLD = '#c8960c';
 
 interface Me { username: string; email: string; is_staff: boolean; school: string | null; tier: string | null; schema: string | null }
+
+interface SubInfo {
+  plan: string; tier: string; price_ghs: string; status: string;
+  months_subscribed: number; tier_discount_pct: number; special_discount_pct: number;
+  paystack_fee_ghs: number; current_period_start: string | null;
+  current_period_end: string | null; trial_ends_at: string | null;
+  auto_renew: boolean; cancelled_at: string | null;
+}
 
 interface Stats {
   admissions: { total: number; pending: number };
@@ -43,6 +52,10 @@ export default function SchoolDashboard() {
   const [me, setMe] = useState<Me | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'admissions' | 'content'>('overview');
+  const [sub, setSub] = useState<SubInfo | null>(null);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelDone, setCancelDone] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem('school_access_token');
@@ -50,7 +63,22 @@ export default function SchoolDashboard() {
     const api = schoolApi(schoolApiBase);
     api.get('/auth/me/').then(r => setMe(r.data)).catch(() => navigate('/school-admin/login'));
     getSchoolStats(schoolApiBase).then(r => setStats(r.data)).catch(() => {});
+    api.get('/billing/subscription/').then(r => setSub(r.data.subscription)).catch(() => {});
   }, [schoolApiBase, navigate]);
+
+  const handleCancelSub = async () => {
+    setCancelling(true);
+    try {
+      await schoolApi(schoolApiBase).post('/billing/cancel/', {});
+      setSub(prev => prev ? { ...prev, status: 'cancelled', auto_renew: false, cancelled_at: new Date().toISOString() } : prev);
+      setCancelDone(true);
+    } catch {
+      alert('Unable to cancel subscription. Please try again.');
+    } finally {
+      setCancelling(false);
+      setShowCancelModal(false);
+    }
+  };
 
   const logout = () => {
     localStorage.removeItem('school_access_token');
@@ -235,6 +263,63 @@ export default function SchoolDashboard() {
               </div>
             </div>
 
+            {/* Subscription Status Card */}
+            {sub && (
+              <div style={{ background: '#fff', borderRadius: 14, padding: '1.25rem 1.5rem', boxShadow: '0 1px 4px rgba(0,0,0,0.06)', border: `1px solid ${sub.status === 'cancelled' ? '#fca5a5' : sub.status === 'trial' ? `${GOLD}44` : `${T}30`}` }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <CreditCard style={{ width: 20, height: 20, color: T, flexShrink: 0 }} />
+                    <div>
+                      <div style={{ fontWeight: 700, color: DARK, fontSize: '0.9rem' }}>
+                        {sub.plan} Plan
+                        <span style={{
+                          marginLeft: 8, fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 8px',
+                          background: sub.status === 'active' ? '#d1fae5' : sub.status === 'trial' ? '#fef3c7' : sub.status === 'cancelled' ? '#fee2e2' : '#e0f4fc',
+                          color: sub.status === 'active' ? '#065f46' : sub.status === 'trial' ? '#92400e' : sub.status === 'cancelled' ? '#991b1b' : T,
+                        }}>
+                          {sub.status.charAt(0).toUpperCase() + sub.status.slice(1)}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 12, color: '#6b7280', marginTop: 3 }}>
+                        {sub.status === 'trial' && sub.trial_ends_at && (
+                          <>Trial ends {new Date(sub.trial_ends_at).toLocaleDateString('en-GH', { day: 'numeric', month: 'short', year: 'numeric' })}</>
+                        )}
+                        {sub.status === 'active' && sub.current_period_end && (
+                          <>Active · renews {new Date(sub.current_period_end).toLocaleDateString('en-GH', { day: 'numeric', month: 'short', year: 'numeric' })}</>
+                        )}
+                        {sub.status === 'cancelled' && sub.cancelled_at && (
+                          <>Cancelled {new Date(sub.cancelled_at).toLocaleDateString('en-GH', { day: 'numeric', month: 'short', year: 'numeric' })}</>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    {sub.status !== 'cancelled' && !cancelDone && (
+                      <button
+                        onClick={() => setShowCancelModal(true)}
+                        style={{ background: 'none', border: '1px solid #fca5a5', color: '#dc2626', borderRadius: 8, padding: '6px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}
+                      >
+                        <XCircle style={{ width: 13, height: 13 }} /> Cancel Subscription
+                      </button>
+                    )}
+                    {(sub.status === 'cancelled' || cancelDone) && (
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: '#6b7280' }}>
+                        <CheckCircle style={{ width: 13, height: 13, color: '#10b981' }} />Auto-renewal off
+                      </span>
+                    )}
+                  </div>
+                </div>
+                {sub.auto_renew && sub.status !== 'cancelled' && (
+                  <div style={{ marginTop: 10, fontSize: 11, color: '#6b7280', display: 'flex', gap: 5, alignItems: 'center' }}>
+                    <CheckCircle style={{ width: 11, height: 11, color: '#10b981' }} />
+                    Auto-renewal is on · GHS {sub.price_ghs}/mo
+                    {sub.tier_discount_pct > 0 && <span style={{ color: GOLD }}>({sub.tier_discount_pct}% bulk discount applied)</span>}
+                    {sub.special_discount_pct > 0 && <span style={{ color: GOLD }}>+ {sub.special_discount_pct}% special</span>}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Upgrade Banner (starter/growth) */}
             {tier !== 'pro' && (
               <div style={{ background: `linear-gradient(135deg, ${DARK}, #013a63)`, borderRadius: 14, padding: '1.4rem 2rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
@@ -252,6 +337,35 @@ export default function SchoolDashboard() {
                 <Link to="/pricing" style={{ backgroundColor: GOLD, color: '#fff', padding: '10px 22px', borderRadius: 9, fontWeight: 800, fontSize: 13, textDecoration: 'none', whiteSpace: 'nowrap' }}>
                   Upgrade Plan →
                 </Link>
+              </div>
+            )}
+
+            {/* Cancel Subscription Modal */}
+            {showCancelModal && (
+              <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+                <div style={{ background: '#fff', borderRadius: 16, padding: '2rem', maxWidth: 440, width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,0.25)' }}>
+                  <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
+                    <AlertTriangle style={{ width: 28, height: 28, color: '#ef4444', flexShrink: 0, marginTop: 2 }} />
+                    <div>
+                      <h3 style={{ fontWeight: 800, color: DARK, fontSize: '1.05rem', marginBottom: 8 }}>Cancel Subscription?</h3>
+                      <p style={{ color: '#4b5563', fontSize: 14, lineHeight: 1.5 }}>
+                        Your subscription will be cancelled but you will continue to have access until <strong>{sub?.current_period_end ? new Date(sub.current_period_end).toLocaleDateString('en-GH', { day: 'numeric', month: 'long', year: 'numeric' }) : 'the end of your current period'}</strong>. Auto-renewal will be turned off.
+                      </p>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+                    <button onClick={() => setShowCancelModal(false)} style={{ padding: '9px 20px', borderRadius: 8, border: '1px solid #d1d5db', background: '#fff', color: '#374151', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+                      Keep Subscription
+                    </button>
+                    <button
+                      onClick={handleCancelSub}
+                      disabled={cancelling}
+                      style={{ padding: '9px 20px', borderRadius: 8, border: 'none', background: '#ef4444', color: '#fff', fontWeight: 700, fontSize: 13, cursor: cancelling ? 'not-allowed' : 'pointer', opacity: cancelling ? 0.7 : 1, display: 'flex', alignItems: 'center', gap: 6 }}
+                    >
+                      {cancelling ? 'Cancelling…' : 'Yes, Cancel Subscription'}
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </>
