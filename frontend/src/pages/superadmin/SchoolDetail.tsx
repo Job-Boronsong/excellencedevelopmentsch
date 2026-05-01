@@ -126,8 +126,8 @@ export default function SchoolDetail() {
   };
 
   const handleImpersonate = (schema: string) => {
-    localStorage.setItem('school_schema', schema);
-    window.open('/school-admin', '_blank');
+    // Pass schema in URL so TenantContext picks it up without relying on shared localStorage.
+    window.open(`/school-admin?schema=${schema}`, '_blank');
   };
 
   if (loading) return (

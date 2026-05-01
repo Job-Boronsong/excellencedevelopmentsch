@@ -84,6 +84,7 @@ export default function SchoolDashboard() {
     localStorage.removeItem('school_access_token');
     localStorage.removeItem('school_refresh_token');
     localStorage.removeItem('school_schema');
+    sessionStorage.removeItem('school_admin_schema');
     navigate('/school-admin/login');
   };
 
@@ -146,7 +147,9 @@ export default function SchoolDashboard() {
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <a
-            href={me.schema ? `/?school=${me.schema}` : '/'}
+            href={`/?school=${me.schema || schema}`}
+            target="_blank"
+            rel="noreferrer"
             style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 7, background: 'rgba(255,255,255,0.07)' }}
           >
             <Globe style={{ width: 14, height: 14 }} />School Site

@@ -99,13 +99,24 @@ class SchoolOnboardView(APIView):
 
 
 def _tenant_for_user(user, current_tenant=None):
-    """Return the school tenant for a user, falling back to email lookup."""
-    if current_tenant and getattr(current_tenant, 'schema_name', 'public') != 'public':
-        return current_tenant
+    """Return the school tenant for a user, falling back to email lookup.
+
+    We always prefer the tenant whose school_email matches the user's email,
+    regardless of which schema the API was called from.  The current_tenant
+    (from SchoolAPIGateway) is used only as a last resort to avoid an extra
+    DB query when the user truly belongs to it.
+    """
+    # First try: find by email (authoritative — works across all schemas)
     try:
         return Client.objects.exclude(schema_name='public').get(school_email=user.email)
     except Client.DoesNotExist:
-        return None
+        pass
+
+    # Fallback: trust the gateway's resolved tenant
+    if current_tenant and getattr(current_tenant, 'schema_name', 'public') != 'public':
+        return current_tenant
+
+    return None
 
 
 class SchoolAuthView(APIView):
@@ -131,6 +142,14 @@ class SchoolAuthView(APIView):
 
         refresh = RefreshToken.for_user(user)
         tenant = _tenant_for_user(user, getattr(request, 'tenant', None))
+
+        # Embed school identity directly in the JWT so the frontend can
+        # determine which school a token belongs to without relying on
+        # shared localStorage.
+        if tenant:
+            refresh['schema'] = tenant.schema_name
+            refresh['school'] = tenant.school_name
+
         return Response({
             'access': str(refresh.access_token),
             'refresh': str(refresh),

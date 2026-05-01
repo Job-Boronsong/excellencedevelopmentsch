@@ -336,8 +336,9 @@ export default function Schools() {
   };
 
   const handleImpersonate = (s: School) => {
-    localStorage.setItem('school_schema', s.schema_name || s.email.split('@')[0]);
-    window.open('/school-admin', '_blank');
+    const schema = s.schema_name || s.email.split('@')[0];
+    // Pass schema in URL so TenantContext picks it up without relying on shared localStorage.
+    window.open(`/school-admin?schema=${schema}`, '_blank');
   };
 
   const filtered = schools.filter(s => {

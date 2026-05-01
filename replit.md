@@ -116,12 +116,36 @@ In development (Replit), use `?school=torrentialacademy` URL param to switch to 
 The `normaliseBase()` helper in `api.ts` ensures the baseURL always ends with `/` for correct path joining.
 The `adminApi(base)` baseURL is `${normaliseBase(base)}admin/` = `/api/school/torrentialacademy/admin/`, routed through the same gateway.
 
+## Multi-School Routing — Source of Truth Priority
+
+The `TenantContext` detects which school to show using this priority order:
+
+**For school public pages (`/`, `/about`, etc.):**
+1. `?school=<schema>` URL param (strongest — set by "View Site" links) → also written to `sessionStorage.school_schema_session`
+2. `sessionStorage.school_schema_session` (persists across same-tab navigation after `?school=` is seen)
+3. Platform mode (no school)
+
+**For school admin pages (`/school-admin/*`):**
+1. `?schema=<schema>` URL param (used by superadmin impersonation) → written to `sessionStorage.school_admin_schema`
+2. `sessionStorage.school_admin_schema` (persists across school-admin navigations)
+3. JWT claim decode — `schemaFromJwt()` decodes `localStorage.school_access_token` and reads the embedded `schema` claim (set at login by backend)
+4. `localStorage.school_schema` (legacy fallback)
+
+**Why JWT claims instead of just `localStorage.school_schema`:** `localStorage` is shared across ALL browser tabs on the same origin. If a superadmin opens multiple school admin tabs, or a different admin logs in, the shared key gets overwritten and all tabs see the wrong school. The JWT token is per-session (one token per login), so decoding it gives the exact school that token was issued for.
+
+**Backend JWT claims:** `SchoolAuthView` now embeds `schema` and `school` as custom claims in the JWT via `refresh['schema'] = tenant.schema_name`. The `_tenant_for_user()` helper always does an email-based lookup first (authoritative), then falls back to the gateway's current tenant.
+
+**Superadmin impersonation:** Opens `/school-admin?schema=<schema>` (not `/school-admin`) so `?schema=` takes priority over any stale JWT or localStorage.
+
+**"View Site" links:** Both SchoolCMS and SchoolDashboard use `/?school=<schema>` with `target="_blank"`. Dashboard uses `me.schema || schema` (TenantContext) as fallback so the link is never bare `/`.
+
 ## Admin Credentials
 
 | Role | URL | Username | Password |
 |---|---|---|---|
 | Platform Super Admin | `/superadmin/login` | admin@torrentialedubase.com | EduBase@2026! |
-| Torrential Academy Admin | `/school-admin/login` (with ?school=torrentialacademy) | info@torrentialacademy.com | Admin@1234 |
+| Torrential Academy Admin | `/school-admin/login?schema=torrentialacademy` | info@torrentialacademy.com | Admin@1234 |
+| Victoria Academy Admin | `/school-admin/login?schema=victoriaacademy` | admin@victoriaacademy.com | VictoriaAdmin@2026! |
 | Django Admin (platform) | `/admin/` | admin@torrentialedubase.com | EduBase@2026! |
 
 ## Content Model Notes
