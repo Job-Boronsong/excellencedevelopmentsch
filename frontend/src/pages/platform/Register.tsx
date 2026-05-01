@@ -368,7 +368,7 @@ export default function Register() {
                   label={
                     <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                       Paystack processing fee (1.5%)
-                      <Info style={{ width: 11, height: 11, color: '#9ca3af' }} title="Paystack charges 1.5% for local card transactions in Ghana" />
+                      <Info style={{ width: 11, height: 11, color: '#9ca3af' }} />
                     </span>
                   }
                   value={`+ GHS ${fmt(pricing.paystack_fee)}`}
