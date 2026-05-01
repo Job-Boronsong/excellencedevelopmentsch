@@ -20,7 +20,26 @@ from core.api import (
     NewsletterSubscribeView, HeroSlideListView, SchoolStatsView,
     SchoolProfileView,
 )
+from core.admin_api import (
+    AdminNewsListView, AdminNewsDetailView,
+    AdminEventListView, AdminEventDetailView,
+    AdminHeroSlideListView, AdminHeroSlideDetailView,
+    AdminGalleryListView, AdminGalleryImageDetailView,
+    AdminFooterView,
+)
 from tenants.api import SchoolAuthView, SchoolMeView
+
+admin_api = [
+    path('news/', AdminNewsListView.as_view()),
+    path('news/<int:pk>/', AdminNewsDetailView.as_view()),
+    path('events/', AdminEventListView.as_view()),
+    path('events/<int:pk>/', AdminEventDetailView.as_view()),
+    path('hero-slides/', AdminHeroSlideListView.as_view()),
+    path('hero-slides/<int:pk>/', AdminHeroSlideDetailView.as_view()),
+    path('gallery/', AdminGalleryListView.as_view()),
+    path('gallery/images/<int:pk>/', AdminGalleryImageDetailView.as_view()),
+    path('footer/', AdminFooterView.as_view()),
+]
 
 tenant_api = [
     path('homepage/', HomepageView.as_view()),
@@ -45,6 +64,7 @@ tenant_api = [
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include(tenant_api)),
+    path('api/admin/', include(admin_api)),
     path('', include('core.urls')),
     re_path(r'^(?!api/|admin/|static/|media/).*$', spa_view),
 ]

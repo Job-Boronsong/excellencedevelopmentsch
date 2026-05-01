@@ -100,6 +100,13 @@ class SchoolAPIGateway(View):
             NewsletterSubscribeView, HeroSlideListView, SchoolStatsView,
             SchoolProfileView,
         )
+        from core.admin_api import (
+            AdminNewsListView, AdminNewsDetailView,
+            AdminEventListView, AdminEventDetailView,
+            AdminHeroSlideListView, AdminHeroSlideDetailView,
+            AdminGalleryListView, AdminGalleryImageDetailView,
+            AdminFooterView,
+        )
         from tenants.api import SchoolAuthView, SchoolMeView
 
         route_map = {
@@ -131,6 +138,50 @@ class SchoolAPIGateway(View):
             parts = api_path.rstrip('/').split('/')
             if len(parts) == 2 and parts[1]:
                 return EventDetailView.as_view()(request, slug=parts[1])
+
+        # ── Admin CRUD routes (admin/<resource>/[<id>/]) ──────────────────
+        if api_path.startswith('admin/'):
+            admin_path = api_path[len('admin/'):]  # strip 'admin/'
+
+            # admin/news/
+            if admin_path == 'news/':
+                return AdminNewsListView.as_view()(request)
+            # admin/news/<id>/
+            if admin_path.startswith('news/') and admin_path != 'news/':
+                parts = admin_path.rstrip('/').split('/')
+                if len(parts) == 2 and parts[1].isdigit():
+                    return AdminNewsDetailView.as_view()(request, pk=int(parts[1]))
+
+            # admin/events/
+            if admin_path == 'events/':
+                return AdminEventListView.as_view()(request)
+            if admin_path.startswith('events/') and admin_path != 'events/':
+                parts = admin_path.rstrip('/').split('/')
+                if len(parts) == 2 and parts[1].isdigit():
+                    return AdminEventDetailView.as_view()(request, pk=int(parts[1]))
+
+            # admin/hero-slides/
+            if admin_path == 'hero-slides/':
+                return AdminHeroSlideListView.as_view()(request)
+            if admin_path.startswith('hero-slides/') and admin_path != 'hero-slides/':
+                parts = admin_path.rstrip('/').split('/')
+                if len(parts) == 2 and parts[1].isdigit():
+                    return AdminHeroSlideDetailView.as_view()(request, pk=int(parts[1]))
+
+            # admin/gallery/
+            if admin_path == 'gallery/':
+                return AdminGalleryListView.as_view()(request)
+            # admin/gallery/images/<id>/
+            if admin_path.startswith('gallery/images/'):
+                parts = admin_path.rstrip('/').split('/')
+                if len(parts) == 3 and parts[2].isdigit():
+                    return AdminGalleryImageDetailView.as_view()(request, pk=int(parts[2]))
+
+            # admin/footer/
+            if admin_path == 'footer/':
+                return AdminFooterView.as_view()(request)
+
+            return JsonResponse({'error': 'Admin route not found'}, status=404)
 
         view_class = route_map.get(api_path)
         if view_class:

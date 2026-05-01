@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Globe, Settings, LogOut, Edit, Image, FileText, Users, BookOpen,
   MessageSquare, ClipboardList, TrendingUp, ExternalLink,
@@ -52,11 +52,6 @@ export default function SchoolDashboard() {
     getSchoolStats(schoolApiBase).then(r => setStats(r.data)).catch(() => {});
   }, [schoolApiBase, navigate]);
 
-  // School admins go to /school-cms/ (Core-only admin).
-  // Super-admins would go to /admin/, but the gateway handles that automatically.
-  const cmsLink = (cmsPath: string) =>
-    schema ? `/set-admin-schema/${schema}/?to=${encodeURIComponent(cmsPath)}` : cmsPath;
-
   const logout = () => {
     localStorage.removeItem('school_access_token');
     localStorage.removeItem('school_refresh_token');
@@ -82,15 +77,16 @@ export default function SchoolDashboard() {
     { icon: UserCheck, label: 'Pending Admission', value: stats?.admissions.pending ?? '—', sub: 'awaiting review', color: '#ef4444', bg: '#fee2e2' },
   ];
 
+  const cmsRoute = (section: string) => `/school-admin/content?section=${section}&school=${schema || ''}`;
+
   const MODULES = [
-    { icon: Edit, label: 'Edit Homepage', desc: 'Update welcome message, mission, vision', href: cmsLink('/school-cms/core/homepagesection/'), color: '#6366f1' },
-    { icon: FileText, label: 'Manage News', desc: 'Publish articles and events', href: cmsLink('/school-cms/core/news/'), color: '#f59e0b' },
-    { icon: Image, label: 'Photo Gallery', desc: 'Upload and organise school photos', href: cmsLink('/school-cms/core/galleryimage/'), color: '#10b981' },
-    { icon: BookOpen, label: 'Academics', desc: 'Update levels and subjects', href: cmsLink('/school-cms/core/academiclevel/'), color: '#8b5cf6' },
-    { icon: Users, label: 'Admissions', desc: 'Review admission applications', href: cmsLink('/school-cms/core/admission/'), color: '#ec4899' },
-    { icon: MessageSquare, label: 'Contact Messages', desc: 'Messages from website visitors', href: cmsLink('/school-cms/core/contactmessage/'), color: '#06b6d4' },
-    { icon: BookMarked, label: 'Hero Slides', desc: 'Edit homepage banner slides', href: cmsLink('/school-cms/core/heroslide/'), color: '#84cc16' },
-    { icon: Settings, label: 'School Settings', desc: 'Footer, contact details', href: cmsLink('/school-cms/core/footer/'), color: '#374151' },
+    { icon: FileText, label: 'News & Articles', desc: 'Publish news and announcements', href: cmsRoute('news'), color: '#f59e0b', internal: true },
+    { icon: Image, label: 'Hero Slides', desc: 'Edit homepage banner slides', href: cmsRoute('hero'), color: '#6366f1', internal: true },
+    { icon: Camera, label: 'Photo Gallery', desc: 'Upload and organise school photos', href: cmsRoute('gallery'), color: '#10b981', internal: true },
+    { icon: Edit, label: 'Events', desc: 'Manage upcoming school events', href: cmsRoute('events'), color: '#8b5cf6', internal: true },
+    { icon: Users, label: 'Admissions', desc: 'Review admission applications', href: cmsRoute('events'), color: '#ec4899', internal: true },
+    { icon: MessageSquare, label: 'Contact Messages', desc: 'Messages from website visitors', href: cmsRoute('settings'), color: '#06b6d4', internal: true },
+    { icon: Settings, label: 'School Settings', desc: 'Footer, contact details & social', href: cmsRoute('settings'), color: '#374151', internal: true },
   ];
 
   const TAB = (id: typeof activeTab, label: string) => (
@@ -141,9 +137,9 @@ export default function SchoolDashboard() {
             <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: DARK }}>School Admin Panel</h1>
             <p style={{ color: '#6b7280', fontSize: 14, marginTop: 3 }}>Manage your school's website and content.</p>
           </div>
-          <a href={cmsLink('/school-cms/')} target="_blank" rel="noreferrer" style={{ backgroundColor: T, color: '#fff', padding: '10px 20px', borderRadius: 9, fontWeight: 700, fontSize: 13, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 7 }}>
-            <ExternalLink style={{ width: 14, height: 14 }} />Content Manager
-          </a>
+          <Link to={`/school-admin/content?school=${schema || ''}`} style={{ backgroundColor: T, color: '#fff', padding: '10px 20px', borderRadius: 9, fontWeight: 700, fontSize: 13, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 7 }}>
+            <Edit style={{ width: 14, height: 14 }} />Content Manager
+          </Link>
         </div>
 
         {/* Tabs */}
@@ -179,9 +175,9 @@ export default function SchoolDashboard() {
               <div style={{ background: '#fff', borderRadius: 14, padding: '1.4rem', boxShadow: '0 1px 3px rgba(0,0,0,0.07)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                   <h2 style={{ fontSize: '0.95rem', fontWeight: 700, color: DARK }}>Recent Admissions</h2>
-                  <a href={cmsLink('/school-cms/core/admission/')} target="_blank" rel="noreferrer" style={{ color: T, fontSize: 12, fontWeight: 700, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 3 }}>
+                  <Link to={`/school-admin/content?section=settings&school=${schema || ''}`} style={{ color: T, fontSize: 12, fontWeight: 700, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 3 }}>
                     View all <ChevronRight style={{ width: 12, height: 12 }} />
-                  </a>
+                  </Link>
                 </div>
                 {!stats || stats.recent_admissions.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: '2rem', color: '#9ca3af', fontSize: 13 }}>
@@ -212,9 +208,9 @@ export default function SchoolDashboard() {
               <div style={{ background: '#fff', borderRadius: 14, padding: '1.4rem', boxShadow: '0 1px 3px rgba(0,0,0,0.07)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                   <h2 style={{ fontSize: '0.95rem', fontWeight: 700, color: DARK }}>Recent News</h2>
-                  <a href={cmsLink('/school-cms/core/news/')} target="_blank" rel="noreferrer" style={{ color: T, fontSize: 12, fontWeight: 700, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 3 }}>
+                  <Link to={`/school-admin/content?section=news&school=${schema || ''}`} style={{ color: T, fontSize: 12, fontWeight: 700, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 3 }}>
                     View all <ChevronRight style={{ width: 12, height: 12 }} />
-                  </a>
+                  </Link>
                 </div>
                 {!stats || stats.recent_news.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: '2rem', color: '#9ca3af', fontSize: 13 }}>
@@ -266,9 +262,9 @@ export default function SchoolDashboard() {
           <div style={{ background: '#fff', borderRadius: 14, padding: '1.5rem', boxShadow: '0 1px 3px rgba(0,0,0,0.07)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: 10 }}>
               <h2 style={{ fontSize: '1rem', fontWeight: 700, color: DARK }}>Admission Applications</h2>
-              <a href={cmsLink('/school-cms/core/admission/')} target="_blank" rel="noreferrer" style={{ backgroundColor: T, color: '#fff', padding: '8px 18px', borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
-                <ExternalLink style={{ width: 13, height: 13 }} />Open in Content Manager
-              </a>
+              <Link to={`/school-admin/content?section=settings&school=${schema || ''}`} style={{ backgroundColor: T, color: '#fff', padding: '8px 18px', borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <ExternalLink style={{ width: 13, height: 13 }} />Open Content Manager
+              </Link>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: '1.5rem' }}>
@@ -306,9 +302,9 @@ export default function SchoolDashboard() {
                   );
                 })}
                 <div style={{ textAlign: 'center', marginTop: 6 }}>
-                  <a href={cmsLink('/school-cms/core/admission/')} target="_blank" rel="noreferrer" style={{ color: T, fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
+                  <Link to={`/school-admin/content?section=settings&school=${schema || ''}`} style={{ color: T, fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
                     View all in Content Manager →
-                  </a>
+                  </Link>
                 </div>
               </div>
             )}
@@ -319,7 +315,7 @@ export default function SchoolDashboard() {
         {activeTab === 'content' && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 14 }}>
             {MODULES.map(({ icon: Icon, label, desc, href, color }) => (
-              <a key={label} href={href} target="_blank" rel="noreferrer" style={{ background: '#fff', borderRadius: 14, padding: '1.4rem', boxShadow: '0 1px 3px rgba(0,0,0,0.07)', display: 'flex', gap: 14, alignItems: 'flex-start', textDecoration: 'none', border: '1px solid #f3f4f6', transition: 'box-shadow 0.15s' }}>
+              <Link key={label} to={href} style={{ background: '#fff', borderRadius: 14, padding: '1.4rem', boxShadow: '0 1px 3px rgba(0,0,0,0.07)', display: 'flex', gap: 14, alignItems: 'flex-start', textDecoration: 'none', border: '1px solid #f3f4f6', transition: 'box-shadow 0.15s' }}>
                 <div style={{ width: 42, height: 42, borderRadius: 10, backgroundColor: `${color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <Icon style={{ width: 20, height: 20, color }} />
                 </div>
@@ -327,7 +323,7 @@ export default function SchoolDashboard() {
                   <div style={{ fontWeight: 700, color: DARK, fontSize: 14, marginBottom: 3 }}>{label}</div>
                   <div style={{ color: '#9ca3af', fontSize: 12, lineHeight: 1.5 }}>{desc}</div>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         )}

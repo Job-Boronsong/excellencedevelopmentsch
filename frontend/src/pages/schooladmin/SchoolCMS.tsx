@@ -1,0 +1,801 @@
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import {
+  FileText, Calendar, Image, Camera, Settings,
+  Plus, Pencil, Trash2, X, Check, ChevronLeft,
+  Globe, Phone, Mail, MapPin, Link2,
+  ArrowLeft, AlertCircle, Loader2,
+} from 'lucide-react';
+import {
+  adminGetNews, adminCreateNews, adminUpdateNews, adminDeleteNews,
+  adminGetEvents, adminCreateEvent, adminUpdateEvent, adminDeleteEvent,
+  adminGetHeroSlides, adminCreateHeroSlide, adminUpdateHeroSlide, adminDeleteHeroSlide,
+  adminGetGallery, adminAddGalleryImage, adminAddGalleryCategory, adminDeleteGalleryImage,
+  adminGetFooter, adminUpdateFooter,
+} from '../../api';
+import { useTenant } from '../../contexts/TenantContext';
+
+const T = '#0096c7';
+const DARK = '#012a4a';
+const GOLD = '#c8960c';
+
+type Section = 'news' | 'events' | 'hero' | 'gallery' | 'settings';
+
+const NAV: { id: Section; icon: typeof FileText; label: string; desc: string }[] = [
+  { id: 'news', icon: FileText, label: 'News & Articles', desc: 'Publish school news' },
+  { id: 'events', icon: Calendar, label: 'Events', desc: 'Upcoming school events' },
+  { id: 'hero', icon: Image, label: 'Hero Slides', desc: 'Homepage banner slides' },
+  { id: 'gallery', icon: Camera, label: 'Photo Gallery', desc: 'School photo albums' },
+  { id: 'settings', icon: Settings, label: 'School Settings', desc: 'Footer & contact info' },
+];
+
+// ─── Shared UI helpers ────────────────────────────────────────────────────────
+
+function Pill({ children, green }: { children: React.ReactNode; green?: boolean }) {
+  return (
+    <span style={{
+      fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999,
+      color: green ? '#065f46' : '#92400e',
+      background: green ? '#d1fae5' : '#fef3c7',
+    }}>{children}</span>
+  );
+}
+
+function Btn({ children, onClick, variant = 'primary', small, disabled, type = 'button' }: {
+  children: React.ReactNode; onClick?: () => void;
+  variant?: 'primary' | 'danger' | 'ghost' | 'gold'; small?: boolean;
+  disabled?: boolean; type?: 'button' | 'submit';
+}) {
+  const bg: Record<string, string> = { primary: T, danger: '#ef4444', ghost: '#f3f4f6', gold: GOLD };
+  const col: Record<string, string> = { primary: '#fff', danger: '#fff', ghost: '#374151', gold: '#fff' };
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      style={{
+        background: bg[variant], color: col[variant],
+        border: 'none', borderRadius: 8, cursor: disabled ? 'not-allowed' : 'pointer',
+        padding: small ? '6px 14px' : '10px 20px',
+        fontSize: small ? 12 : 13, fontWeight: 700,
+        display: 'inline-flex', alignItems: 'center', gap: 6,
+        opacity: disabled ? 0.6 : 1, transition: 'opacity 0.15s',
+      }}
+    >{children}</button>
+  );
+}
+
+function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: DARK, marginBottom: 5 }}>
+        {label}{required && <span style={{ color: '#ef4444', marginLeft: 3 }}>*</span>}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+const INPUT = {
+  width: '100%', padding: '10px 12px', borderRadius: 8,
+  border: '1px solid #e5e7eb', fontSize: 13, color: DARK,
+  background: '#fff', boxSizing: 'border-box' as const,
+  outline: 'none', fontFamily: 'inherit',
+};
+
+const TEXTAREA = { ...INPUT, resize: 'vertical' as const, minHeight: 100 };
+
+// ─── Modal ────────────────────────────────────────────────────────────────────
+
+function Modal({ title, onClose, onSave, saving, children, wide }: {
+  title: string; onClose: () => void; onSave?: () => void;
+  saving?: boolean; children: React.ReactNode; wide?: boolean;
+}) {
+  return (
+    <div style={{
+      position: 'fixed', inset: 0, zIndex: 1000,
+      background: 'rgba(0,0,0,0.5)', display: 'flex',
+      alignItems: 'center', justifyContent: 'center', padding: '1rem',
+    }} onClick={onClose}>
+      <div
+        onClick={e => e.stopPropagation()}
+        style={{
+          background: '#fff', borderRadius: 16, width: '100%',
+          maxWidth: wide ? 740 : 540, maxHeight: '90vh',
+          overflow: 'auto', boxShadow: '0 25px 50px rgba(0,0,0,0.25)',
+        }}
+      >
+        <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid #f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <h2 style={{ fontWeight: 800, fontSize: 16, color: DARK, margin: 0 }}>{title}</h2>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af', padding: 4 }}>
+            <X style={{ width: 18, height: 18 }} />
+          </button>
+        </div>
+        <div style={{ padding: '1.5rem' }}>{children}</div>
+        {onSave && (
+          <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid #f3f4f6', display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+            <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
+            <Btn onClick={onSave} disabled={saving}>
+              {saving ? <><Loader2 style={{ width: 14, height: 14 }} className="spin" /> Saving…</> : <><Check style={{ width: 14, height: 14 }} /> Save</>}
+            </Btn>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Delete confirm ───────────────────────────────────────────────────────────
+
+function DeleteConfirm({ label, onConfirm, onCancel }: { label: string; onConfirm: () => void; onCancel: () => void }) {
+  return (
+    <Modal title="Confirm Delete" onClose={onCancel}>
+      <div style={{ textAlign: 'center', padding: '1rem 0' }}>
+        <AlertCircle style={{ width: 40, height: 40, color: '#ef4444', margin: '0 auto 12px' }} />
+        <p style={{ color: DARK, fontSize: 14, lineHeight: 1.6 }}>
+          Are you sure you want to delete <strong>"{label}"</strong>?<br />
+          This cannot be undone.
+        </p>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: '1.25rem' }}>
+          <Btn variant="ghost" onClick={onCancel}>Cancel</Btn>
+          <Btn variant="danger" onClick={onConfirm}><Trash2 style={{ width: 13, height: 13 }} /> Delete</Btn>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// ─── Section header ───────────────────────────────────────────────────────────
+
+function SectionHeader({ title, desc, onAdd, addLabel }: { title: string; desc: string; onAdd: () => void; addLabel: string }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: 10 }}>
+      <div>
+        <h1 style={{ fontSize: '1.15rem', fontWeight: 800, color: DARK, margin: 0 }}>{title}</h1>
+        <p style={{ color: '#6b7280', fontSize: 13, marginTop: 3 }}>{desc}</p>
+      </div>
+      <Btn onClick={onAdd}><Plus style={{ width: 14, height: 14 }} />{addLabel}</Btn>
+    </div>
+  );
+}
+
+// ─── Empty state ──────────────────────────────────────────────────────────────
+
+function Empty({ icon: Icon, label }: { icon: typeof FileText; label: string }) {
+  return (
+    <div style={{ textAlign: 'center', padding: '4rem 2rem', color: '#9ca3af' }}>
+      <Icon style={{ width: 40, height: 40, margin: '0 auto 12px', opacity: 0.3 }} />
+      <p style={{ fontSize: 14 }}>{label}</p>
+    </div>
+  );
+}
+
+// ─── Image preview ────────────────────────────────────────────────────────────
+
+function ImgThumb({ src }: { src: string }) {
+  if (!src) return null;
+  return (
+    <img src={src} alt="" style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 8, border: '1px solid #e5e7eb', flexShrink: 0 }} />
+  );
+}
+
+// ─── NEWS SECTION ─────────────────────────────────────────────────────────────
+
+interface NewsItem { id: number; title: string; slug: string; content: string; image_url: string; is_active: boolean; is_featured: boolean; published: string; }
+
+function NewsSection({ base }: { base: string }) {
+  const [items, setItems] = useState<NewsItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState<'add' | 'edit' | null>(null);
+  const [editing, setEditing] = useState<NewsItem | null>(null);
+  const [deleting, setDeleting] = useState<NewsItem | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ title: '', content: '', image_url: '', is_active: true, is_featured: false });
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const load = () => {
+    setLoading(true);
+    adminGetNews(base).then(r => setItems(r.data)).finally(() => setLoading(false));
+  };
+  useEffect(() => { load(); }, [base]);
+
+  const openAdd = () => { setForm({ title: '', content: '', image_url: '', is_active: true, is_featured: false }); setEditing(null); setModal('add'); };
+  const openEdit = (n: NewsItem) => { setForm({ title: n.title, content: n.content, image_url: n.image_url, is_active: n.is_active, is_featured: n.is_featured }); setEditing(n); setModal('edit'); };
+
+  const save = async () => {
+    if (!form.title.trim()) return;
+    setSaving(true);
+    try {
+      const fd = new FormData();
+      fd.append('title', form.title);
+      fd.append('content', form.content);
+      fd.append('image_url', form.image_url);
+      fd.append('is_active', String(form.is_active));
+      fd.append('is_featured', String(form.is_featured));
+      if (fileRef.current?.files?.[0]) fd.append('image', fileRef.current.files[0]);
+      if (editing) await adminUpdateNews(base, editing.id, fd);
+      else await adminCreateNews(base, fd);
+      setModal(null);
+      load();
+    } finally { setSaving(false); }
+  };
+
+  const remove = async () => {
+    if (!deleting) return;
+    await adminDeleteNews(base, deleting.id);
+    setDeleting(null);
+    load();
+  };
+
+  const F = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm(f => ({ ...f, [k]: e.target.value }));
+
+  return (
+    <>
+      <SectionHeader title="News & Articles" desc="Publish news and announcements for your school community." onAdd={openAdd} addLabel="Add Article" />
+      {loading ? <div style={{ textAlign: 'center', padding: '3rem', color: '#9ca3af' }}><Loader2 style={{ width: 24, height: 24, margin: '0 auto', opacity: 0.4 }} /></div> : items.length === 0 ? <Empty icon={FileText} label="No news articles yet. Add your first one!" /> : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {items.map(n => (
+            <div key={n.id} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', gap: 14 }}>
+              <ImgThumb src={n.image_url} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 700, color: DARK, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.title}</div>
+                <div style={{ color: '#9ca3af', fontSize: 11, marginTop: 3, display: 'flex', gap: 8, alignItems: 'center' }}>{n.published}
+                  <Pill green={n.is_active}>{n.is_active ? 'Published' : 'Draft'}</Pill>
+                  {n.is_featured && <Pill green>Featured</Pill>}
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                <Btn small variant="ghost" onClick={() => openEdit(n)}><Pencil style={{ width: 12, height: 12 }} /> Edit</Btn>
+                <Btn small variant="danger" onClick={() => setDeleting(n)}><Trash2 style={{ width: 12, height: 12 }} /></Btn>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {(modal === 'add' || modal === 'edit') && (
+        <Modal title={modal === 'add' ? 'Add News Article' : 'Edit Article'} onClose={() => setModal(null)} onSave={save} saving={saving} wide>
+          <Field label="Title" required><input style={INPUT} value={form.title} onChange={F('title')} placeholder="e.g. School Annual Sports Day 2025" /></Field>
+          <Field label="Content" required><textarea style={TEXTAREA} value={form.content} onChange={F('content')} rows={6} placeholder="Write the full article content here…" /></Field>
+          <Field label="Cover Image URL"><input style={INPUT} value={form.image_url} onChange={F('image_url')} placeholder="https://example.com/image.jpg" /></Field>
+          <Field label="Or upload an image">
+            <input ref={fileRef} type="file" accept="image/*" style={{ fontSize: 13, color: DARK }} />
+          </Field>
+          <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: DARK, cursor: 'pointer' }}>
+              <input type="checkbox" checked={form.is_active} onChange={e => setForm(f => ({ ...f, is_active: e.target.checked }))} />
+              Published (visible to public)
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: DARK, cursor: 'pointer' }}>
+              <input type="checkbox" checked={form.is_featured} onChange={e => setForm(f => ({ ...f, is_featured: e.target.checked }))} />
+              Mark as featured
+            </label>
+          </div>
+        </Modal>
+      )}
+
+      {deleting && <DeleteConfirm label={deleting.title} onConfirm={remove} onCancel={() => setDeleting(null)} />}
+    </>
+  );
+}
+
+// ─── EVENTS SECTION ───────────────────────────────────────────────────────────
+
+interface EventItem { id: number; title: string; slug: string; date: string; time: string; location: string; description: string; image_url: string; }
+
+function EventsSection({ base }: { base: string }) {
+  const [items, setItems] = useState<EventItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState<'add' | 'edit' | null>(null);
+  const [editing, setEditing] = useState<EventItem | null>(null);
+  const [deleting, setDeleting] = useState<EventItem | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ title: '', date: '', time: '', location: '', description: '', image_url: '' });
+
+  const load = () => { setLoading(true); adminGetEvents(base).then(r => setItems(r.data)).finally(() => setLoading(false)); };
+  useEffect(() => { load(); }, [base]);
+
+  const openAdd = () => { setForm({ title: '', date: '', time: '', location: '', description: '', image_url: '' }); setEditing(null); setModal('add'); };
+  const openEdit = (e: EventItem) => { setForm({ title: e.title, date: e.date, time: e.time, location: e.location, description: e.description, image_url: e.image_url }); setEditing(e); setModal('edit'); };
+
+  const save = async () => {
+    if (!form.title.trim() || !form.date) return;
+    setSaving(true);
+    try {
+      if (editing) await adminUpdateEvent(base, editing.id, form);
+      else await adminCreateEvent(base, form);
+      setModal(null);
+      load();
+    } finally { setSaving(false); }
+  };
+
+  const remove = async () => {
+    if (!deleting) return;
+    await adminDeleteEvent(base, deleting.id);
+    setDeleting(null);
+    load();
+  };
+
+  const F = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm(f => ({ ...f, [k]: e.target.value }));
+
+  return (
+    <>
+      <SectionHeader title="Events" desc="Manage upcoming school events and activities." onAdd={openAdd} addLabel="Add Event" />
+      {loading ? <div style={{ textAlign: 'center', padding: '3rem' }}><Loader2 style={{ width: 24, height: 24, margin: '0 auto', opacity: 0.4 }} /></div> : items.length === 0 ? <Empty icon={Calendar} label="No events yet. Add your first one!" /> : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {items.map(ev => (
+            <div key={ev.id} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', gap: 14 }}>
+              {ev.image_url ? <ImgThumb src={ev.image_url} /> : (
+                <div style={{ width: 52, height: 52, borderRadius: 8, background: `${T}18`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <span style={{ fontSize: 14, fontWeight: 900, color: T }}>{new Date(ev.date).getDate()}</span>
+                  <span style={{ fontSize: 9, color: T, fontWeight: 700, textTransform: 'uppercase' }}>{new Date(ev.date).toLocaleString('default', { month: 'short' })}</span>
+                </div>
+              )}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 700, color: DARK, fontSize: 14 }}>{ev.title}</div>
+                <div style={{ color: '#9ca3af', fontSize: 11, marginTop: 3 }}>
+                  {ev.date}{ev.time && ` · ${ev.time}`}{ev.location && ` · ${ev.location}`}
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                <Btn small variant="ghost" onClick={() => openEdit(ev)}><Pencil style={{ width: 12, height: 12 }} /> Edit</Btn>
+                <Btn small variant="danger" onClick={() => setDeleting(ev)}><Trash2 style={{ width: 12, height: 12 }} /></Btn>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {(modal === 'add' || modal === 'edit') && (
+        <Modal title={modal === 'add' ? 'Add Event' : 'Edit Event'} onClose={() => setModal(null)} onSave={save} saving={saving} wide>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <Field label="Event Title" required><input style={INPUT} value={form.title} onChange={F('title')} placeholder="e.g. Annual Prize Giving Day" /></Field>
+            <Field label="Date" required><input style={INPUT} type="date" value={form.date} onChange={F('date')} /></Field>
+            <Field label="Time"><input style={INPUT} value={form.time} onChange={F('time')} placeholder="e.g. 9:00 AM – 3:00 PM" /></Field>
+            <Field label="Location"><input style={INPUT} value={form.location} onChange={F('location')} placeholder="e.g. School Hall" /></Field>
+          </div>
+          <Field label="Banner Image URL"><input style={INPUT} value={form.image_url} onChange={F('image_url')} placeholder="https://..." /></Field>
+          <Field label="Description"><textarea style={TEXTAREA} value={form.description} onChange={F('description')} rows={5} placeholder="Describe the event…" /></Field>
+        </Modal>
+      )}
+
+      {deleting && <DeleteConfirm label={deleting.title} onConfirm={remove} onCancel={() => setDeleting(null)} />}
+    </>
+  );
+}
+
+// ─── HERO SLIDES SECTION ──────────────────────────────────────────────────────
+
+interface HeroItem { id: number; title: string; subtitle: string; image_url: string; button_text: string; button_link: string; }
+
+function HeroSection({ base }: { base: string }) {
+  const [items, setItems] = useState<HeroItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState<'add' | 'edit' | null>(null);
+  const [editing, setEditing] = useState<HeroItem | null>(null);
+  const [deleting, setDeleting] = useState<HeroItem | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ title: '', subtitle: '', image_url: '', button_text: '', button_link: '' });
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const load = () => { setLoading(true); adminGetHeroSlides(base).then(r => setItems(r.data)).finally(() => setLoading(false)); };
+  useEffect(() => { load(); }, [base]);
+
+  const openAdd = () => { setForm({ title: '', subtitle: '', image_url: '', button_text: '', button_link: '' }); setEditing(null); setModal('add'); };
+  const openEdit = (s: HeroItem) => { setForm({ title: s.title, subtitle: s.subtitle, image_url: s.image_url, button_text: s.button_text, button_link: s.button_link }); setEditing(s); setModal('edit'); };
+
+  const save = async () => {
+    if (!form.title.trim()) return;
+    setSaving(true);
+    try {
+      const fd = new FormData();
+      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
+      if (fileRef.current?.files?.[0]) fd.append('image', fileRef.current.files[0]);
+      if (editing) await adminUpdateHeroSlide(base, editing.id, fd);
+      else await adminCreateHeroSlide(base, fd);
+      setModal(null);
+      load();
+    } finally { setSaving(false); }
+  };
+
+  const remove = async () => {
+    if (!deleting) return;
+    await adminDeleteHeroSlide(base, deleting.id);
+    setDeleting(null);
+    load();
+  };
+
+  const F = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm(f => ({ ...f, [k]: e.target.value }));
+
+  return (
+    <>
+      <SectionHeader title="Hero Slides" desc="Manage the banner slides shown on your school's homepage." onAdd={openAdd} addLabel="Add Slide" />
+      {loading ? <div style={{ textAlign: 'center', padding: '3rem' }}><Loader2 style={{ width: 24, height: 24, margin: '0 auto', opacity: 0.4 }} /></div> : items.length === 0 ? <Empty icon={Image} label="No slides yet. Add your first banner!" /> : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 14 }}>
+          {items.map(s => (
+            <div key={s.id} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
+              {s.image_url ? (
+                <div style={{ height: 120, background: `url(${s.image_url}) center/cover`, position: 'relative' }}>
+                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(1,42,74,0.7), transparent)' }} />
+                  <div style={{ position: 'absolute', bottom: 10, left: 12, right: 12 }}>
+                    <div style={{ color: '#fff', fontWeight: 800, fontSize: 13, textShadow: '0 1px 3px rgba(0,0,0,0.5)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.title}</div>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ height: 120, background: `linear-gradient(135deg, ${DARK}, #013a63)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Image style={{ width: 28, height: 28, color: 'rgba(255,255,255,0.3)' }} />
+                </div>
+              )}
+              <div style={{ padding: '0.85rem 1rem' }}>
+                <div style={{ fontWeight: 700, color: DARK, fontSize: 13, marginBottom: 3 }}>{s.title}</div>
+                {s.subtitle && <div style={{ color: '#6b7280', fontSize: 11, marginBottom: 8 }}>{s.subtitle}</div>}
+                {s.button_text && <div style={{ fontSize: 11, color: T, fontWeight: 600 }}>Button: {s.button_text}</div>}
+                <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+                  <Btn small variant="ghost" onClick={() => openEdit(s)}><Pencil style={{ width: 11, height: 11 }} /> Edit</Btn>
+                  <Btn small variant="danger" onClick={() => setDeleting(s)}><Trash2 style={{ width: 11, height: 11 }} /></Btn>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {(modal === 'add' || modal === 'edit') && (
+        <Modal title={modal === 'add' ? 'Add Hero Slide' : 'Edit Hero Slide'} onClose={() => setModal(null)} onSave={save} saving={saving}>
+          <Field label="Slide Heading" required><input style={INPUT} value={form.title} onChange={F('title')} placeholder="e.g. Excellence in Education" /></Field>
+          <Field label="Subheading"><input style={INPUT} value={form.subtitle} onChange={F('subtitle')} placeholder="e.g. Nurturing the leaders of tomorrow" /></Field>
+          <Field label="Background Image URL"><input style={INPUT} value={form.image_url} onChange={F('image_url')} placeholder="https://…" /></Field>
+          <Field label="Or upload an image">
+            <input ref={fileRef} type="file" accept="image/*" style={{ fontSize: 13, color: DARK }} />
+          </Field>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <Field label="Button Label"><input style={INPUT} value={form.button_text} onChange={F('button_text')} placeholder="e.g. Learn More" /></Field>
+            <Field label="Button Link"><input style={INPUT} value={form.button_link} onChange={F('button_link')} placeholder="/admissions" /></Field>
+          </div>
+        </Modal>
+      )}
+
+      {deleting && <DeleteConfirm label={deleting.title} onConfirm={remove} onCancel={() => setDeleting(null)} />}
+    </>
+  );
+}
+
+// ─── GALLERY SECTION ──────────────────────────────────────────────────────────
+
+interface GalImg { id: number; title: string; image_url: string; order: number; }
+interface GalCat { id: number; name: string; description: string; order: number; images: GalImg[]; }
+
+function GallerySection({ base }: { base: string }) {
+  const [cats, setCats] = useState<GalCat[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeCat, setActiveCat] = useState<GalCat | null>(null);
+  const [addImgModal, setAddImgModal] = useState(false);
+  const [addCatModal, setAddCatModal] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [delImg, setDelImg] = useState<GalImg | null>(null);
+  const [imgForm, setImgForm] = useState({ title: '', image_url: '' });
+  const [catForm, setCatForm] = useState({ name: '', description: '' });
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const load = () => { setLoading(true); adminGetGallery(base).then(r => { setCats(r.data); }).finally(() => setLoading(false)); };
+  useEffect(() => { load(); }, [base]);
+
+  useEffect(() => {
+    if (activeCat) {
+      const fresh = cats.find(c => c.id === activeCat.id);
+      if (fresh) setActiveCat(fresh);
+    }
+  }, [cats]);
+
+  const addImage = async () => {
+    if (!activeCat) return;
+    setSaving(true);
+    try {
+      const fd = new FormData();
+      fd.append('category_id', String(activeCat.id));
+      fd.append('title', imgForm.title);
+      fd.append('image_url', imgForm.image_url);
+      if (fileRef.current?.files?.[0]) fd.append('image', fileRef.current.files[0]);
+      await adminAddGalleryImage(base, fd);
+      setAddImgModal(false);
+      setImgForm({ title: '', image_url: '' });
+      load();
+    } finally { setSaving(false); }
+  };
+
+  const addCat = async () => {
+    if (!catForm.name.trim()) return;
+    setSaving(true);
+    try {
+      await adminAddGalleryCategory(base, catForm.name, catForm.description);
+      setAddCatModal(false);
+      setCatForm({ name: '', description: '' });
+      load();
+    } finally { setSaving(false); }
+  };
+
+  const removeImg = async () => {
+    if (!delImg) return;
+    await adminDeleteGalleryImage(base, delImg.id);
+    setDelImg(null);
+    load();
+  };
+
+  if (loading) return <div style={{ textAlign: 'center', padding: '3rem' }}><Loader2 style={{ width: 24, height: 24, margin: '0 auto', opacity: 0.4 }} /></div>;
+
+  if (activeCat) {
+    return (
+      <>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: '1.5rem' }}>
+          <button onClick={() => setActiveCat(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6b7280', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+            <ArrowLeft style={{ width: 16, height: 16 }} /> All Albums
+          </button>
+          <span style={{ color: '#d1d5db' }}>›</span>
+          <span style={{ fontWeight: 700, color: DARK, fontSize: 15 }}>{activeCat.name}</span>
+          <span style={{ color: '#9ca3af', fontSize: 12 }}>({activeCat.images.length} photos)</span>
+          <div style={{ marginLeft: 'auto' }}>
+            <Btn onClick={() => { setImgForm({ title: '', image_url: '' }); setAddImgModal(true); }}><Plus style={{ width: 14, height: 14 }} /> Add Photo</Btn>
+          </div>
+        </div>
+
+        {activeCat.images.length === 0 ? (
+          <Empty icon={Camera} label="No photos in this album yet." />
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12 }}>
+            {activeCat.images.map(img => (
+              <div key={img.id} style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1px solid #e5e7eb', aspectRatio: '1', background: '#f3f4f6' }}>
+                {img.image_url ? (
+                  <img src={img.image_url} alt={img.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#e5e7eb' }}>
+                    <Camera style={{ width: 24, height: 24, color: '#9ca3af' }} />
+                  </div>
+                )}
+                <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0)', transition: '0.2s', display: 'flex', alignItems: 'flex-end', padding: 8 }}
+                  onMouseEnter={e => (e.currentTarget.style.background = 'rgba(0,0,0,0.45)')}
+                  onMouseLeave={e => (e.currentTarget.style.background = 'rgba(0,0,0,0)')}>
+                  <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    {img.title && <span style={{ fontSize: 11, color: '#fff', fontWeight: 600, textShadow: '0 1px 2px rgba(0,0,0,0.8)' }}>{img.title}</span>}
+                    <button onClick={() => setDelImg(img)} style={{ background: '#ef4444', border: 'none', borderRadius: 6, padding: 4, cursor: 'pointer', color: '#fff', display: 'flex', marginLeft: 'auto' }}>
+                      <Trash2 style={{ width: 11, height: 11 }} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {addImgModal && (
+          <Modal title="Add Photo" onClose={() => setAddImgModal(false)} onSave={addImage} saving={saving}>
+            <Field label="Photo Title"><input style={INPUT} value={imgForm.title} onChange={e => setImgForm(f => ({ ...f, title: e.target.value }))} placeholder="e.g. Sports Day 2024" /></Field>
+            <Field label="Image URL"><input style={INPUT} value={imgForm.image_url} onChange={e => setImgForm(f => ({ ...f, image_url: e.target.value }))} placeholder="https://…" /></Field>
+            <Field label="Or upload file"><input ref={fileRef} type="file" accept="image/*" style={{ fontSize: 13, color: DARK }} /></Field>
+          </Modal>
+        )}
+        {delImg && <DeleteConfirm label={delImg.title || 'this photo'} onConfirm={removeImg} onCancel={() => setDelImg(null)} />}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <SectionHeader title="Photo Gallery" desc="Organise photos into albums for your school gallery." onAdd={() => setAddCatModal(true)} addLabel="New Album" />
+      {cats.length === 0 ? (
+        <Empty icon={Camera} label="No albums yet. Create your first photo album!" />
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
+          {cats.map(cat => {
+            const cover = cat.images[0]?.image_url;
+            return (
+              <button key={cat.id} onClick={() => setActiveCat(cat)} style={{ textAlign: 'left', background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, overflow: 'hidden', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', transition: 'box-shadow 0.15s' }}>
+                <div style={{ height: 130, background: cover ? `url(${cover}) center/cover` : `linear-gradient(135deg, ${T}22, ${T}44)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  {!cover && <Camera style={{ width: 32, height: 32, color: T, opacity: 0.5 }} />}
+                </div>
+                <div style={{ padding: '0.85rem 1rem' }}>
+                  <div style={{ fontWeight: 700, color: DARK, fontSize: 14 }}>{cat.name}</div>
+                  <div style={{ color: '#9ca3af', fontSize: 12, marginTop: 2 }}>{cat.images.length} photo{cat.images.length !== 1 ? 's' : ''}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {addCatModal && (
+        <Modal title="Create New Album" onClose={() => setAddCatModal(false)} onSave={addCat} saving={saving}>
+          <Field label="Album Name" required><input style={INPUT} value={catForm.name} onChange={e => setCatForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Sports Day 2024" /></Field>
+          <Field label="Description"><textarea style={TEXTAREA} value={catForm.description} onChange={e => setCatForm(f => ({ ...f, description: e.target.value }))} rows={3} placeholder="Briefly describe this album…" /></Field>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+// ─── SETTINGS SECTION ─────────────────────────────────────────────────────────
+
+function SettingsSection({ base }: { base: string }) {
+  const [data, setData] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    adminGetFooter(base).then(r => setData(r.data)).finally(() => setLoading(false));
+  }, [base]);
+
+  const F = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setData(d => ({ ...d, [k]: e.target.value }));
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await adminUpdateFooter(base, data);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } finally { setSaving(false); }
+  };
+
+  if (loading) return <div style={{ textAlign: 'center', padding: '3rem' }}><Loader2 style={{ width: 24, height: 24, margin: '0 auto', opacity: 0.4 }} /></div>;
+
+  const G = (fields: { icon: typeof Globe; key: string; label: string; placeholder: string }[]) => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
+      {fields.map(({ icon: Icon, key, label, placeholder }) => (
+        <div key={key}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: DARK, marginBottom: 5 }}>
+            <Icon style={{ width: 13, height: 13, color: T }} />{label}
+          </label>
+          <input style={INPUT} value={data[key] || ''} onChange={F(key)} placeholder={placeholder} />
+        </div>
+      ))}
+    </div>
+  );
+
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: 10 }}>
+        <div>
+          <h1 style={{ fontSize: '1.15rem', fontWeight: 800, color: DARK, margin: 0 }}>School Settings</h1>
+          <p style={{ color: '#6b7280', fontSize: 13, marginTop: 3 }}>Update your school contact details and social links.</p>
+        </div>
+        <Btn onClick={save} disabled={saving} variant={saved ? 'gold' : 'primary'}>
+          {saving ? <><Loader2 style={{ width: 13, height: 13 }} /> Saving…</> : saved ? <><Check style={{ width: 13, height: 13 }} /> Saved!</> : <><Check style={{ width: 13, height: 13 }} /> Save Changes</>}
+        </Btn>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        {/* School Info */}
+        <div style={{ background: '#fff', borderRadius: 14, padding: '1.5rem', border: '1px solid #e5e7eb' }}>
+          <h3 style={{ fontWeight: 700, color: DARK, fontSize: 14, marginBottom: '1rem', marginTop: 0 }}>School Information</h3>
+          <Field label="School Name"><input style={INPUT} value={data.school_name || ''} onChange={F('school_name')} placeholder="e.g. Torrential Academy" /></Field>
+          <Field label="Tagline / Description"><textarea style={TEXTAREA} value={data.description || ''} onChange={F('description')} rows={3} placeholder="Brief description of the school…" /></Field>
+          <Field label="Address"><input style={INPUT} value={data.address || ''} onChange={F('address')} placeholder="e.g. 12 School Road, Accra, Ghana" /></Field>
+          <Field label="Copyright Text"><input style={INPUT} value={data.copyright_text || ''} onChange={F('copyright_text')} placeholder="e.g. © 2025 Torrential Academy. All rights reserved." /></Field>
+        </div>
+
+        {/* Contact */}
+        <div style={{ background: '#fff', borderRadius: 14, padding: '1.5rem', border: '1px solid #e5e7eb' }}>
+          <h3 style={{ fontWeight: 700, color: DARK, fontSize: 14, marginBottom: '1rem', marginTop: 0 }}>Contact Details</h3>
+          {G([
+            { icon: Phone, key: 'phone', label: 'Phone Number', placeholder: '+233 20 000 0000' },
+            { icon: Mail, key: 'email', label: 'Email Address', placeholder: 'info@school.edu.gh' },
+            { icon: Phone, key: 'whatsapp', label: 'WhatsApp', placeholder: '+233 20 000 0000' },
+            { icon: MapPin, key: 'address', label: 'Address', placeholder: 'Street, City, Region' },
+          ])}
+        </div>
+
+        {/* Social */}
+        <div style={{ background: '#fff', borderRadius: 14, padding: '1.5rem', border: '1px solid #e5e7eb' }}>
+          <h3 style={{ fontWeight: 700, color: DARK, fontSize: 14, marginBottom: '1rem', marginTop: 0 }}>Social Media Links</h3>
+          {G([
+            { icon: Link2, key: 'facebook', label: 'Facebook', placeholder: 'https://facebook.com/…' },
+            { icon: Link2, key: 'instagram', label: 'Instagram', placeholder: 'https://instagram.com/…' },
+            { icon: Link2, key: 'twitter', label: 'X / Twitter', placeholder: 'https://x.com/…' },
+            { icon: Link2, key: 'youtube', label: 'YouTube', placeholder: 'https://youtube.com/…' },
+          ])}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ─── MAIN LAYOUT ──────────────────────────────────────────────────────────────
+
+export default function SchoolCMS() {
+  const { schoolApiBase, schema } = useTenant();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [section, setSection] = useState<Section>(() => {
+    const params = new URLSearchParams(location.search);
+    const s = params.get('section');
+    if (s && ['news', 'events', 'hero', 'gallery', 'settings'].includes(s)) return s as Section;
+    return 'news';
+  });
+  const [me, setMe] = useState<{ email: string; school: string } | null>(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem('school_access_token');
+    if (!token) { navigate('/school-admin/login'); return; }
+    import('../../api').then(({ schoolApi }) => {
+      schoolApi(schoolApiBase).get('/auth/me/')
+        .then(r => setMe(r.data))
+        .catch(() => navigate('/school-admin/login'));
+    });
+  }, [schoolApiBase, navigate]);
+
+  if (!me) return (
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f3f4f6' }}>
+      <Loader2 style={{ width: 32, height: 32, color: T, animation: 'spin 1s linear infinite' }} />
+    </div>
+  );
+
+  const active = NAV.find(n => n.id === section)!;
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'Inter, system-ui, sans-serif', background: '#f3f4f6' }}>
+
+      {/* Top bar */}
+      <header style={{ background: DARK, height: 58, display: 'flex', alignItems: 'center', padding: '0 1.5rem', justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 50, boxShadow: '0 2px 12px rgba(0,0,0,0.2)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <button onClick={() => navigate('/school-admin/dashboard')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.55)', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '6px 10px', borderRadius: 7, transition: '0.15s' }}>
+            <ChevronLeft style={{ width: 15, height: 15 }} /> Dashboard
+          </button>
+          <div style={{ width: 1, height: 20, background: 'rgba(255,255,255,0.15)' }} />
+          <div style={{ color: '#fff', fontWeight: 800, fontSize: 14 }}>Content Manager</div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {schema && (
+            <a href={`/?school=${schema}`} target="_blank" rel="noreferrer" style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 5, padding: '5px 11px', borderRadius: 7, background: 'rgba(255,255,255,0.07)' }}>
+              <Globe style={{ width: 13, height: 13 }} /> View Site
+            </a>
+          )}
+          <div style={{ color: 'rgba(255,255,255,0.45)', fontSize: 12 }}>{me.email}</div>
+        </div>
+      </header>
+
+      <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+        {/* Sidebar */}
+        <nav style={{ width: 230, background: '#fff', borderRight: '1px solid #e5e7eb', padding: '1.25rem 0.75rem', display: 'flex', flexDirection: 'column', gap: 4, overflowY: 'auto', flexShrink: 0 }}>
+          <p style={{ fontSize: 10, fontWeight: 800, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.08em', padding: '0 8px', marginBottom: 8 }}>Content Sections</p>
+          {NAV.map(({ id, icon: Icon, label, desc }) => {
+            const isActive = section === id;
+            return (
+              <button
+                key={id}
+                onClick={() => setSection(id)}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 11,
+                  padding: '10px 12px', borderRadius: 10, border: 'none',
+                  cursor: 'pointer', width: '100%', textAlign: 'left',
+                  background: isActive ? `${T}15` : 'transparent',
+                  transition: 'background 0.15s',
+                }}
+              >
+                <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, background: isActive ? T : '#f3f4f6' }}>
+                  <Icon style={{ width: 15, height: 15, color: isActive ? '#fff' : '#6b7280' }} />
+                </div>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: isActive ? T : DARK }}>{label}</div>
+                  <div style={{ fontSize: 10, color: '#9ca3af', marginTop: 1 }}>{desc}</div>
+                </div>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Main content */}
+        <main style={{ flex: 1, overflowY: 'auto', padding: '2rem 1.75rem' }}>
+          {section === 'news' && <NewsSection base={schoolApiBase} />}
+          {section === 'events' && <EventsSection base={schoolApiBase} />}
+          {section === 'hero' && <HeroSection base={schoolApiBase} />}
+          {section === 'gallery' && <GallerySection base={schoolApiBase} />}
+          {section === 'settings' && <SettingsSection base={schoolApiBase} />}
+        </main>
+      </div>
+
+      <style>{`
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .spin { animation: spin 1s linear infinite; }
+      `}</style>
+    </div>
+  );
+}

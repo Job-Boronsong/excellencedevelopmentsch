@@ -23,6 +23,7 @@ import SuperAdminApp from './pages/superadmin/SuperAdminApp';
 
 import SchoolAdminLogin from './pages/schooladmin/SchoolAdminLogin';
 import SchoolDashboard from './pages/schooladmin/SchoolDashboard';
+import SchoolCMS from './pages/schooladmin/SchoolCMS';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -53,6 +54,8 @@ function AppRoutes() {
       {/* School admin (always available) */}
       <Route path="/school-admin/login" element={<SchoolAdminLogin />} />
       <Route path="/school-admin" element={<SchoolDashboard />} />
+      <Route path="/school-admin/dashboard" element={<SchoolDashboard />} />
+      <Route path="/school-admin/content" element={<SchoolCMS />} />
 
       {/* Platform routes */}
       <Route path="/pricing" element={<Pricing />} />

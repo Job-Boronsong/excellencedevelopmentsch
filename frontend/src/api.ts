@@ -56,4 +56,49 @@ export const platformLogin = (username: string, password: string) =>
 export const getSchoolStats = (base: string) => schoolApi(base).get('/stats/');
 export const getSchoolProfile = (base: string) => schoolApi(base).get('/profile/');
 
+// ─── School Admin CMS API ────────────────────────────────────────────────────
+export const adminApi = (base: string) => {
+  const inst = axios.create({ baseURL: `${base}admin/`, headers: { 'Content-Type': 'application/json' } });
+  inst.interceptors.request.use((config) => {
+    const token = localStorage.getItem('school_access_token');
+    if (token) config.headers.Authorization = `Bearer ${token}`;
+    return config;
+  });
+  return inst;
+};
+
+// News
+export const adminGetNews = (base: string) => adminApi(base).get('news/');
+export const adminCreateNews = (base: string, data: FormData) =>
+  adminApi(base).post('news/', data, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const adminUpdateNews = (base: string, id: number, data: FormData) =>
+  adminApi(base).put(`news/${id}/`, data, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const adminDeleteNews = (base: string, id: number) => adminApi(base).delete(`news/${id}/`);
+
+// Events
+export const adminGetEvents = (base: string) => adminApi(base).get('events/');
+export const adminCreateEvent = (base: string, data: object) => adminApi(base).post('events/', data);
+export const adminUpdateEvent = (base: string, id: number, data: object) => adminApi(base).put(`events/${id}/`, data);
+export const adminDeleteEvent = (base: string, id: number) => adminApi(base).delete(`events/${id}/`);
+
+// Hero Slides
+export const adminGetHeroSlides = (base: string) => adminApi(base).get('hero-slides/');
+export const adminCreateHeroSlide = (base: string, data: FormData) =>
+  adminApi(base).post('hero-slides/', data, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const adminUpdateHeroSlide = (base: string, id: number, data: FormData) =>
+  adminApi(base).put(`hero-slides/${id}/`, data, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const adminDeleteHeroSlide = (base: string, id: number) => adminApi(base).delete(`hero-slides/${id}/`);
+
+// Gallery
+export const adminGetGallery = (base: string) => adminApi(base).get('gallery/');
+export const adminAddGalleryImage = (base: string, data: FormData) =>
+  adminApi(base).post('gallery/', data, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const adminAddGalleryCategory = (base: string, name: string, description?: string) =>
+  adminApi(base).post('gallery/', { action: 'add_category', name, description: description || '' });
+export const adminDeleteGalleryImage = (base: string, id: number) => adminApi(base).delete(`gallery/images/${id}/`);
+
+// Footer/Settings
+export const adminGetFooter = (base: string) => adminApi(base).get('footer/');
+export const adminUpdateFooter = (base: string, data: object) => adminApi(base).put('footer/', data);
+
 export default api;
