@@ -4,7 +4,8 @@ import {
   FileText, Calendar, Image, Camera, Settings,
   Plus, Pencil, Trash2, X, Check, ChevronLeft,
   Globe, Phone, Mail, MapPin, Link2,
-  ArrowLeft, AlertCircle, Loader2,
+  ArrowLeft, AlertCircle, Loader2, ClipboardList,
+  MessageSquare, Home, BookOpen,
 } from 'lucide-react';
 import {
   schoolApi,
@@ -13,6 +14,10 @@ import {
   adminGetHeroSlides, adminCreateHeroSlide, adminUpdateHeroSlide, adminDeleteHeroSlide,
   adminGetGallery, adminAddGalleryImage, adminAddGalleryCategory, adminDeleteGalleryImage,
   adminGetFooter, adminUpdateFooter,
+  adminGetAdmissions, adminUpdateAdmissionStatus,
+  adminGetContactMessages, adminDeleteContactMessage,
+  adminGetHomepage, adminUpdateHomepage,
+  adminGetAbout, adminUpdateAbout,
 } from '../../api';
 import { useTenant } from '../../contexts/TenantContext';
 
@@ -20,14 +25,18 @@ const T = '#0096c7';
 const DARK = '#012a4a';
 const GOLD = '#c8960c';
 
-type Section = 'news' | 'events' | 'hero' | 'gallery' | 'settings';
+type Section = 'news' | 'events' | 'hero' | 'gallery' | 'admissions' | 'messages' | 'homepage' | 'about' | 'settings';
 
 const NAV: { id: Section; icon: typeof FileText; label: string; desc: string }[] = [
-  { id: 'news', icon: FileText, label: 'News & Articles', desc: 'Publish school news' },
-  { id: 'events', icon: Calendar, label: 'Events', desc: 'Upcoming school events' },
-  { id: 'hero', icon: Image, label: 'Hero Slides', desc: 'Homepage banner slides' },
-  { id: 'gallery', icon: Camera, label: 'Photo Gallery', desc: 'School photo albums' },
-  { id: 'settings', icon: Settings, label: 'School Settings', desc: 'Footer & contact info' },
+  { id: 'news',       icon: FileText,      label: 'News & Articles',  desc: 'Publish school news' },
+  { id: 'events',     icon: Calendar,      label: 'Events',           desc: 'Upcoming school events' },
+  { id: 'hero',       icon: Image,         label: 'Hero Slides',      desc: 'Homepage banner slides' },
+  { id: 'gallery',    icon: Camera,        label: 'Photo Gallery',    desc: 'School photo albums' },
+  { id: 'admissions', icon: ClipboardList, label: 'Admissions',       desc: 'Student applications' },
+  { id: 'messages',   icon: MessageSquare, label: 'Contact Messages', desc: 'Messages from visitors' },
+  { id: 'homepage',   icon: Home,          label: 'Homepage Content', desc: 'Welcome text & mission' },
+  { id: 'about',      icon: BookOpen,      label: 'About Page',       desc: 'School background & values' },
+  { id: 'settings',   icon: Settings,      label: 'School Settings',  desc: 'Footer & contact info' },
 ];
 
 // ─── Shared UI helpers ────────────────────────────────────────────────────────
@@ -699,6 +708,302 @@ function SettingsSection({ base }: { base: string }) {
   );
 }
 
+// ─── ADMISSIONS SECTION ───────────────────────────────────────────────────────
+
+interface AdmissionItem {
+  id: number; full_name: string; phone: string; email: string;
+  child_name: string; class_applying: string; status: string;
+  passport_photo: string | null; created_at: string;
+}
+
+const STATUS_OPTS = ['pending', 'accepted', 'rejected', 'reviewing'] as const;
+const STATUS_STYLE: Record<string, { text: string; bg: string }> = {
+  pending:   { text: '#92400e', bg: '#fef3c7' },
+  accepted:  { text: '#065f46', bg: '#d1fae5' },
+  rejected:  { text: '#991b1b', bg: '#fee2e2' },
+  reviewing: { text: '#1e40af', bg: '#dbeafe' },
+};
+
+function AdmissionsSection({ base }: { base: string }) {
+  const [items, setItems] = useState<AdmissionItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState<number | null>(null);
+  const [updating, setUpdating] = useState<number | null>(null);
+
+  const load = () => { setLoading(true); adminGetAdmissions(base).then(r => setItems(r.data)).finally(() => setLoading(false)); };
+  useEffect(() => { load(); }, [base]);
+
+  const changeStatus = async (id: number, newStatus: string) => {
+    setUpdating(id);
+    try {
+      await adminUpdateAdmissionStatus(base, id, newStatus);
+      setItems(prev => prev.map(a => a.id === id ? { ...a, status: newStatus } : a));
+    } finally { setUpdating(null); }
+  };
+
+  const pending = items.filter(a => a.status === 'pending').length;
+
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: 10 }}>
+        <div>
+          <h1 style={{ fontSize: '1.15rem', fontWeight: 800, color: DARK, margin: 0 }}>Admissions</h1>
+          <p style={{ color: '#6b7280', fontSize: 13, marginTop: 3 }}>Review and update student admission applications.</p>
+        </div>
+        {pending > 0 && (
+          <span style={{ fontSize: 12, fontWeight: 700, color: '#92400e', background: '#fef3c7', padding: '5px 14px', borderRadius: 999 }}>
+            {pending} pending review
+          </span>
+        )}
+      </div>
+
+      {loading ? <div style={{ textAlign: 'center', padding: '3rem' }}><Loader2 style={{ width: 24, height: 24, margin: '0 auto', opacity: 0.4 }} /></div>
+        : items.length === 0 ? <Empty icon={ClipboardList} label="No admission applications yet." />
+        : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {items.map(a => {
+            const sc = STATUS_STYLE[a.status] || STATUS_STYLE.pending;
+            const isOpen = expanded === a.id;
+            return (
+              <div key={a.id} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, overflow: 'hidden' }}>
+                <div
+                  style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '1rem 1.25rem', cursor: 'pointer' }}
+                  onClick={() => setExpanded(isOpen ? null : a.id)}
+                >
+                  {a.passport_photo
+                    ? <img src={a.passport_photo} alt="" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '2px solid #e5e7eb' }} />
+                    : <div style={{ width: 40, height: 40, borderRadius: '50%', background: `${T}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <ClipboardList style={{ width: 18, height: 18, color: T }} />
+                      </div>
+                  }
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, color: DARK, fontSize: 14 }}>{a.child_name}</div>
+                    <div style={{ color: '#9ca3af', fontSize: 11, marginTop: 2 }}>
+                      Applying for {a.class_applying} · Parent: {a.full_name} · {a.created_at}
+                    </div>
+                  </div>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: sc.text, background: sc.bg, borderRadius: 999, padding: '3px 10px', textTransform: 'capitalize', whiteSpace: 'nowrap' }}>
+                    {a.status}
+                  </span>
+                </div>
+
+                {isOpen && (
+                  <div style={{ borderTop: '1px solid #f3f4f6', padding: '1rem 1.25rem', background: '#fafafa' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginBottom: '1rem' }}>
+                      {[
+                        ['Child Name', a.child_name],
+                        ['Class Applying', a.class_applying],
+                        ['Parent / Guardian', a.full_name],
+                        ['Phone', a.phone],
+                        ['Email', a.email || '—'],
+                      ].map(([label, val]) => (
+                        <div key={label}>
+                          <div style={{ fontSize: 10, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', marginBottom: 2 }}>{label}</div>
+                          <div style={{ fontSize: 13, color: DARK, fontWeight: 600 }}>{val}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', marginBottom: 8 }}>Update Status:</div>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        {STATUS_OPTS.map(s => (
+                          <button
+                            key={s}
+                            onClick={() => changeStatus(a.id, s)}
+                            disabled={a.status === s || updating === a.id}
+                            style={{
+                              padding: '6px 14px', borderRadius: 8, border: '2px solid',
+                              borderColor: a.status === s ? STATUS_STYLE[s].text : '#e5e7eb',
+                              background: a.status === s ? STATUS_STYLE[s].bg : '#fff',
+                              color: a.status === s ? STATUS_STYLE[s].text : '#6b7280',
+                              fontWeight: 700, fontSize: 12, cursor: a.status === s ? 'default' : 'pointer',
+                              textTransform: 'capitalize', opacity: updating === a.id ? 0.6 : 1,
+                            }}
+                          >
+                            {updating === a.id && a.status !== s ? <Loader2 style={{ width: 11, height: 11, display: 'inline' }} /> : null}
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
+
+// ─── CONTACT MESSAGES SECTION ─────────────────────────────────────────────────
+
+interface MsgItem { id: number; full_name: string; email: string; phone: string; subject: string; message: string; created_at: string; }
+
+function MessagesSection({ base }: { base: string }) {
+  const [items, setItems] = useState<MsgItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState<MsgItem | null>(null);
+
+  const load = () => { setLoading(true); adminGetContactMessages(base).then(r => setItems(r.data)).finally(() => setLoading(false)); };
+  useEffect(() => { load(); }, [base]);
+
+  const remove = async () => {
+    if (!deleting) return;
+    await adminDeleteContactMessage(base, deleting.id);
+    setDeleting(null);
+    load();
+  };
+
+  return (
+    <>
+      <div style={{ marginBottom: '1.5rem' }}>
+        <h1 style={{ fontSize: '1.15rem', fontWeight: 800, color: DARK, margin: 0 }}>Contact Messages</h1>
+        <p style={{ color: '#6b7280', fontSize: 13, marginTop: 3 }}>Messages sent through your school's contact form.</p>
+      </div>
+
+      {loading ? <div style={{ textAlign: 'center', padding: '3rem' }}><Loader2 style={{ width: 24, height: 24, margin: '0 auto', opacity: 0.4 }} /></div>
+        : items.length === 0 ? <Empty icon={MessageSquare} label="No messages yet." />
+        : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {items.map(m => {
+            const isOpen = expanded === m.id;
+            return (
+              <div key={m.id} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, overflow: 'hidden' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '1rem 1.25rem', cursor: 'pointer' }} onClick={() => setExpanded(isOpen ? null : m.id)}>
+                  <div style={{ width: 38, height: 38, borderRadius: '50%', background: `${T}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <Mail style={{ width: 16, height: 16, color: T }} />
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, color: DARK, fontSize: 14 }}>{m.full_name}</div>
+                    <div style={{ color: '#9ca3af', fontSize: 11, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {m.subject || m.message.slice(0, 60)}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                    <span style={{ color: '#9ca3af', fontSize: 11 }}>{m.created_at}</span>
+                    <Btn small variant="danger" onClick={() => setDeleting(m)}><Trash2 style={{ width: 11, height: 11 }} /></Btn>
+                  </div>
+                </div>
+                {isOpen && (
+                  <div style={{ borderTop: '1px solid #f3f4f6', padding: '1rem 1.25rem', background: '#fafafa' }}>
+                    <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginBottom: '0.75rem' }}>
+                      <span style={{ fontSize: 12, color: '#6b7280' }}><strong>Email:</strong> <a href={`mailto:${m.email}`} style={{ color: T }}>{m.email}</a></span>
+                      {m.phone && <span style={{ fontSize: 12, color: '#6b7280' }}><strong>Phone:</strong> {m.phone}</span>}
+                    </div>
+                    {m.subject && <div style={{ fontSize: 12, fontWeight: 700, color: DARK, marginBottom: 6 }}>{m.subject}</div>}
+                    <p style={{ fontSize: 13, color: '#374151', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-wrap' }}>{m.message}</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {deleting && <DeleteConfirm label={`message from ${deleting.full_name}`} onConfirm={remove} onCancel={() => setDeleting(null)} />}
+    </>
+  );
+}
+
+// ─── HOMEPAGE CONTENT SECTION ─────────────────────────────────────────────────
+
+function HomepageContentSection({ base }: { base: string }) {
+  const [data, setData] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => { adminGetHomepage(base).then(r => setData(r.data)).finally(() => setLoading(false)); }, [base]);
+
+  const F = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setData(d => ({ ...d, [k]: e.target.value }));
+
+  const save = async () => {
+    setSaving(true);
+    try { await adminUpdateHomepage(base, data); setSaved(true); setTimeout(() => setSaved(false), 2500); }
+    finally { setSaving(false); }
+  };
+
+  if (loading) return <div style={{ textAlign: 'center', padding: '3rem' }}><Loader2 style={{ width: 24, height: 24, margin: '0 auto', opacity: 0.4 }} /></div>;
+
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: 10 }}>
+        <div>
+          <h1 style={{ fontSize: '1.15rem', fontWeight: 800, color: DARK, margin: 0 }}>Homepage Content</h1>
+          <p style={{ color: '#6b7280', fontSize: 13, marginTop: 3 }}>Edit the welcome message, mission and vision shown on your homepage.</p>
+        </div>
+        <Btn onClick={save} disabled={saving} variant={saved ? 'gold' : 'primary'}>
+          {saving ? <><Loader2 style={{ width: 13, height: 13 }} /> Saving…</> : saved ? <><Check style={{ width: 13, height: 13 }} /> Saved!</> : <><Check style={{ width: 13, height: 13 }} /> Save Changes</>}
+        </Btn>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ background: '#fff', borderRadius: 14, padding: '1.5rem', border: '1px solid #e5e7eb' }}>
+          <Field label="Welcome Title"><input style={INPUT} value={data.welcome_title || ''} onChange={F('welcome_title')} placeholder="e.g. Welcome to Torrential Academy" /></Field>
+          <Field label="Welcome Text"><textarea style={TEXTAREA} value={data.welcome_text || ''} onChange={F('welcome_text')} rows={4} placeholder="Introductory paragraph shown on the homepage…" /></Field>
+        </div>
+        <div style={{ background: '#fff', borderRadius: 14, padding: '1.5rem', border: '1px solid #e5e7eb' }}>
+          <Field label="Mission Statement"><textarea style={TEXTAREA} value={data.mission || ''} onChange={F('mission')} rows={4} placeholder="Our mission is…" /></Field>
+          <Field label="Vision Statement"><textarea style={TEXTAREA} value={data.vision || ''} onChange={F('vision')} rows={4} placeholder="Our vision is…" /></Field>
+          <Field label="Core Values (comma-separated)"><input style={INPUT} value={data.core_values || ''} onChange={F('core_values')} placeholder="e.g. Integrity, Discipline, Excellence, Respect" /></Field>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ─── ABOUT PAGE SECTION ───────────────────────────────────────────────────────
+
+function AboutPageSection({ base }: { base: string }) {
+  const [data, setData] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => { adminGetAbout(base).then(r => setData(r.data)).finally(() => setLoading(false)); }, [base]);
+
+  const F = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setData(d => ({ ...d, [k]: e.target.value }));
+
+  const save = async () => {
+    setSaving(true);
+    try { await adminUpdateAbout(base, data); setSaved(true); setTimeout(() => setSaved(false), 2500); }
+    finally { setSaving(false); }
+  };
+
+  if (loading) return <div style={{ textAlign: 'center', padding: '3rem' }}><Loader2 style={{ width: 24, height: 24, margin: '0 auto', opacity: 0.4 }} /></div>;
+
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: 10 }}>
+        <div>
+          <h1 style={{ fontSize: '1.15rem', fontWeight: 800, color: DARK, margin: 0 }}>About Page</h1>
+          <p style={{ color: '#6b7280', fontSize: 13, marginTop: 3 }}>Edit the school background, values, and proprietor message.</p>
+        </div>
+        <Btn onClick={save} disabled={saving} variant={saved ? 'gold' : 'primary'}>
+          {saving ? <><Loader2 style={{ width: 13, height: 13 }} /> Saving…</> : saved ? <><Check style={{ width: 13, height: 13 }} /> Saved!</> : <><Check style={{ width: 13, height: 13 }} /> Save Changes</>}
+        </Btn>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ background: '#fff', borderRadius: 14, padding: '1.5rem', border: '1px solid #e5e7eb' }}>
+          <h3 style={{ fontWeight: 700, color: DARK, fontSize: 14, marginTop: 0, marginBottom: '1rem' }}>School Story</h3>
+          <Field label="School Background"><textarea style={TEXTAREA} value={data.school_background || ''} onChange={F('school_background')} rows={5} placeholder="History and background of the school…" /></Field>
+          <Field label="Mission"><textarea style={TEXTAREA} value={data.mission || ''} onChange={F('mission')} rows={4} placeholder="Our mission…" /></Field>
+          <Field label="Vision"><textarea style={TEXTAREA} value={data.vision || ''} onChange={F('vision')} rows={4} placeholder="Our vision…" /></Field>
+          <Field label="Core Values (comma-separated)"><input style={INPUT} value={data.core_values || ''} onChange={F('core_values')} placeholder="e.g. Integrity, Discipline, Excellence" /></Field>
+          <Field label="Why Choose Us"><textarea style={TEXTAREA} value={data.why_choose_us || ''} onChange={F('why_choose_us')} rows={4} placeholder="Reasons why parents choose us…" /></Field>
+        </div>
+        <div style={{ background: '#fff', borderRadius: 14, padding: '1.5rem', border: '1px solid #e5e7eb' }}>
+          <h3 style={{ fontWeight: 700, color: DARK, fontSize: 14, marginTop: 0, marginBottom: '1rem' }}>Proprietor / Head Teacher</h3>
+          <Field label="Name"><input style={INPUT} value={data.proprietor_name || ''} onChange={F('proprietor_name')} placeholder="e.g. Mr. John Mensah" /></Field>
+          <Field label="Message"><textarea style={TEXTAREA} value={data.proprietor_message || ''} onChange={F('proprietor_message')} rows={5} placeholder="Message from the proprietor or head teacher…" /></Field>
+        </div>
+      </div>
+    </>
+  );
+}
+
 // ─── MAIN LAYOUT ──────────────────────────────────────────────────────────────
 
 export default function SchoolCMS() {
@@ -708,7 +1013,8 @@ export default function SchoolCMS() {
   const [section, setSection] = useState<Section>(() => {
     const params = new URLSearchParams(location.search);
     const s = params.get('section');
-    if (s && ['news', 'events', 'hero', 'gallery', 'settings'].includes(s)) return s as Section;
+    const valid: Section[] = ['news', 'events', 'hero', 'gallery', 'admissions', 'messages', 'homepage', 'about', 'settings'];
+    if (s && valid.includes(s as Section)) return s as Section;
     return 'news';
   });
   const [me, setMe] = useState<{ email: string; school: string } | null>(null);
@@ -781,11 +1087,15 @@ export default function SchoolCMS() {
 
         {/* Main content */}
         <main style={{ flex: 1, overflowY: 'auto', padding: '2rem 1.75rem' }}>
-          {section === 'news' && <NewsSection base={schoolApiBase} />}
-          {section === 'events' && <EventsSection base={schoolApiBase} />}
-          {section === 'hero' && <HeroSection base={schoolApiBase} />}
-          {section === 'gallery' && <GallerySection base={schoolApiBase} />}
-          {section === 'settings' && <SettingsSection base={schoolApiBase} />}
+          {section === 'news'       && <NewsSection base={schoolApiBase} />}
+          {section === 'events'     && <EventsSection base={schoolApiBase} />}
+          {section === 'hero'       && <HeroSection base={schoolApiBase} />}
+          {section === 'gallery'    && <GallerySection base={schoolApiBase} />}
+          {section === 'admissions' && <AdmissionsSection base={schoolApiBase} />}
+          {section === 'messages'   && <MessagesSection base={schoolApiBase} />}
+          {section === 'homepage'   && <HomepageContentSection base={schoolApiBase} />}
+          {section === 'about'      && <AboutPageSection base={schoolApiBase} />}
+          {section === 'settings'   && <SettingsSection base={schoolApiBase} />}
         </main>
       </div>
 

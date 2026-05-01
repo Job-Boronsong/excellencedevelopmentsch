@@ -58,10 +58,14 @@ export const getSchoolProfile = (base: string) => schoolApi(base).get('/profile/
 
 // ─── School Admin CMS API ────────────────────────────────────────────────────
 export const adminApi = (base: string) => {
-  const inst = axios.create({ baseURL: `${base}admin/`, headers: { 'Content-Type': 'application/json' } });
+  // No default Content-Type — axios will auto-set multipart boundary for FormData
+  const inst = axios.create({ baseURL: `${base}admin/` });
   inst.interceptors.request.use((config) => {
     const token = localStorage.getItem('school_access_token');
     if (token) config.headers.Authorization = `Bearer ${token}`;
+    if (!(config.data instanceof FormData)) {
+      config.headers['Content-Type'] = 'application/json';
+    }
     return config;
   });
   return inst;
@@ -69,10 +73,8 @@ export const adminApi = (base: string) => {
 
 // News
 export const adminGetNews = (base: string) => adminApi(base).get('news/');
-export const adminCreateNews = (base: string, data: FormData) =>
-  adminApi(base).post('news/', data, { headers: { 'Content-Type': 'multipart/form-data' } });
-export const adminUpdateNews = (base: string, id: number, data: FormData) =>
-  adminApi(base).put(`news/${id}/`, data, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const adminCreateNews = (base: string, data: FormData) => adminApi(base).post('news/', data);
+export const adminUpdateNews = (base: string, id: number, data: FormData) => adminApi(base).put(`news/${id}/`, data);
 export const adminDeleteNews = (base: string, id: number) => adminApi(base).delete(`news/${id}/`);
 
 // Events
@@ -83,22 +85,36 @@ export const adminDeleteEvent = (base: string, id: number) => adminApi(base).del
 
 // Hero Slides
 export const adminGetHeroSlides = (base: string) => adminApi(base).get('hero-slides/');
-export const adminCreateHeroSlide = (base: string, data: FormData) =>
-  adminApi(base).post('hero-slides/', data, { headers: { 'Content-Type': 'multipart/form-data' } });
-export const adminUpdateHeroSlide = (base: string, id: number, data: FormData) =>
-  adminApi(base).put(`hero-slides/${id}/`, data, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const adminCreateHeroSlide = (base: string, data: FormData) => adminApi(base).post('hero-slides/', data);
+export const adminUpdateHeroSlide = (base: string, id: number, data: FormData) => adminApi(base).put(`hero-slides/${id}/`, data);
 export const adminDeleteHeroSlide = (base: string, id: number) => adminApi(base).delete(`hero-slides/${id}/`);
 
 // Gallery
 export const adminGetGallery = (base: string) => adminApi(base).get('gallery/');
-export const adminAddGalleryImage = (base: string, data: FormData) =>
-  adminApi(base).post('gallery/', data, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const adminAddGalleryImage = (base: string, data: FormData) => adminApi(base).post('gallery/', data);
 export const adminAddGalleryCategory = (base: string, name: string, description?: string) =>
   adminApi(base).post('gallery/', { action: 'add_category', name, description: description || '' });
 export const adminDeleteGalleryImage = (base: string, id: number) => adminApi(base).delete(`gallery/images/${id}/`);
 
-// Footer/Settings
+// Footer / Settings
 export const adminGetFooter = (base: string) => adminApi(base).get('footer/');
 export const adminUpdateFooter = (base: string, data: object) => adminApi(base).put('footer/', data);
+
+// Admissions
+export const adminGetAdmissions = (base: string) => adminApi(base).get('admissions/');
+export const adminUpdateAdmissionStatus = (base: string, id: number, status: string) =>
+  adminApi(base).patch(`admissions/${id}/`, { status });
+
+// Contact Messages
+export const adminGetContactMessages = (base: string) => adminApi(base).get('contact-messages/');
+export const adminDeleteContactMessage = (base: string, id: number) => adminApi(base).delete(`contact-messages/${id}/`);
+
+// Homepage
+export const adminGetHomepage = (base: string) => adminApi(base).get('homepage/');
+export const adminUpdateHomepage = (base: string, data: object) => adminApi(base).put('homepage/', data);
+
+// About Page
+export const adminGetAbout = (base: string) => adminApi(base).get('about/');
+export const adminUpdateAbout = (base: string, data: object) => adminApi(base).put('about/', data);
 
 export default api;

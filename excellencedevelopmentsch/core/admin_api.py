@@ -9,7 +9,10 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
-from .models import News, Event, HeroSlide, GalleryCategory, GalleryImage, Footer
+from .models import (
+    News, Event, HeroSlide, GalleryCategory, GalleryImage, Footer,
+    Admission, ContactMessage, HomepageSection, AboutPage,
+)
 
 
 def _is_staff(request):
@@ -386,3 +389,158 @@ class AdminFooterView(APIView):
                 setattr(f, field, d[field])
         f.save()
         return Response({'id': f.id, 'school_name': f.school_name})
+
+
+# ─── ADMISSIONS ───────────────────────────────────────────────────────────────
+
+class AdminAdmissionsListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        admissions = Admission.objects.all().order_by('-created_at')
+        data = []
+        for a in admissions:
+            photo_url = None
+            if a.passport_photo:
+                try:
+                    if a.passport_photo.storage.exists(a.passport_photo.name):
+                        photo_url = request.build_absolute_uri(a.passport_photo.url)
+                except Exception:
+                    pass
+            data.append({
+                'id': a.id,
+                'full_name': a.full_name,
+                'phone': a.phone,
+                'email': a.email,
+                'child_name': a.child_name,
+                'class_applying': a.class_applying,
+                'status': a.status,
+                'passport_photo': photo_url,
+                'created_at': a.created_at.strftime('%d %b %Y') if a.created_at else '',
+            })
+        return Response(data)
+
+
+class AdminAdmissionDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, pk):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        try:
+            a = Admission.objects.get(pk=pk)
+        except Admission.DoesNotExist:
+            return Response({'error': 'Not found'}, status=404)
+        new_status = request.data.get('status', '').strip()
+        valid = ('pending', 'accepted', 'rejected', 'reviewing')
+        if new_status not in valid:
+            return Response({'error': f'Status must be one of: {", ".join(valid)}'}, status=400)
+        a.status = new_status
+        a.save()
+        return Response({'id': a.id, 'status': a.status})
+
+
+# ─── CONTACT MESSAGES ─────────────────────────────────────────────────────────
+
+class AdminContactMessageListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        msgs = ContactMessage.objects.all().order_by('-created_at')
+        data = [{
+            'id': m.id,
+            'full_name': m.full_name,
+            'email': m.email,
+            'phone': m.phone,
+            'subject': m.subject,
+            'message': m.message,
+            'created_at': m.created_at.strftime('%d %b %Y, %H:%M') if m.created_at else '',
+        } for m in msgs]
+        return Response(data)
+
+    def delete(self, request, pk=None):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        if pk is None:
+            return Response({'error': 'pk required'}, status=400)
+        try:
+            m = ContactMessage.objects.get(pk=pk)
+        except ContactMessage.DoesNotExist:
+            return Response({'error': 'Not found'}, status=404)
+        m.delete()
+        return Response(status=204)
+
+
+# ─── HOMEPAGE SECTION ─────────────────────────────────────────────────────────
+
+class AdminHomepageSectionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        h = HomepageSection.objects.first()
+        if not h:
+            return Response({})
+        return Response({
+            'id': h.id,
+            'welcome_title': h.welcome_title,
+            'welcome_text': h.welcome_text,
+            'mission': h.mission,
+            'vision': h.vision,
+            'core_values': h.core_values,
+        })
+
+    def put(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        h = HomepageSection.objects.first()
+        if not h:
+            h = HomepageSection()
+        d = request.data
+        for field in ('welcome_title', 'welcome_text', 'mission', 'vision', 'core_values'):
+            if field in d:
+                setattr(h, field, d[field])
+        h.save()
+        return Response({'id': h.id, 'welcome_title': h.welcome_title})
+
+
+# ─── ABOUT PAGE ───────────────────────────────────────────────────────────────
+
+class AdminAboutPageView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        a = AboutPage.objects.first()
+        if not a:
+            return Response({})
+        return Response({
+            'id': a.id,
+            'school_background': a.school_background,
+            'mission': a.mission,
+            'vision': a.vision,
+            'core_values': a.core_values,
+            'proprietor_name': a.proprietor_name,
+            'proprietor_message': a.proprietor_message,
+            'why_choose_us': a.why_choose_us,
+        })
+
+    def put(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        a = AboutPage.objects.first()
+        if not a:
+            a = AboutPage()
+        d = request.data
+        for field in ('school_background', 'mission', 'vision', 'core_values',
+                      'proprietor_name', 'proprietor_message', 'why_choose_us'):
+            if field in d:
+                setattr(a, field, d[field])
+        a.save()
+        return Response({'id': a.id})

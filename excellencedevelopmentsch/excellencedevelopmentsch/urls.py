@@ -26,6 +26,10 @@ from core.admin_api import (
     AdminHeroSlideListView, AdminHeroSlideDetailView,
     AdminGalleryListView, AdminGalleryImageDetailView,
     AdminFooterView,
+    AdminAdmissionsListView, AdminAdmissionDetailView,
+    AdminContactMessageListView,
+    AdminHomepageSectionView,
+    AdminAboutPageView,
 )
 from tenants.api import SchoolAuthView, SchoolMeView
 
@@ -39,6 +43,12 @@ admin_api = [
     path('gallery/', AdminGalleryListView.as_view()),
     path('gallery/images/<int:pk>/', AdminGalleryImageDetailView.as_view()),
     path('footer/', AdminFooterView.as_view()),
+    path('admissions/', AdminAdmissionsListView.as_view()),
+    path('admissions/<int:pk>/', AdminAdmissionDetailView.as_view()),
+    path('contact-messages/', AdminContactMessageListView.as_view()),
+    path('contact-messages/<int:pk>/', AdminContactMessageListView.as_view()),
+    path('homepage/', AdminHomepageSectionView.as_view()),
+    path('about/', AdminAboutPageView.as_view()),
 ]
 
 tenant_api = [

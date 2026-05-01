@@ -106,6 +106,10 @@ class SchoolAPIGateway(View):
             AdminHeroSlideListView, AdminHeroSlideDetailView,
             AdminGalleryListView, AdminGalleryImageDetailView,
             AdminFooterView,
+            AdminAdmissionsListView, AdminAdmissionDetailView,
+            AdminContactMessageListView,
+            AdminHomepageSectionView,
+            AdminAboutPageView,
         )
         from tenants.api import SchoolAuthView, SchoolMeView
 
@@ -180,6 +184,30 @@ class SchoolAPIGateway(View):
             # admin/footer/
             if admin_path == 'footer/':
                 return AdminFooterView.as_view()(request)
+
+            # admin/admissions/
+            if admin_path == 'admissions/':
+                return AdminAdmissionsListView.as_view()(request)
+            if admin_path.startswith('admissions/') and admin_path != 'admissions/':
+                parts = admin_path.rstrip('/').split('/')
+                if len(parts) == 2 and parts[1].isdigit():
+                    return AdminAdmissionDetailView.as_view()(request, pk=int(parts[1]))
+
+            # admin/contact-messages/
+            if admin_path == 'contact-messages/':
+                return AdminContactMessageListView.as_view()(request)
+            if admin_path.startswith('contact-messages/') and admin_path != 'contact-messages/':
+                parts = admin_path.rstrip('/').split('/')
+                if len(parts) == 2 and parts[1].isdigit():
+                    return AdminContactMessageListView.as_view()(request, pk=int(parts[1]))
+
+            # admin/homepage/
+            if admin_path == 'homepage/':
+                return AdminHomepageSectionView.as_view()(request)
+
+            # admin/about/
+            if admin_path == 'about/':
+                return AdminAboutPageView.as_view()(request)
 
             return JsonResponse({'error': 'Admin route not found'}, status=404)
 
