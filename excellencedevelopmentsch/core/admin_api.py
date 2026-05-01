@@ -362,6 +362,12 @@ class AdminFooterView(APIView):
         f = Footer.objects.first()
         if not f:
             return Response({})
+        logo_url = None
+        if f.logo:
+            try:
+                logo_url = request.build_absolute_uri(f.logo.url)
+            except Exception:
+                pass
         return Response({
             'id': f.id,
             'school_name': f.school_name,
@@ -375,6 +381,9 @@ class AdminFooterView(APIView):
             'twitter': f.twitter,
             'youtube': f.youtube,
             'copyright_text': f.copyright_text,
+            'logo_url': logo_url,
+            'primary_color': f.primary_color or '#012a4a',
+            'secondary_color': f.secondary_color or '#c8960c',
         })
 
     def put(self, request, pk=None):
@@ -385,11 +394,67 @@ class AdminFooterView(APIView):
             f = Footer()
         d = request.data
         for field in ('school_name', 'description', 'address', 'phone', 'email',
-                      'whatsapp', 'facebook', 'instagram', 'twitter', 'youtube', 'copyright_text'):
+                      'whatsapp', 'facebook', 'instagram', 'twitter', 'youtube',
+                      'copyright_text', 'primary_color', 'secondary_color'):
             if field in d:
                 setattr(f, field, d[field])
         f.save()
-        return Response({'id': f.id, 'school_name': f.school_name})
+        logo_url = None
+        if f.logo:
+            try:
+                logo_url = request.build_absolute_uri(f.logo.url)
+            except Exception:
+                pass
+        return Response({
+            'id': f.id,
+            'school_name': f.school_name,
+            'primary_color': f.primary_color or '#012a4a',
+            'secondary_color': f.secondary_color or '#c8960c',
+            'logo_url': logo_url,
+        })
+
+
+class AdminFooterLogoView(APIView):
+    """Upload or remove the school logo (multipart/form-data)."""
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        f = Footer.objects.first()
+        if not f:
+            f = Footer()
+            f.save()
+        logo_file = request.FILES.get('logo')
+        if not logo_file:
+            return Response({'error': 'No logo file provided.'}, status=400)
+        if f.logo:
+            try:
+                f.logo.delete(save=False)
+            except Exception:
+                pass
+        f.logo = logo_file
+        f.save()
+        logo_url = None
+        try:
+            logo_url = request.build_absolute_uri(f.logo.url)
+        except Exception:
+            pass
+        return Response({'logo_url': logo_url})
+
+    def delete(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        f = Footer.objects.first()
+        if f and f.logo:
+            try:
+                f.logo.delete(save=False)
+            except Exception:
+                pass
+            f.logo = None
+            f.save()
+        return Response({'logo_url': None})
 
 
 # ─── ADMISSIONS ───────────────────────────────────────────────────────────────

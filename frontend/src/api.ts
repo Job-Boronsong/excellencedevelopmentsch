@@ -112,6 +112,12 @@ export const adminDeleteGalleryImage = (base: string, id: number) => adminApi(ba
 // Footer / Settings
 export const adminGetFooter = (base: string) => adminApi(base).get('footer/');
 export const adminUpdateFooter = (base: string, data: object) => adminApi(base).put('footer/', data);
+export const adminUploadLogo = (base: string, file: File) => {
+  const form = new FormData();
+  form.append('logo', file);
+  return adminApi(base).post('footer/logo/', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+};
+export const adminDeleteLogo = (base: string) => adminApi(base).delete('footer/logo/');
 
 // Admissions
 export const adminGetAdmissions = (base: string) => adminApi(base).get('admissions/');

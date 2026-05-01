@@ -6,6 +6,7 @@ import {
   Globe, Phone, Mail, MapPin, Link2,
   ArrowLeft, AlertCircle, Loader2, ClipboardList,
   MessageSquare, Home, BookOpen, GraduationCap, BookMarked, Sliders,
+  Upload, Palette,
 } from 'lucide-react';
 import {
   schoolApi,
@@ -13,7 +14,7 @@ import {
   adminGetEvents, adminCreateEvent, adminUpdateEvent, adminDeleteEvent,
   adminGetHeroSlides, adminCreateHeroSlide, adminUpdateHeroSlide, adminDeleteHeroSlide,
   adminGetGallery, adminAddGalleryImage, adminAddGalleryCategory, adminDeleteGalleryImage,
-  adminGetFooter, adminUpdateFooter,
+  adminGetFooter, adminUpdateFooter, adminUploadLogo, adminDeleteLogo,
   adminGetAdmissions, adminUpdateAdmissionStatus,
   adminGetContactMessages, adminDeleteContactMessage,
   adminGetHomepage, adminUpdateHomepage,
@@ -24,6 +25,7 @@ import {
   adminGetAdmissionSettings, adminCreateAdmissionSetting, adminUpdateAdmissionSetting, adminDeleteAdmissionSetting,
 } from '../../api';
 import { useTenant } from '../../contexts/TenantContext';
+import { getContrastColor, applyBrandingVars } from '../../utils/branding';
 
 const T = '#0096c7';
 const DARK = '#012a4a';
@@ -637,8 +639,23 @@ function SettingsSection({ base }: { base: string }) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [logoUploading, setLogoUploading] = useState(false);
+  const [logoErr, setLogoErr] = useState('');
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
+  const [primaryColor, setPrimaryColor] = useState('#012a4a');
+  const [secondaryColor, setSecondaryColor] = useState('#c8960c');
+  const [colorSaving, setColorSaving] = useState(false);
+  const [colorSaved, setColorSaved] = useState(false);
+
   useEffect(() => {
-    adminGetFooter(base).then(r => setData(r.data)).finally(() => setLoading(false));
+    adminGetFooter(base).then(r => {
+      setData(r.data);
+      setLogoUrl(r.data.logo_url || null);
+      setPrimaryColor(r.data.primary_color || '#012a4a');
+      setSecondaryColor(r.data.secondary_color || '#c8960c');
+    }).finally(() => setLoading(false));
   }, [base]);
 
   const F = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setData(d => ({ ...d, [k]: e.target.value }));
@@ -651,6 +668,43 @@ function SettingsSection({ base }: { base: string }) {
       setTimeout(() => setSaved(false), 2500);
     } finally { setSaving(false); }
   };
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setLogoErr('');
+    setLogoUploading(true);
+    try {
+      const res = await adminUploadLogo(base, file);
+      setLogoUrl(res.data.logo_url);
+    } catch {
+      setLogoErr('Upload failed. Please try a different image.');
+    } finally {
+      setLogoUploading(false);
+      if (logoInputRef.current) logoInputRef.current.value = '';
+    }
+  };
+
+  const handleLogoDelete = async () => {
+    setLogoUploading(true);
+    try {
+      await adminDeleteLogo(base);
+      setLogoUrl(null);
+    } finally { setLogoUploading(false); }
+  };
+
+  const saveColors = async () => {
+    setColorSaving(true);
+    try {
+      await adminUpdateFooter(base, { ...data, primary_color: primaryColor, secondary_color: secondaryColor });
+      applyBrandingVars(primaryColor, secondaryColor);
+      setColorSaved(true);
+      setTimeout(() => setColorSaved(false), 2500);
+    } finally { setColorSaving(false); }
+  };
+
+  const fontColor = getContrastColor(primaryColor);
+  const secondaryFontColor = getContrastColor(secondaryColor);
 
   if (loading) return <div style={{ textAlign: 'center', padding: '3rem' }}><Loader2 style={{ width: 24, height: 24, margin: '0 auto', opacity: 0.4 }} /></div>;
 
@@ -672,7 +726,7 @@ function SettingsSection({ base }: { base: string }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: 10 }}>
         <div>
           <h1 style={{ fontSize: '1.15rem', fontWeight: 800, color: DARK, margin: 0 }}>School Settings</h1>
-          <p style={{ color: '#6b7280', fontSize: 13, marginTop: 3 }}>Update your school contact details and social links.</p>
+          <p style={{ color: '#6b7280', fontSize: 13, marginTop: 3 }}>Update your school branding, contact details and social links.</p>
         </div>
         <Btn onClick={save} disabled={saving} variant={saved ? 'gold' : 'primary'}>
           {saving ? <><Loader2 style={{ width: 13, height: 13 }} /> Saving…</> : saved ? <><Check style={{ width: 13, height: 13 }} /> Saved!</> : <><Check style={{ width: 13, height: 13 }} /> Save Changes</>}
@@ -680,6 +734,140 @@ function SettingsSection({ base }: { base: string }) {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+
+        {/* ── Branding ───────────────────────────────────────────────── */}
+        <div style={{ background: '#fff', borderRadius: 14, padding: '1.5rem', border: `2px solid ${T}22` }}>
+          <h3 style={{ fontWeight: 800, color: DARK, fontSize: 14, marginBottom: '1.25rem', marginTop: 0, display: 'flex', alignItems: 'center', gap: 7 }}>
+            <Palette style={{ width: 15, height: 15, color: T }} /> School Branding
+          </h3>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '1.5rem', alignItems: 'start' }}>
+            {/* Logo */}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              <div style={{ width: 90, height: 90, borderRadius: 12, overflow: 'hidden', border: '2px dashed #e5e7eb', background: '#f9fafb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                {logoUrl
+                  ? <img src={logoUrl} alt="School logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                  : <Upload style={{ width: 28, height: 28, color: '#d1d5db' }} />
+                }
+              </div>
+              <input ref={logoInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleLogoUpload} />
+              <button
+                onClick={() => logoInputRef.current?.click()}
+                disabled={logoUploading}
+                style={{ fontSize: 12, fontWeight: 700, color: T, background: `${T}0d`, border: `1px solid ${T}33`, borderRadius: 7, padding: '5px 12px', cursor: logoUploading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5, opacity: logoUploading ? 0.6 : 1 }}
+              >
+                {logoUploading ? <Loader2 style={{ width: 12, height: 12 }} /> : <Upload style={{ width: 12, height: 12 }} />}
+                {logoUploading ? 'Uploading…' : logoUrl ? 'Change Logo' : 'Upload Logo'}
+              </button>
+              {logoUrl && (
+                <button
+                  onClick={handleLogoDelete}
+                  disabled={logoUploading}
+                  style={{ fontSize: 11, fontWeight: 600, color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', padding: '2px 6px' }}
+                >
+                  Remove
+                </button>
+              )}
+              {logoErr && <p style={{ color: '#ef4444', fontSize: 11, margin: 0, textAlign: 'center' }}>{logoErr}</p>}
+            </div>
+
+            {/* Colors */}
+            <div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14, marginBottom: 16 }}>
+
+                {/* Primary (dominant) */}
+                <div>
+                  <label style={{ fontSize: 11, fontWeight: 700, color: '#374151', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    Dominant Color
+                  </label>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <input
+                      type="color"
+                      value={primaryColor}
+                      onChange={e => setPrimaryColor(e.target.value)}
+                      style={{ width: 40, height: 40, borderRadius: 8, border: '2px solid #e5e7eb', cursor: 'pointer', padding: 2 }}
+                    />
+                    <input
+                      type="text"
+                      value={primaryColor}
+                      onChange={e => { if (/^#[0-9a-fA-F]{0,6}$/.test(e.target.value)) setPrimaryColor(e.target.value); }}
+                      style={{ ...INPUT, width: 90, fontFamily: 'monospace', fontSize: 13 }}
+                    />
+                  </div>
+                  <p style={{ fontSize: 11, color: '#9ca3af', marginTop: 5 }}>Navbar & footer background</p>
+                </div>
+
+                {/* Secondary (minor) */}
+                <div>
+                  <label style={{ fontSize: 11, fontWeight: 700, color: '#374151', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    Accent Color
+                  </label>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <input
+                      type="color"
+                      value={secondaryColor}
+                      onChange={e => setSecondaryColor(e.target.value)}
+                      style={{ width: 40, height: 40, borderRadius: 8, border: '2px solid #e5e7eb', cursor: 'pointer', padding: 2 }}
+                    />
+                    <input
+                      type="text"
+                      value={secondaryColor}
+                      onChange={e => { if (/^#[0-9a-fA-F]{0,6}$/.test(e.target.value)) setSecondaryColor(e.target.value); }}
+                      style={{ ...INPUT, width: 90, fontFamily: 'monospace', fontSize: 13 }}
+                    />
+                  </div>
+                  <p style={{ fontSize: 11, color: '#9ca3af', marginTop: 5 }}>Highlights, buttons & links</p>
+                </div>
+
+                {/* Auto font color */}
+                <div>
+                  <label style={{ fontSize: 11, fontWeight: 700, color: '#374151', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    Font Color (auto)
+                  </label>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div style={{ width: 40, height: 40, borderRadius: 8, border: '2px solid #e5e7eb', background: primaryColor, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <span style={{ color: fontColor, fontWeight: 900, fontSize: 16 }}>A</span>
+                      </div>
+                      <span style={{ fontSize: 12, fontFamily: 'monospace', color: '#374151' }}>{fontColor}</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div style={{ width: 40, height: 40, borderRadius: 8, border: '2px solid #e5e7eb', background: secondaryColor, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <span style={{ color: secondaryFontColor, fontWeight: 900, fontSize: 16 }}>A</span>
+                      </div>
+                      <span style={{ fontSize: 12, fontFamily: 'monospace', color: '#374151' }}>{secondaryFontColor}</span>
+                    </div>
+                  </div>
+                  <p style={{ fontSize: 11, color: '#9ca3af', marginTop: 5 }}>Auto-computed for readability</p>
+                </div>
+              </div>
+
+              {/* Live preview strip */}
+              <div style={{ borderRadius: 10, overflow: 'hidden', marginBottom: 14, border: '1px solid #e5e7eb' }}>
+                <div style={{ background: primaryColor, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ color: fontColor, fontWeight: 800, fontSize: 13 }}>Your School Name</span>
+                  <span style={{ flex: 1 }} />
+                  <span style={{ background: secondaryColor, color: secondaryFontColor, fontWeight: 700, fontSize: 11, borderRadius: 6, padding: '3px 10px' }}>Apply Now</span>
+                </div>
+                <div style={{ background: '#f9fafb', padding: '8px 16px', display: 'flex', gap: 14 }}>
+                  {['Home', 'About', 'News', 'Contact'].map(l => (
+                    <span key={l} style={{ fontSize: 12, color: '#374151', fontWeight: 500 }}>{l}</span>
+                  ))}
+                  <span style={{ fontSize: 12, color: secondaryColor, fontWeight: 700, borderBottom: `2px solid ${secondaryColor}`, paddingBottom: 2 }}>Admissions</span>
+                </div>
+              </div>
+
+              <button
+                onClick={saveColors}
+                disabled={colorSaving}
+                style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '8px 18px', borderRadius: 9, border: 'none', background: colorSaved ? GOLD : T, color: '#fff', fontWeight: 700, fontSize: 13, cursor: colorSaving ? 'not-allowed' : 'pointer', opacity: colorSaving ? 0.7 : 1 }}
+              >
+                {colorSaving ? <><Loader2 style={{ width: 13, height: 13 }} /> Saving…</> : colorSaved ? <><Check style={{ width: 13, height: 13 }} /> Colors Saved!</> : <><Palette style={{ width: 13, height: 13 }} /> Apply Brand Colors</>}
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* School Info */}
         <div style={{ background: '#fff', borderRadius: 14, padding: '1.5rem', border: '1px solid #e5e7eb' }}>
           <h3 style={{ fontWeight: 700, color: DARK, fontSize: 14, marginBottom: '1rem', marginTop: 0 }}>School Information</h3>

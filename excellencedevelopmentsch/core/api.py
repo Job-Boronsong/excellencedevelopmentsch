@@ -159,6 +159,12 @@ class FooterView(APIView):
 class SchoolProfileView(APIView):
     def get(self, request):
         footer = Footer.objects.first()
+        logo_url = None
+        if footer and footer.logo:
+            try:
+                logo_url = request.build_absolute_uri(footer.logo.url)
+            except Exception:
+                pass
         return Response({
             'school_name': footer.school_name if footer else 'School',
             'tagline': footer.description if footer else '',
@@ -170,6 +176,9 @@ class SchoolProfileView(APIView):
             'instagram': footer.instagram if footer else '',
             'twitter': footer.twitter if footer else '',
             'youtube': footer.youtube if footer else '',
+            'logo_url': logo_url,
+            'primary_color': (footer.primary_color if footer else None) or '#012a4a',
+            'secondary_color': (footer.secondary_color if footer else None) or '#c8960c',
         })
 
 

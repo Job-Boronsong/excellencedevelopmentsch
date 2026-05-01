@@ -3,10 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useTenant } from '../contexts/TenantContext';
 import { getSchoolProfile } from '../api';
-
-const DARK = '#012a4a';
-const GOLD = '#c8960c';
-const BLUE = '#0096c7';
+import { applyBrandingVars, DEFAULT_PRIMARY, DEFAULT_SECONDARY } from '../utils/branding';
 
 const NAV = [
   { to: '/', label: 'Home' },
@@ -18,7 +15,13 @@ const NAV = [
   { to: '/contact', label: 'Contact' },
 ];
 
-interface SchoolProfile { school_name: string; tagline: string }
+interface SchoolProfile {
+  school_name: string;
+  tagline: string;
+  logo_url?: string | null;
+  primary_color?: string;
+  secondary_color?: string;
+}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -29,8 +32,17 @@ export default function Navbar() {
   useEffect(() => {
     if (mode === 'school') {
       getSchoolProfile(schoolApiBase)
-        .then(r => setProfile(r.data))
-        .catch(() => null);
+        .then(r => {
+          setProfile(r.data);
+          const primary = r.data.primary_color || DEFAULT_PRIMARY;
+          const secondary = r.data.secondary_color || DEFAULT_SECONDARY;
+          applyBrandingVars(primary, secondary);
+        })
+        .catch(() => {
+          applyBrandingVars(DEFAULT_PRIMARY, DEFAULT_SECONDARY);
+        });
+    } else {
+      applyBrandingVars(DEFAULT_PRIMARY, DEFAULT_SECONDARY);
     }
   }, [schoolApiBase, mode]);
 
@@ -41,11 +53,16 @@ export default function Navbar() {
   const nameParts = schoolName.split(' ');
   const firstName = nameParts[0];
   const restName = nameParts.slice(1).join(' ');
+  const logoSrc = profile?.logo_url || '/logo.png';
 
   return (
     <header
       className="sticky top-0 z-50 w-full"
-      style={{ backgroundColor: DARK, borderBottom: `1px solid ${BLUE}22`, boxShadow: '0 2px 16px rgba(0,0,0,0.4)' }}
+      style={{
+        backgroundColor: 'var(--school-primary, #012a4a)',
+        borderBottom: '1px solid rgba(255,255,255,0.1)',
+        boxShadow: '0 2px 16px rgba(0,0,0,0.4)',
+      }}
     >
       <div style={{ maxWidth: 1280, margin: '0 auto', height: 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 2rem' }}>
 
@@ -53,17 +70,18 @@ export default function Navbar() {
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0 }}>
           <div style={{ width: 44, height: 44, overflow: 'hidden', flexShrink: 0, borderRadius: 6 }}>
             <img
-              src="/logo.png"
+              src={logoSrc}
               alt={schoolName}
               style={{ width: 44, height: 72, objectFit: 'cover', objectPosition: 'top center' }}
+              onError={e => { (e.currentTarget as HTMLImageElement).src = '/logo.png'; }}
             />
           </div>
           <div className="hidden sm:block" style={{ lineHeight: 1.2 }}>
-            <span style={{ display: 'block', color: '#fff', fontWeight: 800, fontSize: 14, letterSpacing: '-0.01em' }}>
+            <span style={{ display: 'block', color: 'var(--school-font, #ffffff)', fontWeight: 800, fontSize: 14, letterSpacing: '-0.01em' }}>
               {firstName}
             </span>
             {restName && (
-              <span style={{ display: 'block', color: GOLD, fontWeight: 700, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              <span style={{ display: 'block', color: 'var(--school-secondary, #c8960c)', fontWeight: 700, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                 {restName}
               </span>
             )}
@@ -81,7 +99,7 @@ export default function Navbar() {
                 paddingBottom: 4,
                 fontSize: 14,
                 fontWeight: active(to) ? 700 : 500,
-                color: active(to) ? GOLD : 'rgba(255,255,255,0.80)',
+                color: active(to) ? 'var(--school-secondary, #c8960c)' : 'rgba(255,255,255,0.80)',
                 textDecoration: 'none',
                 whiteSpace: 'nowrap',
                 transition: 'color 0.15s',
@@ -89,7 +107,7 @@ export default function Navbar() {
             >
               {label}
               {active(to) && (
-                <span style={{ position: 'absolute', left: 0, bottom: 0, width: '100%', height: 2, backgroundColor: GOLD, borderRadius: 2 }} />
+                <span style={{ position: 'absolute', left: 0, bottom: 0, width: '100%', height: 2, backgroundColor: 'var(--school-secondary, #c8960c)', borderRadius: 2 }} />
               )}
             </Link>
           ))}
@@ -100,7 +118,7 @@ export default function Navbar() {
           <Link
             to="/admissions"
             className="hidden lg:block"
-            style={{ backgroundColor: GOLD, color: '#fff', fontWeight: 700, fontSize: 13, padding: '8px 18px', borderRadius: 8, textDecoration: 'none' }}
+            style={{ backgroundColor: 'var(--school-secondary, #c8960c)', color: 'var(--school-secondary-font, #fff)', fontWeight: 700, fontSize: 13, padding: '8px 18px', borderRadius: 8, textDecoration: 'none' }}
           >
             Apply Now
           </Link>
@@ -108,7 +126,7 @@ export default function Navbar() {
           <button
             className="lg:hidden"
             onClick={() => setOpen(o => !o)}
-            style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', padding: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            style={{ background: 'none', border: 'none', color: 'var(--school-font, #ffffff)', cursor: 'pointer', padding: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             aria-label="Toggle menu"
           >
             {open ? <X style={{ width: 22, height: 22 }} /> : <Menu style={{ width: 22, height: 22 }} />}
@@ -120,7 +138,7 @@ export default function Navbar() {
       {open && (
         <div
           className="lg:hidden"
-          style={{ backgroundColor: DARK, borderTop: `1px solid ${BLUE}33`, padding: '0.5rem 1.25rem 1rem' }}
+          style={{ backgroundColor: 'var(--school-primary, #012a4a)', borderTop: '1px solid rgba(255,255,255,0.1)', padding: '0.5rem 1.25rem 1rem' }}
         >
           {NAV.map(({ to, label }) => (
             <Link
@@ -133,8 +151,8 @@ export default function Navbar() {
                 borderRadius: 10,
                 fontSize: 15,
                 fontWeight: active(to) ? 700 : 500,
-                color: active(to) ? GOLD : 'rgba(255,255,255,0.82)',
-                backgroundColor: active(to) ? 'rgba(200,150,12,0.12)' : 'transparent',
+                color: active(to) ? 'var(--school-secondary, #c8960c)' : 'rgba(255,255,255,0.82)',
+                backgroundColor: active(to) ? 'rgba(255,255,255,0.08)' : 'transparent',
                 textDecoration: 'none',
                 marginBottom: 2,
               }}
@@ -145,7 +163,7 @@ export default function Navbar() {
           <Link
             to="/admissions"
             onClick={() => setOpen(false)}
-            style={{ display: 'block', marginTop: 10, backgroundColor: GOLD, color: '#fff', fontWeight: 700, fontSize: 14, padding: '10px 0', borderRadius: 10, textAlign: 'center', textDecoration: 'none' }}
+            style={{ display: 'block', marginTop: 10, backgroundColor: 'var(--school-secondary, #c8960c)', color: 'var(--school-secondary-font, #fff)', fontWeight: 700, fontSize: 14, padding: '10px 0', borderRadius: 10, textAlign: 'center', textDecoration: 'none' }}
           >
             Apply Now
           </Link>

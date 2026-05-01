@@ -346,6 +346,10 @@ class Footer(models.Model):
         default="© Torrential Academy. All rights reserved."
     )
 
+    logo = models.ImageField(upload_to='branding/', blank=True, null=True)
+    primary_color = models.CharField(max_length=7, default='#012a4a')
+    secondary_color = models.CharField(max_length=7, default='#c8960c')
+
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

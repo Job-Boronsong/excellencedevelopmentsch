@@ -105,7 +105,7 @@ class SchoolAPIGateway(View):
             AdminEventListView, AdminEventDetailView,
             AdminHeroSlideListView, AdminHeroSlideDetailView,
             AdminGalleryListView, AdminGalleryImageDetailView,
-            AdminFooterView,
+            AdminFooterView, AdminFooterLogoView,
             AdminAdmissionsListView, AdminAdmissionDetailView,
             AdminContactMessageListView,
             AdminHomepageSectionView,
@@ -191,6 +191,9 @@ class SchoolAPIGateway(View):
             # admin/footer/
             if admin_path == 'footer/':
                 return AdminFooterView.as_view()(request)
+            # admin/footer/logo/
+            if admin_path == 'footer/logo/':
+                return AdminFooterLogoView.as_view()(request)
 
             # admin/admissions/
             if admin_path == 'admissions/':
