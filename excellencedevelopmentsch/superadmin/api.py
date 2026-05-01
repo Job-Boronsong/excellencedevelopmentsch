@@ -142,6 +142,21 @@ class SchoolChangeTierView(APIView):
             return Response({'error': 'Not found.'}, status=404)
 
 
+class SchoolDeleteView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def delete(self, request, pk):
+        try:
+            c = Client.objects.get(pk=pk)
+            if c.schema_name == 'public':
+                return Response({'error': 'Cannot delete the public schema.'}, status=400)
+            name = c.school_name
+            c.delete()
+            return Response({'message': f'{name} deleted.'})
+        except Client.DoesNotExist:
+            return Response({'error': 'Not found.'}, status=404)
+
+
 class RevenueView(APIView):
     permission_classes = [IsAdminUser]
 

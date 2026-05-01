@@ -1,28 +1,32 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Search, ExternalLink, Download } from 'lucide-react';
-import { getPlatformSchools } from '../../api';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Search, Download, CalendarDays, Tag, SquarePen, KeyRound,
+  LockOpen, Lock, ToggleRight, ToggleLeft, Trash2, X, ChevronDown,
+} from 'lucide-react';
+import {
+  getPlatformSchools, suspendSchool, activateSchool,
+  changeSchoolTier, deleteSchool,
+} from '../../api';
 
 const T = '#0096c7';
 const DARK = '#012a4a';
 const STATUS_COLOR: Record<string, string> = { active: '#10b981', trial: '#f59e0b', suspended: '#ef4444' };
+const STATUS_BG: Record<string, string> = { active: '#d1fae5', trial: '#fef3c7', suspended: '#fee2e2' };
 const TIER_COLOR: Record<string, string> = { starter: '#6b7280', growth: T, pro: '#6366f1' };
+const TIER_BG: Record<string, string> = { starter: '#f3f4f6', growth: '#e0f4fc', pro: '#ede9fe' };
 
 interface School {
   id: number; school_name: string; email: string; phone: string;
   tier: string; status: string; domain: string; created_at: string;
+  schema_name?: string;
 }
 
 function exportCSV(schools: School[]) {
   const headers = ['ID', 'School Name', 'Email', 'Phone', 'Tier', 'Status', 'Domain', 'Registered'];
   const rows = schools.map(s => [
-    s.id,
-    `"${s.school_name}"`,
-    s.email,
-    s.phone || '',
-    s.tier,
-    s.status,
-    s.domain || '',
+    s.id, `"${s.school_name}"`, s.email, s.phone || '',
+    s.tier, s.status, s.domain || '',
     new Date(s.created_at).toLocaleDateString('en-GB'),
   ]);
   const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
@@ -35,17 +39,212 @@ function exportCSV(schools: School[]) {
   URL.revokeObjectURL(url);
 }
 
+function Tooltip({ label, children }: { label: string; children: React.ReactNode }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div
+      style={{ position: 'relative', display: 'inline-flex' }}
+      onMouseEnter={() => setShow(true)}
+      onMouseLeave={() => setShow(false)}
+    >
+      {children}
+      {show && (
+        <div style={{
+          position: 'absolute', bottom: '110%', left: '50%', transform: 'translateX(-50%)',
+          background: '#1f2937', color: '#fff', fontSize: 11, fontWeight: 600,
+          padding: '4px 9px', borderRadius: 6, whiteSpace: 'nowrap', pointerEvents: 'none',
+          zIndex: 50,
+        }}>
+          {label}
+          <div style={{ position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', borderWidth: 4, borderStyle: 'solid', borderColor: '#1f2937 transparent transparent transparent' }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function IconBtn({
+  icon, color, label, onClick, disabled,
+}: { icon: React.ReactNode; color: string; label: string; onClick: () => void; disabled?: boolean }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <Tooltip label={label}>
+      <button
+        onClick={onClick}
+        disabled={disabled}
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        style={{
+          background: hover ? `${color}18` : 'transparent',
+          border: 'none', cursor: disabled ? 'not-allowed' : 'pointer',
+          borderRadius: 7, padding: '6px', display: 'flex',
+          alignItems: 'center', justifyContent: 'center',
+          color, transition: 'background 0.12s', opacity: disabled ? 0.4 : 1,
+        }}
+      >
+        {icon}
+      </button>
+    </Tooltip>
+  );
+}
+
+function TierDropdown({ school, onDone }: { school: School; onDone: (updated: School) => void }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const pick = async (tier: string) => {
+    if (tier === school.tier || busy) return;
+    setBusy(true);
+    try {
+      await changeSchoolTier(school.id, tier);
+      onDone({ ...school, tier });
+    } finally { setBusy(false); setOpen(false); }
+  };
+
+  return (
+    <div ref={ref} style={{ position: 'relative' }}>
+      <Tooltip label="Change tier">
+        <button
+          onClick={() => setOpen(o => !o)}
+          style={{
+            background: open ? '#8b5cf618' : 'transparent',
+            border: 'none', cursor: 'pointer', borderRadius: 7,
+            padding: '6px', display: 'flex', alignItems: 'center',
+            gap: 2, color: '#8b5cf6', transition: 'background 0.12s',
+          }}
+        >
+          <Tag style={{ width: 16, height: 16 }} />
+          <ChevronDown style={{ width: 11, height: 11, opacity: 0.6 }} />
+        </button>
+      </Tooltip>
+      {open && (
+        <div style={{
+          position: 'absolute', top: '110%', left: 0, zIndex: 100,
+          background: '#fff', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+          minWidth: 130, overflow: 'hidden', border: '1px solid #e5e7eb',
+        }}>
+          {(['starter', 'growth', 'pro'] as const).map(t => (
+            <button
+              key={t} onClick={() => pick(t)} disabled={busy}
+              style={{
+                display: 'block', width: '100%', padding: '9px 14px',
+                textAlign: 'left', border: 'none',
+                background: school.tier === t ? TIER_BG[t] : '#fff',
+                cursor: busy ? 'not-allowed' : 'pointer',
+                fontSize: 13, fontWeight: school.tier === t ? 800 : 500,
+                color: school.tier === t ? TIER_COLOR[t] : '#374151',
+              }}
+            >
+              {t.charAt(0).toUpperCase() + t.slice(1)}
+              {school.tier === t && ' ✓'}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DeleteConfirm({ school, onCancel, onDeleted }: { school: School; onCancel: () => void; onDeleted: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const confirm = async () => {
+    setBusy(true);
+    try {
+      await deleteSchool(school.id);
+      onDeleted();
+    } catch {
+      setErr('Delete failed. Please try again.');
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+      <div style={{ background: '#fff', borderRadius: 16, padding: '1.75rem', maxWidth: 400, width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,0.2)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
+          <h3 style={{ margin: 0, color: '#dc2626', fontWeight: 800, fontSize: '1rem' }}>Delete School</h3>
+          <button onClick={onCancel} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}><X style={{ width: 16, height: 16 }} /></button>
+        </div>
+        <p style={{ color: '#374151', fontSize: 14, lineHeight: 1.5, margin: '0 0 18px' }}>
+          Are you sure you want to permanently delete <strong>{school.school_name}</strong>? This will remove all tenant data and cannot be undone.
+        </p>
+        {err && <p style={{ color: '#dc2626', fontSize: 13, marginBottom: 12 }}>{err}</p>}
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+          <button onClick={onCancel} style={{ padding: '9px 18px', borderRadius: 8, border: '1px solid #e5e7eb', background: '#fff', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>Cancel</button>
+          <button
+            onClick={confirm} disabled={busy}
+            style={{ padding: '9px 18px', borderRadius: 8, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 700, fontSize: 13, cursor: busy ? 'not-allowed' : 'pointer', opacity: busy ? 0.7 : 1 }}
+          >
+            {busy ? 'Deleting…' : 'Yes, Delete'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Schools() {
+  const navigate = useNavigate();
   const [schools, setSchools] = useState<School[]>([]);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<Record<number, boolean>>({});
+  const [toDelete, setToDelete] = useState<School | null>(null);
+  const [flash, setFlash] = useState('');
 
-  useEffect(() => {
+  const load = () => {
     getPlatformSchools()
       .then(r => { setSchools(r.data); setLoading(false); })
       .catch(() => setLoading(false));
-  }, []);
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const showFlash = (msg: string) => {
+    setFlash(msg);
+    setTimeout(() => setFlash(''), 3500);
+  };
+
+  const setBusyFor = (id: number, val: boolean) =>
+    setBusy(b => ({ ...b, [id]: val }));
+
+  const handleSuspend = async (s: School) => {
+    setBusyFor(s.id, true);
+    try {
+      await suspendSchool(s.id);
+      setSchools(prev => prev.map(x => x.id === s.id ? { ...x, status: 'suspended' } : x));
+      showFlash(`${s.school_name} suspended.`);
+    } finally { setBusyFor(s.id, false); }
+  };
+
+  const handleActivate = async (s: School) => {
+    setBusyFor(s.id, true);
+    try {
+      await activateSchool(s.id);
+      setSchools(prev => prev.map(x => x.id === s.id ? { ...x, status: 'active' } : x));
+      showFlash(`${s.school_name} activated.`);
+    } finally { setBusyFor(s.id, false); }
+  };
+
+  const handleTierDone = (updated: School) => {
+    setSchools(prev => prev.map(x => x.id === updated.id ? updated : x));
+    showFlash(`${updated.school_name} moved to ${updated.tier}.`);
+  };
+
+  const handleImpersonate = (s: School) => {
+    localStorage.setItem('school_schema', s.schema_name || s.email.split('@')[0]);
+    window.open('/school-admin', '_blank');
+  };
 
   const filtered = schools.filter(s => {
     const q = query.toLowerCase();
@@ -61,7 +260,25 @@ export default function Schools() {
   );
 
   return (
-    <div>
+    <div style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+      {flash && (
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 300, background: '#065f46', color: '#fff', padding: '11px 20px', borderRadius: 10, fontWeight: 600, fontSize: 13, boxShadow: '0 4px 20px rgba(0,0,0,0.2)' }}>
+          {flash}
+        </div>
+      )}
+
+      {toDelete && (
+        <DeleteConfirm
+          school={toDelete}
+          onCancel={() => setToDelete(null)}
+          onDeleted={() => {
+            setSchools(prev => prev.filter(x => x.id !== toDelete.id));
+            setToDelete(null);
+            showFlash(`${toDelete.school_name} deleted.`);
+          }}
+        />
+      )}
+
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '2rem', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: DARK, margin: 0 }}>All Schools</h1>
@@ -104,28 +321,96 @@ export default function Schools() {
         {filtered.length === 0 ? (
           <p style={{ color: '#9ca3af', textAlign: 'center', padding: '3rem 0', fontSize: 14 }}>No schools match your search.</p>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {filtered.map(s => (
-              <div key={s.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', background: '#f9fafb', borderRadius: 10, border: '1px solid #f3f4f6', flexWrap: 'wrap', gap: 10 }}>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 700, color: DARK, fontSize: 14 }}>{s.school_name}</div>
-                  <div style={{ color: '#9ca3af', fontSize: 12, marginTop: 2 }}>
+              <div
+                key={s.id}
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                  padding: '12px 16px', background: '#f9fafb', borderRadius: 11,
+                  border: '1px solid #f3f4f6', flexWrap: 'wrap', gap: 10,
+                  transition: 'box-shadow 0.15s',
+                }}
+              >
+                {/* Info */}
+                <div style={{ flex: 1, minWidth: 180 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span style={{ fontWeight: 700, color: DARK, fontSize: 14 }}>{s.school_name}</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: TIER_COLOR[s.tier] || '#333', background: TIER_BG[s.tier] || '#f3f4f6', borderRadius: 999, padding: '2px 9px' }}>
+                      {s.tier}
+                    </span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: STATUS_COLOR[s.status] || '#9ca3af', background: STATUS_BG[s.status] || '#f3f4f6', borderRadius: 999, padding: '2px 9px' }}>
+                      {s.status}
+                    </span>
+                  </div>
+                  <div style={{ color: '#9ca3af', fontSize: 12, marginTop: 3 }}>
                     {s.email}
                     {s.domain ? ` · ${s.domain}` : ''}
                     {' · '}
                     {new Date(s.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                   </div>
                 </div>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: TIER_COLOR[s.tier] || '#333', textTransform: 'uppercase', background: '#f3f4f6', borderRadius: 999, padding: '3px 10px' }}>
-                    {s.tier}
-                  </span>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', backgroundColor: STATUS_COLOR[s.status] || '#9ca3af', borderRadius: 999, padding: '3px 10px' }}>
-                    {s.status}
-                  </span>
-                  <Link to={`/superadmin/schools/${s.id}`} style={{ color: T, fontSize: 13, fontWeight: 600, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <ExternalLink style={{ width: 13, height: 13 }} />View
-                  </Link>
+
+                {/* 7 Action Icons */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  {/* 1. Calendar — view billing */}
+                  <IconBtn
+                    label="View billing history"
+                    color="#3b82f6"
+                    icon={<CalendarDays style={{ width: 16, height: 16 }} />}
+                    onClick={() => navigate(`/superadmin/schools/${s.id}`)}
+                  />
+
+                  {/* 2. Tag — change tier */}
+                  <TierDropdown school={s} onDone={handleTierDone} />
+
+                  {/* 3. Edit — school detail */}
+                  <IconBtn
+                    label="Edit school"
+                    color="#374151"
+                    icon={<SquarePen style={{ width: 16, height: 16 }} />}
+                    onClick={() => navigate(`/superadmin/schools/${s.id}`)}
+                  />
+
+                  {/* 4. Key — login as school */}
+                  <IconBtn
+                    label="Login as school"
+                    color="#374151"
+                    icon={<KeyRound style={{ width: 16, height: 16 }} />}
+                    onClick={() => handleImpersonate(s)}
+                  />
+
+                  {/* 5. Lock — suspend / unsuspend */}
+                  <IconBtn
+                    label={s.status === 'suspended' ? 'Unsuspend school' : 'Suspend school'}
+                    color="#f97316"
+                    disabled={busy[s.id]}
+                    icon={s.status === 'suspended'
+                      ? <LockOpen style={{ width: 16, height: 16 }} />
+                      : <Lock style={{ width: 16, height: 16 }} />
+                    }
+                    onClick={() => s.status === 'suspended' ? handleActivate(s) : handleSuspend(s)}
+                  />
+
+                  {/* 6. Toggle — activate */}
+                  <IconBtn
+                    label={s.status === 'active' ? 'Active' : 'Activate school'}
+                    color={s.status === 'active' ? '#14b8a6' : '#9ca3af'}
+                    disabled={busy[s.id] || s.status === 'active'}
+                    icon={s.status === 'active'
+                      ? <ToggleRight style={{ width: 18, height: 18 }} />
+                      : <ToggleLeft style={{ width: 18, height: 18 }} />
+                    }
+                    onClick={() => handleActivate(s)}
+                  />
+
+                  {/* 7. Trash — delete */}
+                  <IconBtn
+                    label="Delete school"
+                    color="#ef4444"
+                    icon={<Trash2 style={{ width: 16, height: 16 }} />}
+                    onClick={() => setToDelete(s)}
+                  />
                 </div>
               </div>
             ))}

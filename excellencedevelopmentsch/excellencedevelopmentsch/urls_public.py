@@ -252,7 +252,8 @@ class SchoolAPIGateway(View):
 
 from superadmin.api import (
     PlatformOverviewView, SchoolListView, SchoolDetailView,
-    SchoolSuspendView, SchoolActivateView, SchoolChangeTierView, RevenueView,
+    SchoolSuspendView, SchoolActivateView, SchoolChangeTierView,
+    SchoolDeleteView, RevenueView,
 )
 from tenants.api import SchoolRegisterView, SchoolOnboardView
 from billing.api import (
@@ -283,6 +284,7 @@ urlpatterns = [
     path('api/platform/schools/<int:pk>/suspend/', SchoolSuspendView.as_view()),
     path('api/platform/schools/<int:pk>/activate/', SchoolActivateView.as_view()),
     path('api/platform/schools/<int:pk>/tier/', SchoolChangeTierView.as_view()),
+    path('api/platform/schools/<int:pk>/delete/', SchoolDeleteView.as_view()),
     path('api/platform/revenue/', RevenueView.as_view()),
 
     path('api/register/', SchoolRegisterView.as_view()),

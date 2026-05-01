@@ -39,7 +39,8 @@ from tenants.api import SchoolAuthView, SchoolMeView, SchoolRegisterView
 from billing.api import PlansListView, PaystackInlineInitView, PaystackVerifyView, PaystackWebhookView, RecordManualPaymentView
 from superadmin.api import (
     PlatformOverviewView, SchoolListView, SchoolDetailView,
-    SchoolSuspendView, SchoolActivateView, SchoolChangeTierView, RevenueView,
+    SchoolSuspendView, SchoolActivateView, SchoolChangeTierView,
+    SchoolDeleteView, RevenueView,
 )
 
 admin_api = [
@@ -103,6 +104,7 @@ urlpatterns = [
     path('api/platform/schools/<int:pk>/suspend/', SchoolSuspendView.as_view()),
     path('api/platform/schools/<int:pk>/activate/', SchoolActivateView.as_view()),
     path('api/platform/schools/<int:pk>/tier/', SchoolChangeTierView.as_view()),
+    path('api/platform/schools/<int:pk>/delete/', SchoolDeleteView.as_view()),
     path('api/platform/schools/<int:pk>/record-payment/', RecordManualPaymentView.as_view()),
     path('api/platform/revenue/', RevenueView.as_view()),
     path('', include('core.urls')),

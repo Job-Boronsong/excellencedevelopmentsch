@@ -53,6 +53,7 @@ export const registerSchool = (data: object) => api.post('/register/', data);
 export const paystackInlineInit = (data: object) => api.post('/billing/inline-init/', data);
 export const paystackVerify = (reference: string) => api.post('/billing/verify/', { reference });
 export const recordManualPayment = (pk: number, data: object) => api.post(`/platform/schools/${pk}/record-payment/`, data);
+export const deleteSchool = (pk: number) => api.delete(`/platform/schools/${pk}/delete/`);
 export const platformLogin = (username: string, password: string) =>
   api.post('/auth/login/', { username, password });
 
