@@ -62,3 +62,8 @@ externalPort = 3000
 deploymentTarget = "autoscale"
 run = ["bash", "-c", "cd excellencedevelopmentsch && gunicorn --bind=0.0.0.0:5000 --reuse-port --workers=2 --timeout=120 excellencedevelopmentsch.wsgi:application"]
 build = ["bash", "-c", "cd frontend && npm install && npm run build && cd ../excellencedevelopmentsch && python manage.py migrate_schemas --shared --noinput && python manage.py migrate_schemas --noinput && python manage.py collectstatic --noinput --skip-checks && python manage.py ensure_public_tenant && python manage.py ensure_superadmin && python manage.py ensure_initial_tenant"]
+
+[userenv]
+
+[userenv.shared]
+VITE_PAYSTACK_PUBLIC_KEY = "pk_live_1c1cf3f9f0bdfcca8381465b203c2ef455d1aedd"

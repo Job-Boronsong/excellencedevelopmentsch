@@ -85,10 +85,16 @@ class SchoolDetailView(APIView):
             'address': c.address,
             'tier': c.tier,
             'status': c.status,
+            'schema_name': c.schema_name,
             'domain': domain.domain if domain else '',
             'created_at': c.created_at,
             'payments': [
-                {'amount': float(p.amount_ghs), 'status': p.status, 'paid_at': p.paid_at}
+                {
+                    'amount': float(p.amount_ghs),
+                    'status': p.status,
+                    'paid_at': p.paid_at,
+                    'reference': getattr(p, 'reference', '') or '',
+                }
                 for p in payments
             ],
         })

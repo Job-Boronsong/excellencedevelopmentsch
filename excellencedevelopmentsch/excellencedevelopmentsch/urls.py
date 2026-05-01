@@ -35,7 +35,12 @@ from core.admin_api import (
     AdminAcademicsPageView,
     AdminAdmissionSettingListView, AdminAdmissionSettingDetailView,
 )
-from tenants.api import SchoolAuthView, SchoolMeView
+from tenants.api import SchoolAuthView, SchoolMeView, SchoolRegisterView
+from billing.api import PlansListView, PaystackInlineInitView, PaystackVerifyView, PaystackWebhookView, RecordManualPaymentView
+from superadmin.api import (
+    PlatformOverviewView, SchoolListView, SchoolDetailView,
+    SchoolSuspendView, SchoolActivateView, SchoolChangeTierView, RevenueView,
+)
 
 admin_api = [
     path('news/', AdminNewsListView.as_view()),
@@ -86,6 +91,20 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include(tenant_api)),
     path('api/admin/', include(admin_api)),
+    path('api/plans/', PlansListView.as_view()),
+    path('api/billing/inline-init/', PaystackInlineInitView.as_view()),
+    path('api/billing/verify/', PaystackVerifyView.as_view()),
+    path('api/billing/webhook/', PaystackWebhookView.as_view()),
+    path('api/register/', SchoolRegisterView.as_view()),
+    path('api/auth/login/', SchoolAuthView.as_view()),
+    path('api/platform/overview/', PlatformOverviewView.as_view()),
+    path('api/platform/schools/', SchoolListView.as_view()),
+    path('api/platform/schools/<int:pk>/', SchoolDetailView.as_view()),
+    path('api/platform/schools/<int:pk>/suspend/', SchoolSuspendView.as_view()),
+    path('api/platform/schools/<int:pk>/activate/', SchoolActivateView.as_view()),
+    path('api/platform/schools/<int:pk>/tier/', SchoolChangeTierView.as_view()),
+    path('api/platform/schools/<int:pk>/record-payment/', RecordManualPaymentView.as_view()),
+    path('api/platform/revenue/', RevenueView.as_view()),
     path('', include('core.urls')),
     re_path(r'^(?!api/|admin/|static/|media/).*$', spa_view),
 ]

@@ -50,6 +50,9 @@ export const changeSchoolTier = (pk: number, tier: string) => api.post(`/platfor
 export const getPlatformRevenue = () => api.get('/platform/revenue/');
 export const getPlans = () => api.get('/plans/');
 export const registerSchool = (data: object) => api.post('/register/', data);
+export const paystackInlineInit = (data: object) => api.post('/billing/inline-init/', data);
+export const paystackVerify = (reference: string) => api.post('/billing/verify/', { reference });
+export const recordManualPayment = (pk: number, data: object) => api.post(`/platform/schools/${pk}/record-payment/`, data);
 export const platformLogin = (username: string, password: string) =>
   api.post('/auth/login/', { username, password });
 

@@ -255,7 +255,10 @@ from superadmin.api import (
     SchoolSuspendView, SchoolActivateView, SchoolChangeTierView, RevenueView,
 )
 from tenants.api import SchoolRegisterView, SchoolOnboardView
-from billing.api import PaystackInitView, PaystackWebhookView, PlansListView
+from billing.api import (
+    PaystackInitView, PaystackInlineInitView, PaystackVerifyView,
+    PaystackWebhookView, PlansListView, RecordManualPaymentView,
+)
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from tenants.api import SchoolAuthView, SchoolMeView
 from core.school_admin_site import school_admin_site
@@ -287,7 +290,10 @@ urlpatterns = [
 
     path('api/plans/', PlansListView.as_view()),
     path('api/billing/init/', PaystackInitView.as_view()),
+    path('api/billing/inline-init/', PaystackInlineInitView.as_view()),
+    path('api/billing/verify/', PaystackVerifyView.as_view()),
     path('api/billing/webhook/', PaystackWebhookView.as_view()),
+    path('api/platform/schools/<int:pk>/record-payment/', RecordManualPaymentView.as_view()),
 
     # School API gateway for single-domain deployments
     path('api/school/<str:schema>/<path:api_path>', SchoolAPIGateway.as_view()),
