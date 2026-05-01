@@ -531,3 +531,66 @@ class RecordManualPaymentView(APIView):
             tenant.save()
 
         return Response({'status': 'recorded', 'amount_ghs': amount, 'reference': reference, 'months': months})
+
+
+class AdminPlansView(APIView):
+    """Super-admin: list all plans and update price/name/status."""
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        plans = Plan.objects.all().order_by('price_ghs')
+        data = [
+            {
+                'id': p.id,
+                'name': p.name,
+                'tier': p.tier,
+                'price_ghs': str(p.price_ghs),
+                'features': p.features,
+                'is_active': p.is_active,
+            }
+            for p in plans
+        ]
+        return Response(data)
+
+
+class AdminPlanDetailView(APIView):
+    """Super-admin: update a single plan's price, name, or active status."""
+    permission_classes = [IsAdminUser]
+
+    def patch(self, request, pk):
+        try:
+            plan = Plan.objects.get(pk=pk)
+        except Plan.DoesNotExist:
+            return Response({'error': 'Plan not found.'}, status=404)
+
+        if 'price_ghs' in request.data:
+            try:
+                price = Decimal(str(request.data['price_ghs']))
+                if price < 0:
+                    raise ValueError
+                plan.price_ghs = price
+            except (ValueError, Exception):
+                return Response({'error': 'price_ghs must be a non-negative number.'}, status=400)
+
+        if 'name' in request.data:
+            name = str(request.data['name']).strip()
+            if not name:
+                return Response({'error': 'name cannot be empty.'}, status=400)
+            plan.name = name
+
+        if 'is_active' in request.data:
+            plan.is_active = bool(request.data['is_active'])
+
+        if 'features' in request.data:
+            plan.features = request.data['features']
+
+        plan.save()
+
+        return Response({
+            'id': plan.id,
+            'name': plan.name,
+            'tier': plan.tier,
+            'price_ghs': str(plan.price_ghs),
+            'features': plan.features,
+            'is_active': plan.is_active,
+        })

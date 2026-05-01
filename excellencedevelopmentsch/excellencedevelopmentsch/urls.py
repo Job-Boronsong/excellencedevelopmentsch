@@ -40,7 +40,7 @@ from billing.api import (
     PlansListView, PricingCalculatorView,
     PaystackInlineInitView, PaystackVerifyView, PaystackWebhookView,
     RecordManualPaymentView, CancelSubscriptionView, SetSpecialDiscountView,
-    GetSubscriptionView,
+    GetSubscriptionView, AdminPlansView, AdminPlanDetailView,
 )
 from superadmin.api import (
     PlatformOverviewView, SchoolListView, SchoolDetailView,
@@ -115,6 +115,8 @@ urlpatterns = [
     path('api/platform/schools/<int:pk>/delete/', SchoolDeleteView.as_view()),
     path('api/platform/schools/<int:pk>/record-payment/', RecordManualPaymentView.as_view()),
     path('api/platform/schools/<int:pk>/set-discount/', SetSpecialDiscountView.as_view()),
+    path('api/platform/plans/', AdminPlansView.as_view()),
+    path('api/platform/plans/<int:pk>/', AdminPlanDetailView.as_view()),
     path('api/platform/revenue/', RevenueView.as_view()),
     path('', include('core.urls')),
     re_path(r'^(?!api/|admin/|static/|media/).*$', spa_view),

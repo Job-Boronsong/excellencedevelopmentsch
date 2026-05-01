@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, School, TrendingUp, LogOut, Menu, X } from 'lucide-react';
+import { LayoutDashboard, School, TrendingUp, LogOut, Menu, X, BadgeDollarSign } from 'lucide-react';
 import Overview from './Overview';
 import Schools from './Schools';
 import SchoolDetail from './SchoolDetail';
 import Revenue from './Revenue';
+import Plans from './Plans';
 
 const T = '#0096c7';
 const DARK = '#012a4a';
@@ -14,6 +15,7 @@ const NAV = [
   { to: '/superadmin', label: 'Overview', icon: LayoutDashboard, exact: true },
   { to: '/superadmin/schools', label: 'Schools', icon: School },
   { to: '/superadmin/revenue', label: 'Revenue', icon: TrendingUp },
+  { to: '/superadmin/plans', label: 'Pricing Plans', icon: BadgeDollarSign },
 ];
 
 export default function SuperAdminApp() {
@@ -118,6 +120,7 @@ export default function SuperAdminApp() {
           <Route path="/schools" element={<Schools />} />
           <Route path="/schools/:id" element={<SchoolDetail />} />
           <Route path="/revenue" element={<Revenue />} />
+          <Route path="/plans" element={<Plans />} />
         </Routes>
       </main>
     </div>

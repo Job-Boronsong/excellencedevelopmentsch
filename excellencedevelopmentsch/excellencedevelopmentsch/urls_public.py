@@ -263,7 +263,7 @@ from billing.api import (
     PaystackInitView, PaystackInlineInitView, PaystackVerifyView,
     PaystackWebhookView, PlansListView, PricingCalculatorView,
     RecordManualPaymentView, CancelSubscriptionView, SetSpecialDiscountView,
-    GetSubscriptionView,
+    GetSubscriptionView, AdminPlansView, AdminPlanDetailView,
 )
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from tenants.api import SchoolAuthView, SchoolMeView
@@ -305,6 +305,8 @@ urlpatterns = [
     path('api/billing/cancel/', CancelSubscriptionView.as_view()),
     path('api/platform/schools/<int:pk>/record-payment/', RecordManualPaymentView.as_view()),
     path('api/platform/schools/<int:pk>/set-discount/', SetSpecialDiscountView.as_view()),
+    path('api/platform/plans/', AdminPlansView.as_view()),
+    path('api/platform/plans/<int:pk>/', AdminPlanDetailView.as_view()),
 
     # School API gateway for single-domain deployments
     path('api/school/<str:schema>/<path:api_path>', SchoolAPIGateway.as_view()),

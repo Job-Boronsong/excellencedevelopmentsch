@@ -59,6 +59,9 @@ export const cancelSubscription = () => api.post('/billing/cancel/', {});
 export const recordManualPayment = (pk: number, data: object) => api.post(`/platform/schools/${pk}/record-payment/`, data);
 export const setSpecialDiscount = (pk: number, discount_pct: number, note?: string) =>
   api.post(`/platform/schools/${pk}/set-discount/`, { discount_pct, note });
+export const getAdminPlans = () => api.get('/platform/plans/');
+export const updateAdminPlan = (pk: number, data: { name?: string; price_ghs?: number; is_active?: boolean; features?: string[] }) =>
+  api.patch(`/platform/plans/${pk}/`, data);
 export const deleteSchool = (pk: number) => api.delete(`/platform/schools/${pk}/delete/`);
 export const platformLogin = (username: string, password: string) =>
   api.post('/auth/login/', { username, password });
