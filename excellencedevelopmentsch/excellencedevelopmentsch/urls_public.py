@@ -110,6 +110,10 @@ class SchoolAPIGateway(View):
             AdminContactMessageListView,
             AdminHomepageSectionView,
             AdminAboutPageView,
+            AdminAcademicLevelListView, AdminAcademicLevelDetailView,
+            AdminSubjectListView,
+            AdminAcademicsPageView,
+            AdminAdmissionSettingListView, AdminAdmissionSettingDetailView,
         )
         from tenants.api import SchoolAuthView, SchoolMeView
 
@@ -208,6 +212,34 @@ class SchoolAPIGateway(View):
             # admin/about/
             if admin_path == 'about/':
                 return AdminAboutPageView.as_view()(request)
+
+            # admin/academic-levels/
+            if admin_path == 'academic-levels/':
+                return AdminAcademicLevelListView.as_view()(request)
+            if admin_path.startswith('academic-levels/') and admin_path != 'academic-levels/':
+                parts = admin_path.rstrip('/').split('/')
+                if len(parts) == 2 and parts[1].isdigit():
+                    return AdminAcademicLevelDetailView.as_view()(request, pk=int(parts[1]))
+
+            # admin/subjects/
+            if admin_path == 'subjects/':
+                return AdminSubjectListView.as_view()(request)
+            if admin_path.startswith('subjects/') and admin_path != 'subjects/':
+                parts = admin_path.rstrip('/').split('/')
+                if len(parts) == 2 and parts[1].isdigit():
+                    return AdminSubjectListView.as_view()(request, pk=int(parts[1]))
+
+            # admin/academics-page/
+            if admin_path == 'academics-page/':
+                return AdminAcademicsPageView.as_view()(request)
+
+            # admin/admission-settings/
+            if admin_path == 'admission-settings/':
+                return AdminAdmissionSettingListView.as_view()(request)
+            if admin_path.startswith('admission-settings/') and admin_path != 'admission-settings/':
+                parts = admin_path.rstrip('/').split('/')
+                if len(parts) == 2 and parts[1].isdigit():
+                    return AdminAdmissionSettingDetailView.as_view()(request, pk=int(parts[1]))
 
             return JsonResponse({'error': 'Admin route not found'}, status=404)
 

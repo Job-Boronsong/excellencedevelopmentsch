@@ -5,7 +5,7 @@ import {
   Plus, Pencil, Trash2, X, Check, ChevronLeft,
   Globe, Phone, Mail, MapPin, Link2,
   ArrowLeft, AlertCircle, Loader2, ClipboardList,
-  MessageSquare, Home, BookOpen,
+  MessageSquare, Home, BookOpen, GraduationCap, BookMarked, Sliders,
 } from 'lucide-react';
 import {
   schoolApi,
@@ -18,6 +18,10 @@ import {
   adminGetContactMessages, adminDeleteContactMessage,
   adminGetHomepage, adminUpdateHomepage,
   adminGetAbout, adminUpdateAbout,
+  adminGetAcademicLevels, adminCreateAcademicLevel, adminUpdateAcademicLevel, adminDeleteAcademicLevel,
+  adminCreateSubject, adminDeleteSubject,
+  adminGetAcademicsPage, adminUpdateAcademicsPage,
+  adminGetAdmissionSettings, adminCreateAdmissionSetting, adminUpdateAdmissionSetting, adminDeleteAdmissionSetting,
 } from '../../api';
 import { useTenant } from '../../contexts/TenantContext';
 
@@ -25,18 +29,21 @@ const T = '#0096c7';
 const DARK = '#012a4a';
 const GOLD = '#c8960c';
 
-type Section = 'news' | 'events' | 'hero' | 'gallery' | 'admissions' | 'messages' | 'homepage' | 'about' | 'settings';
+type Section = 'news' | 'events' | 'hero' | 'gallery' | 'admissions' | 'messages' | 'homepage' | 'about' | 'academic-levels' | 'academics-page' | 'admission-settings' | 'settings';
 
 const NAV: { id: Section; icon: typeof FileText; label: string; desc: string }[] = [
-  { id: 'news',       icon: FileText,      label: 'News & Articles',  desc: 'Publish school news' },
-  { id: 'events',     icon: Calendar,      label: 'Events',           desc: 'Upcoming school events' },
-  { id: 'hero',       icon: Image,         label: 'Hero Slides',      desc: 'Homepage banner slides' },
-  { id: 'gallery',    icon: Camera,        label: 'Photo Gallery',    desc: 'School photo albums' },
-  { id: 'admissions', icon: ClipboardList, label: 'Admissions',       desc: 'Student applications' },
-  { id: 'messages',   icon: MessageSquare, label: 'Contact Messages', desc: 'Messages from visitors' },
-  { id: 'homepage',   icon: Home,          label: 'Homepage Content', desc: 'Welcome text & mission' },
-  { id: 'about',      icon: BookOpen,      label: 'About Page',       desc: 'School background & values' },
-  { id: 'settings',   icon: Settings,      label: 'School Settings',  desc: 'Footer & contact info' },
+  { id: 'news',               icon: FileText,      label: 'News & Articles',    desc: 'Publish school news' },
+  { id: 'events',             icon: Calendar,      label: 'Events',             desc: 'Upcoming school events' },
+  { id: 'hero',               icon: Image,         label: 'Hero Slides',        desc: 'Homepage banner slides' },
+  { id: 'gallery',            icon: Camera,        label: 'Gallery Images',     desc: 'School photo albums' },
+  { id: 'academic-levels',    icon: GraduationCap, label: 'Academic Levels',    desc: 'Classes & subjects' },
+  { id: 'academics-page',     icon: BookMarked,    label: 'Academics Page',     desc: 'Curriculum & teaching' },
+  { id: 'admissions',         icon: ClipboardList, label: 'Admissions',         desc: 'Student applications' },
+  { id: 'admission-settings', icon: Sliders,       label: 'Admission Settings', desc: 'Requirements & term dates' },
+  { id: 'messages',           icon: MessageSquare, label: 'Contact Messages',   desc: 'Messages from visitors' },
+  { id: 'homepage',           icon: Home,          label: 'Homepage Content',   desc: 'Welcome text & mission' },
+  { id: 'about',              icon: BookOpen,      label: 'About Page',         desc: 'School background & values' },
+  { id: 'settings',           icon: Settings,      label: 'School Settings',    desc: 'Footer & contact info' },
 ];
 
 // ─── Shared UI helpers ────────────────────────────────────────────────────────
@@ -708,6 +715,309 @@ function SettingsSection({ base }: { base: string }) {
   );
 }
 
+// ─── ACADEMIC LEVELS SECTION ──────────────────────────────────────────────────
+
+interface SubjectItem { id: number; name: string; }
+interface LevelItem { id: number; name: string; order: number; subjects: SubjectItem[]; }
+
+function AcademicLevelsSection({ base }: { base: string }) {
+  const [levels, setLevels] = useState<LevelItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState<number | null>(null);
+  const [addLevelModal, setAddLevelModal] = useState(false);
+  const [editLevel, setEditLevel] = useState<LevelItem | null>(null);
+  const [delLevel, setDelLevel] = useState<LevelItem | null>(null);
+  const [levelForm, setLevelForm] = useState({ name: '', order: '0' });
+  const [addSubjModal, setAddSubjModal] = useState<number | null>(null);
+  const [subjName, setSubjName] = useState('');
+  const [delSubj, setDelSubj] = useState<{ id: number; name: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const load = () => { setLoading(true); adminGetAcademicLevels(base).then(r => setLevels(r.data)).finally(() => setLoading(false)); };
+  useEffect(() => { load(); }, [base]);
+
+  const createLevel = async () => {
+    if (!levelForm.name.trim()) return;
+    setSaving(true);
+    try {
+      await adminCreateAcademicLevel(base, { name: levelForm.name.trim(), order: Number(levelForm.order) });
+      setAddLevelModal(false);
+      setLevelForm({ name: '', order: '0' });
+      load();
+    } finally { setSaving(false); }
+  };
+
+  const saveLevel = async () => {
+    if (!editLevel || !levelForm.name.trim()) return;
+    setSaving(true);
+    try {
+      await adminUpdateAcademicLevel(base, editLevel.id, { name: levelForm.name.trim(), order: Number(levelForm.order) });
+      setEditLevel(null);
+      load();
+    } finally { setSaving(false); }
+  };
+
+  const deleteLevel = async () => {
+    if (!delLevel) return;
+    await adminDeleteAcademicLevel(base, delLevel.id);
+    setDelLevel(null);
+    load();
+  };
+
+  const addSubject = async () => {
+    if (!addSubjModal || !subjName.trim()) return;
+    setSaving(true);
+    try {
+      await adminCreateSubject(base, subjName.trim(), addSubjModal);
+      setAddSubjModal(null);
+      setSubjName('');
+      load();
+    } finally { setSaving(false); }
+  };
+
+  const deleteSubject = async () => {
+    if (!delSubj) return;
+    await adminDeleteSubject(base, delSubj.id);
+    setDelSubj(null);
+    load();
+  };
+
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: 10 }}>
+        <div>
+          <h1 style={{ fontSize: '1.15rem', fontWeight: 800, color: DARK, margin: 0 }}>Academic Levels</h1>
+          <p style={{ color: '#6b7280', fontSize: 13, marginTop: 3 }}>Manage your school's academic levels and their subjects.</p>
+        </div>
+        <Btn onClick={() => { setLevelForm({ name: '', order: '0' }); setAddLevelModal(true); }}>
+          <Plus style={{ width: 14, height: 14 }} /> Add Level
+        </Btn>
+      </div>
+
+      {loading ? <div style={{ textAlign: 'center', padding: '3rem' }}><Loader2 style={{ width: 24, height: 24, margin: '0 auto', opacity: 0.4 }} /></div>
+        : levels.length === 0 ? <Empty icon={GraduationCap} label="No academic levels yet. Add your first one!" />
+        : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {levels.map(lv => {
+            const isOpen = expanded === lv.id;
+            return (
+              <div key={lv.id} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, overflow: 'hidden' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '1rem 1.25rem' }}>
+                  <div
+                    style={{ flex: 1, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12 }}
+                    onClick={() => setExpanded(isOpen ? null : lv.id)}
+                  >
+                    <div style={{ width: 36, height: 36, borderRadius: 8, background: `${T}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <GraduationCap style={{ width: 16, height: 16, color: T }} />
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 700, color: DARK, fontSize: 14 }}>{lv.name}</div>
+                      <div style={{ color: '#9ca3af', fontSize: 11, marginTop: 1 }}>{lv.subjects.length} subject{lv.subjects.length !== 1 ? 's' : ''} · Order: {lv.order}</div>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <Btn small onClick={() => { setEditLevel(lv); setLevelForm({ name: lv.name, order: String(lv.order) }); }}><Pencil style={{ width: 11, height: 11 }} /></Btn>
+                    <Btn small variant="danger" onClick={() => setDelLevel(lv)}><Trash2 style={{ width: 11, height: 11 }} /></Btn>
+                  </div>
+                </div>
+
+                {isOpen && (
+                  <div style={{ borderTop: '1px solid #f3f4f6', padding: '1rem 1.25rem', background: '#fafafa' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' }}>Subjects</span>
+                      <Btn small onClick={() => { setAddSubjModal(lv.id); setSubjName(''); }}><Plus style={{ width: 11, height: 11 }} /> Add Subject</Btn>
+                    </div>
+                    {lv.subjects.length === 0 ? (
+                      <p style={{ color: '#9ca3af', fontSize: 12, margin: 0 }}>No subjects yet for this level.</p>
+                    ) : (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                        {lv.subjects.map(s => (
+                          <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#e0f2fe', borderRadius: 8, padding: '4px 10px' }}>
+                            <span style={{ fontSize: 12, fontWeight: 600, color: '#0369a1' }}>{s.name}</span>
+                            <button onClick={() => setDelSubj({ id: s.id, name: s.name })} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', color: '#0369a1', opacity: 0.6 }}>
+                              <X style={{ width: 10, height: 10 }} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {addLevelModal && (
+        <Modal title="Add Academic Level" onClose={() => setAddLevelModal(false)} onSave={createLevel} saving={saving}>
+          <Field label="Level Name"><input style={INPUT} value={levelForm.name} onChange={e => setLevelForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Primary, JHS, Nursery" /></Field>
+          <Field label="Display Order"><input style={INPUT} type="number" value={levelForm.order} onChange={e => setLevelForm(f => ({ ...f, order: e.target.value }))} /></Field>
+        </Modal>
+      )}
+      {editLevel && (
+        <Modal title={`Edit: ${editLevel.name}`} onClose={() => setEditLevel(null)} onSave={saveLevel} saving={saving}>
+          <Field label="Level Name"><input style={INPUT} value={levelForm.name} onChange={e => setLevelForm(f => ({ ...f, name: e.target.value }))} /></Field>
+          <Field label="Display Order"><input style={INPUT} type="number" value={levelForm.order} onChange={e => setLevelForm(f => ({ ...f, order: e.target.value }))} /></Field>
+        </Modal>
+      )}
+      {addSubjModal !== null && (
+        <Modal title="Add Subject" onClose={() => setAddSubjModal(null)} onSave={addSubject} saving={saving}>
+          <Field label="Subject Name"><input style={INPUT} value={subjName} onChange={e => setSubjName(e.target.value)} placeholder="e.g. Mathematics, Science, English" autoFocus /></Field>
+        </Modal>
+      )}
+      {delLevel && <DeleteConfirm label={`academic level "${delLevel.name}" and all its subjects`} onConfirm={deleteLevel} onCancel={() => setDelLevel(null)} />}
+      {delSubj && <DeleteConfirm label={`subject "${delSubj.name}"`} onConfirm={deleteSubject} onCancel={() => setDelSubj(null)} />}
+    </>
+  );
+}
+
+// ─── ACADEMICS PAGE SECTION ───────────────────────────────────────────────────
+
+function AcademicsPageSection({ base }: { base: string }) {
+  const [data, setData] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => { adminGetAcademicsPage(base).then(r => setData(r.data)).finally(() => setLoading(false)); }, [base]);
+
+  const F = (k: string) => (e: React.ChangeEvent<HTMLTextAreaElement>) => setData(d => ({ ...d, [k]: e.target.value }));
+
+  const save = async () => {
+    setSaving(true);
+    try { await adminUpdateAcademicsPage(base, data); setSaved(true); setTimeout(() => setSaved(false), 2500); }
+    finally { setSaving(false); }
+  };
+
+  if (loading) return <div style={{ textAlign: 'center', padding: '3rem' }}><Loader2 style={{ width: 24, height: 24, margin: '0 auto', opacity: 0.4 }} /></div>;
+
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: 10 }}>
+        <div>
+          <h1 style={{ fontSize: '1.15rem', fontWeight: 800, color: DARK, margin: 0 }}>Academics Page</h1>
+          <p style={{ color: '#6b7280', fontSize: 13, marginTop: 3 }}>Edit the curriculum, teaching approach, and class structure shown on the Academics page.</p>
+        </div>
+        <Btn onClick={save} disabled={saving} variant={saved ? 'gold' : 'primary'}>
+          {saving ? <><Loader2 style={{ width: 13, height: 13 }} /> Saving…</> : saved ? <><Check style={{ width: 13, height: 13 }} /> Saved!</> : <><Check style={{ width: 13, height: 13 }} /> Save Changes</>}
+        </Btn>
+      </div>
+      <div style={{ background: '#fff', borderRadius: 14, padding: '1.5rem', border: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <Field label="Curriculum Overview">
+          <textarea style={TEXTAREA} value={data.curriculum || ''} onChange={F('curriculum')} rows={6} placeholder="Describe your school's curriculum…" />
+        </Field>
+        <Field label="Teaching Approach">
+          <textarea style={TEXTAREA} value={data.teaching_approach || ''} onChange={F('teaching_approach')} rows={6} placeholder="How do teachers approach learning at your school?" />
+        </Field>
+        <Field label="Class Structure">
+          <textarea style={TEXTAREA} value={data.class_structure || ''} onChange={F('class_structure')} rows={5} placeholder="Describe class sizes, groupings, or structure…" />
+        </Field>
+      </div>
+    </>
+  );
+}
+
+// ─── ADMISSION SETTINGS SECTION ───────────────────────────────────────────────
+
+interface AdmSnItem { id: number; class_name: string; requirements: string; term_start: string; term_end: string; }
+
+function AdmissionSettingsSection({ base }: { base: string }) {
+  const [items, setItems] = useState<AdmSnItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [addModal, setAddModal] = useState(false);
+  const [editItem, setEditItem] = useState<AdmSnItem | null>(null);
+  const [delItem, setDelItem] = useState<AdmSnItem | null>(null);
+  const [form, setForm] = useState({ class_name: '', requirements: '', term_start: '', term_end: '' });
+  const [saving, setSaving] = useState(false);
+
+  const load = () => { setLoading(true); adminGetAdmissionSettings(base).then(r => setItems(r.data)).finally(() => setLoading(false)); };
+  useEffect(() => { load(); }, [base]);
+
+  const FF = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm(f => ({ ...f, [k]: e.target.value }));
+
+  const create = async () => {
+    if (!form.class_name.trim() || !form.term_start || !form.term_end) return;
+    setSaving(true);
+    try { await adminCreateAdmissionSetting(base, form); setAddModal(false); setForm({ class_name: '', requirements: '', term_start: '', term_end: '' }); load(); }
+    finally { setSaving(false); }
+  };
+
+  const save = async () => {
+    if (!editItem) return;
+    setSaving(true);
+    try { await adminUpdateAdmissionSetting(base, editItem.id, form); setEditItem(null); load(); }
+    finally { setSaving(false); }
+  };
+
+  const remove = async () => {
+    if (!delItem) return;
+    await adminDeleteAdmissionSetting(base, delItem.id);
+    setDelItem(null);
+    load();
+  };
+
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: 10 }}>
+        <div>
+          <h1 style={{ fontSize: '1.15rem', fontWeight: 800, color: DARK, margin: 0 }}>Admission Settings</h1>
+          <p style={{ color: '#6b7280', fontSize: 13, marginTop: 3 }}>Set requirements and term dates for each class offered.</p>
+        </div>
+        <Btn onClick={() => { setForm({ class_name: '', requirements: '', term_start: '', term_end: '' }); setAddModal(true); }}>
+          <Plus style={{ width: 14, height: 14 }} /> Add Setting
+        </Btn>
+      </div>
+
+      {loading ? <div style={{ textAlign: 'center', padding: '3rem' }}><Loader2 style={{ width: 24, height: 24, margin: '0 auto', opacity: 0.4 }} /></div>
+        : items.length === 0 ? <Empty icon={Sliders} label="No admission settings yet. Add requirements for your classes!" />
+        : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {items.map(it => (
+            <div key={it.id} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '1rem 1.25rem' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 700, color: DARK, fontSize: 14, marginBottom: 4 }}>{it.class_name}</div>
+                  <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 6 }}>
+                    <span style={{ fontSize: 12, color: '#6b7280' }}>Term: <strong>{it.term_start}</strong> → <strong>{it.term_end}</strong></span>
+                  </div>
+                  {it.requirements && (
+                    <p style={{ fontSize: 12, color: '#374151', margin: 0, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{it.requirements}</p>
+                  )}
+                </div>
+                <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                  <Btn small onClick={() => { setEditItem(it); setForm({ class_name: it.class_name, requirements: it.requirements, term_start: it.term_start, term_end: it.term_end }); }}>
+                    <Pencil style={{ width: 11, height: 11 }} />
+                  </Btn>
+                  <Btn small variant="danger" onClick={() => setDelItem(it)}><Trash2 style={{ width: 11, height: 11 }} /></Btn>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {addModal && (
+        <Modal title="Add Admission Setting" onClose={() => setAddModal(false)} onSave={create} saving={saving}>
+          <Field label="Class Name"><input style={INPUT} value={form.class_name} onChange={FF('class_name')} placeholder="e.g. Primary 1, Creche, KG 1" /></Field>
+          <Field label="Requirements"><textarea style={TEXTAREA} value={form.requirements} onChange={FF('requirements')} rows={4} placeholder="List of documents / requirements for this class…" /></Field>
+          <Field label="Term Start Date"><input style={INPUT} type="date" value={form.term_start} onChange={FF('term_start')} /></Field>
+          <Field label="Term End Date"><input style={INPUT} type="date" value={form.term_end} onChange={FF('term_end')} /></Field>
+        </Modal>
+      )}
+      {editItem && (
+        <Modal title={`Edit: ${editItem.class_name}`} onClose={() => setEditItem(null)} onSave={save} saving={saving}>
+          <Field label="Class Name"><input style={INPUT} value={form.class_name} onChange={FF('class_name')} /></Field>
+          <Field label="Requirements"><textarea style={TEXTAREA} value={form.requirements} onChange={FF('requirements')} rows={4} /></Field>
+          <Field label="Term Start Date"><input style={INPUT} type="date" value={form.term_start} onChange={FF('term_start')} /></Field>
+          <Field label="Term End Date"><input style={INPUT} type="date" value={form.term_end} onChange={FF('term_end')} /></Field>
+        </Modal>
+      )}
+      {delItem && <DeleteConfirm label={`admission setting for "${delItem.class_name}"`} onConfirm={remove} onCancel={() => setDelItem(null)} />}
+    </>
+  );
+}
+
 // ─── ADMISSIONS SECTION ───────────────────────────────────────────────────────
 
 interface AdmissionItem {
@@ -1013,7 +1323,7 @@ export default function SchoolCMS() {
   const [section, setSection] = useState<Section>(() => {
     const params = new URLSearchParams(location.search);
     const s = params.get('section');
-    const valid: Section[] = ['news', 'events', 'hero', 'gallery', 'admissions', 'messages', 'homepage', 'about', 'settings'];
+    const valid: Section[] = ['news', 'events', 'hero', 'gallery', 'admissions', 'messages', 'homepage', 'about', 'academic-levels', 'academics-page', 'admission-settings', 'settings'];
     if (s && valid.includes(s as Section)) return s as Section;
     return 'news';
   });
@@ -1087,15 +1397,18 @@ export default function SchoolCMS() {
 
         {/* Main content */}
         <main style={{ flex: 1, overflowY: 'auto', padding: '2rem 1.75rem' }}>
-          {section === 'news'       && <NewsSection base={schoolApiBase} />}
-          {section === 'events'     && <EventsSection base={schoolApiBase} />}
-          {section === 'hero'       && <HeroSection base={schoolApiBase} />}
-          {section === 'gallery'    && <GallerySection base={schoolApiBase} />}
-          {section === 'admissions' && <AdmissionsSection base={schoolApiBase} />}
-          {section === 'messages'   && <MessagesSection base={schoolApiBase} />}
-          {section === 'homepage'   && <HomepageContentSection base={schoolApiBase} />}
-          {section === 'about'      && <AboutPageSection base={schoolApiBase} />}
-          {section === 'settings'   && <SettingsSection base={schoolApiBase} />}
+          {section === 'news'               && <NewsSection base={schoolApiBase} />}
+          {section === 'events'             && <EventsSection base={schoolApiBase} />}
+          {section === 'hero'               && <HeroSection base={schoolApiBase} />}
+          {section === 'gallery'            && <GallerySection base={schoolApiBase} />}
+          {section === 'academic-levels'    && <AcademicLevelsSection base={schoolApiBase} />}
+          {section === 'academics-page'     && <AcademicsPageSection base={schoolApiBase} />}
+          {section === 'admissions'         && <AdmissionsSection base={schoolApiBase} />}
+          {section === 'admission-settings' && <AdmissionSettingsSection base={schoolApiBase} />}
+          {section === 'messages'           && <MessagesSection base={schoolApiBase} />}
+          {section === 'homepage'           && <HomepageContentSection base={schoolApiBase} />}
+          {section === 'about'              && <AboutPageSection base={schoolApiBase} />}
+          {section === 'settings'           && <SettingsSection base={schoolApiBase} />}
         </main>
       </div>
 

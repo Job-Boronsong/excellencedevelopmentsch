@@ -118,3 +118,23 @@ export const adminGetAbout = (base: string) => adminApi(base).get('about/');
 export const adminUpdateAbout = (base: string, data: object) => adminApi(base).put('about/', data);
 
 export default api;
+
+// ─── ACADEMIC LEVELS ─────────────────────────────────────────────────────────
+export const adminGetAcademicLevels = (base: string) => adminApi(base).get('academic-levels/');
+export const adminCreateAcademicLevel = (base: string, data: object) => adminApi(base).post('academic-levels/', data);
+export const adminUpdateAcademicLevel = (base: string, id: number, data: object) => adminApi(base).patch(`academic-levels/${id}/`, data);
+export const adminDeleteAcademicLevel = (base: string, id: number) => adminApi(base).delete(`academic-levels/${id}/`);
+
+export const adminCreateSubject = (base: string, name: string, levelId: number) =>
+  adminApi(base).post('subjects/', { name, level_id: levelId });
+export const adminDeleteSubject = (base: string, id: number) => adminApi(base).delete(`subjects/${id}/`);
+
+// ─── ACADEMICS PAGE ───────────────────────────────────────────────────────────
+export const adminGetAcademicsPage = (base: string) => adminApi(base).get('academics-page/');
+export const adminUpdateAcademicsPage = (base: string, data: object) => adminApi(base).put('academics-page/', data);
+
+// ─── ADMISSION SETTINGS ───────────────────────────────────────────────────────
+export const adminGetAdmissionSettings = (base: string) => adminApi(base).get('admission-settings/');
+export const adminCreateAdmissionSetting = (base: string, data: object) => adminApi(base).post('admission-settings/', data);
+export const adminUpdateAdmissionSetting = (base: string, id: number, data: object) => adminApi(base).patch(`admission-settings/${id}/`, data);
+export const adminDeleteAdmissionSetting = (base: string, id: number) => adminApi(base).delete(`admission-settings/${id}/`);

@@ -47,17 +47,14 @@ function AppRoutes() {
 
   return (
     <Routes>
-      {/* Super admin (always available) */}
       <Route path="/superadmin/login" element={<SuperAdminLogin />} />
       <Route path="/superadmin/*" element={<SuperAdminApp />} />
 
-      {/* School admin (always available) */}
       <Route path="/school-admin/login" element={<SchoolAdminLogin />} />
       <Route path="/school-admin" element={<SchoolDashboard />} />
       <Route path="/school-admin/dashboard" element={<SchoolDashboard />} />
       <Route path="/school-admin/content" element={<SchoolCMS />} />
 
-      {/* Platform routes */}
       <Route path="/pricing" element={<Pricing />} />
       <Route path="/register" element={<Register />} />
 
@@ -85,13 +82,19 @@ function AppRoutes() {
   );
 }
 
-export default function App() {
+function AppInner() {
   return (
     <TenantProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <AppRoutes />
-      </BrowserRouter>
+      <ScrollToTop />
+      <AppRoutes />
     </TenantProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppInner />
+    </BrowserRouter>
   );
 }

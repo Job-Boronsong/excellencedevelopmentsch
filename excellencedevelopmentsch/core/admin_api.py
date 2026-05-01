@@ -12,6 +12,7 @@ from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from .models import (
     News, Event, HeroSlide, GalleryCategory, GalleryImage, Footer,
     Admission, ContactMessage, HomepageSection, AboutPage,
+    AcademicLevel, Subject, AcademicsPage, AdmissionSetting,
 )
 
 
@@ -544,3 +545,186 @@ class AdminAboutPageView(APIView):
                 setattr(a, field, d[field])
         a.save()
         return Response({'id': a.id})
+
+
+# ─── ACADEMIC LEVELS ─────────────────────────────────────────────────────────
+
+class AdminAcademicLevelListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        levels = AcademicLevel.objects.prefetch_related('subjects').order_by('order')
+        data = []
+        for l in levels:
+            data.append({
+                'id': l.id,
+                'name': l.name,
+                'order': l.order,
+                'subjects': [{'id': s.id, 'name': s.name} for s in l.subjects.all()],
+            })
+        return Response(data)
+
+    def post(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        d = request.data
+        name = (d.get('name') or '').strip()
+        if not name:
+            return Response({'error': 'Name required.'}, status=400)
+        level = AcademicLevel.objects.create(name=name, order=d.get('order', 0))
+        return Response({'id': level.id, 'name': level.name, 'order': level.order, 'subjects': []}, status=201)
+
+
+class AdminAcademicLevelDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, pk):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        try:
+            level = AcademicLevel.objects.get(pk=pk)
+        except AcademicLevel.DoesNotExist:
+            return Response({'error': 'Not found'}, status=404)
+        d = request.data
+        if 'name' in d:
+            level.name = d['name']
+        if 'order' in d:
+            level.order = d['order']
+        level.save()
+        return Response({'id': level.id, 'name': level.name, 'order': level.order})
+
+    def delete(self, request, pk):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        try:
+            AcademicLevel.objects.get(pk=pk).delete()
+        except AcademicLevel.DoesNotExist:
+            return Response({'error': 'Not found'}, status=404)
+        return Response(status=204)
+
+
+class AdminSubjectListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        d = request.data
+        name = (d.get('name') or '').strip()
+        level_id = d.get('level_id')
+        if not name or not level_id:
+            return Response({'error': 'name and level_id required.'}, status=400)
+        try:
+            level = AcademicLevel.objects.get(pk=level_id)
+        except AcademicLevel.DoesNotExist:
+            return Response({'error': 'Level not found.'}, status=404)
+        subj = Subject.objects.create(name=name, level=level)
+        return Response({'id': subj.id, 'name': subj.name}, status=201)
+
+    def delete(self, request, pk=None):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        if not pk:
+            return Response({'error': 'pk required'}, status=400)
+        try:
+            Subject.objects.get(pk=pk).delete()
+        except Subject.DoesNotExist:
+            return Response({'error': 'Not found'}, status=404)
+        return Response(status=204)
+
+
+# ─── ACADEMICS PAGE ───────────────────────────────────────────────────────────
+
+class AdminAcademicsPageView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        p = AcademicsPage.objects.first()
+        if not p:
+            return Response({'curriculum': '', 'teaching_approach': '', 'class_structure': ''})
+        return Response({
+            'id': p.id,
+            'curriculum': p.curriculum,
+            'teaching_approach': p.teaching_approach,
+            'class_structure': p.class_structure,
+        })
+
+    def put(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        d = request.data
+        p, _ = AcademicsPage.objects.get_or_create(pk=1)
+        for field in ('curriculum', 'teaching_approach', 'class_structure'):
+            if field in d:
+                setattr(p, field, d[field])
+        p.save()
+        return Response({'id': p.id})
+
+
+# ─── ADMISSION SETTINGS ───────────────────────────────────────────────────────
+
+class AdminAdmissionSettingListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        settings_qs = AdmissionSetting.objects.all().order_by('class_name')
+        data = []
+        for s in settings_qs:
+            data.append({
+                'id': s.id,
+                'class_name': s.class_name,
+                'requirements': s.requirements,
+                'term_start': str(s.term_start),
+                'term_end': str(s.term_end),
+            })
+        return Response(data)
+
+    def post(self, request):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        d = request.data
+        class_name = (d.get('class_name') or '').strip()
+        term_start = d.get('term_start')
+        term_end = d.get('term_end')
+        if not class_name or not term_start or not term_end:
+            return Response({'error': 'class_name, term_start, term_end required.'}, status=400)
+        s = AdmissionSetting.objects.create(
+            class_name=class_name,
+            requirements=d.get('requirements', ''),
+            term_start=term_start,
+            term_end=term_end,
+        )
+        return Response({'id': s.id, 'class_name': s.class_name}, status=201)
+
+
+class AdminAdmissionSettingDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, pk):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        try:
+            s = AdmissionSetting.objects.get(pk=pk)
+        except AdmissionSetting.DoesNotExist:
+            return Response({'error': 'Not found'}, status=404)
+        d = request.data
+        for field in ('class_name', 'requirements', 'term_start', 'term_end'):
+            if field in d:
+                setattr(s, field, d[field])
+        s.save()
+        return Response({'id': s.id})
+
+    def delete(self, request, pk):
+        if not _is_staff(request):
+            return Response({'error': 'Forbidden'}, status=403)
+        try:
+            AdmissionSetting.objects.get(pk=pk).delete()
+        except AdmissionSetting.DoesNotExist:
+            return Response({'error': 'Not found'}, status=404)
+        return Response(status=204)

@@ -30,6 +30,10 @@ from core.admin_api import (
     AdminContactMessageListView,
     AdminHomepageSectionView,
     AdminAboutPageView,
+    AdminAcademicLevelListView, AdminAcademicLevelDetailView,
+    AdminSubjectListView,
+    AdminAcademicsPageView,
+    AdminAdmissionSettingListView, AdminAdmissionSettingDetailView,
 )
 from tenants.api import SchoolAuthView, SchoolMeView
 
@@ -49,6 +53,13 @@ admin_api = [
     path('contact-messages/<int:pk>/', AdminContactMessageListView.as_view()),
     path('homepage/', AdminHomepageSectionView.as_view()),
     path('about/', AdminAboutPageView.as_view()),
+    path('academic-levels/', AdminAcademicLevelListView.as_view()),
+    path('academic-levels/<int:pk>/', AdminAcademicLevelDetailView.as_view()),
+    path('subjects/', AdminSubjectListView.as_view()),
+    path('subjects/<int:pk>/', AdminSubjectListView.as_view()),
+    path('academics-page/', AdminAcademicsPageView.as_view()),
+    path('admission-settings/', AdminAdmissionSettingListView.as_view()),
+    path('admission-settings/<int:pk>/', AdminAdmissionSettingDetailView.as_view()),
 ]
 
 tenant_api = [
