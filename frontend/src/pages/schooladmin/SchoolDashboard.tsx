@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
-  Globe, Settings, LogOut, Edit, Image, FileText, Users, BookOpen,
+  Globe, Settings, LogOut, Edit, Image, FileText, Users,
   MessageSquare, ClipboardList, TrendingUp, ExternalLink,
-  ChevronRight, UserCheck, BookMarked, Camera, Mail,
+  ChevronRight, UserCheck, Camera, Mail,
 } from 'lucide-react';
 import { schoolApi, getSchoolStats } from '../../api';
 import { useTenant } from '../../contexts/TenantContext';

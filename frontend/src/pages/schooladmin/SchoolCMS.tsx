@@ -7,6 +7,7 @@ import {
   ArrowLeft, AlertCircle, Loader2,
 } from 'lucide-react';
 import {
+  schoolApi,
   adminGetNews, adminCreateNews, adminUpdateNews, adminDeleteNews,
   adminGetEvents, adminCreateEvent, adminUpdateEvent, adminDeleteEvent,
   adminGetHeroSlides, adminCreateHeroSlide, adminUpdateHeroSlide, adminDeleteHeroSlide,
@@ -715,11 +716,9 @@ export default function SchoolCMS() {
   useEffect(() => {
     const token = localStorage.getItem('school_access_token');
     if (!token) { navigate('/school-admin/login'); return; }
-    import('../../api').then(({ schoolApi }) => {
-      schoolApi(schoolApiBase).get('/auth/me/')
-        .then(r => setMe(r.data))
-        .catch(() => navigate('/school-admin/login'));
-    });
+    schoolApi(schoolApiBase).get('/auth/me/')
+      .then(r => setMe(r.data))
+      .catch(() => navigate('/school-admin/login'));
   }, [schoolApiBase, navigate]);
 
   if (!me) return (
@@ -727,8 +726,6 @@ export default function SchoolCMS() {
       <Loader2 style={{ width: 32, height: 32, color: T, animation: 'spin 1s linear infinite' }} />
     </div>
   );
-
-  const active = NAV.find(n => n.id === section)!;
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'Inter, system-ui, sans-serif', background: '#f3f4f6' }}>
